@@ -164,8 +164,8 @@ canvas#preview{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .scene-card:hover{border-color:rgba(46,230,168,.4)}
 .scene-card.active{border-color:var(--emerald);box-shadow:0 0 18px rgba(46,230,168,.35)}
 .scene-card canvas{display:block;width:100%;aspect-ratio:16/9}
-.scene-card .meta{padding:7px 9px;font-size:11.5px;color:var(--muted);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-card .meta{padding:7px 9px;font-size:11px;line-height:1.35;color:var(--muted);
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scene-card .meta b{color:#bff3de}
 .empty-note{color:var(--muted2);font-size:13.5px;padding:18px 6px;text-align:center}
 
@@ -266,10 +266,11 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
 .settings-note b{color:#ffe1a1}
 .api-box{border:1px solid rgba(46,230,168,.35);border-radius:14px;padding:14px;margin-top:16px;
   background:linear-gradient(160deg,rgba(46,230,168,.07),rgba(242,193,78,.04))}
-.api-box h3{font-size:15px;display:flex;align-items:center;gap:8px}
-.api-box h3 .state{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);
-  border:1px solid var(--line2);border-radius:999px;padding:3px 10px}
-.api-box h3 .state.on{color:#a9f4d6;border-color:rgba(46,230,168,.5)}
+.api-head{display:flex;align-items:center;gap:8px}
+.api-box h3{font-size:15px}
+.api-box .state{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line2);border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.03)}
+.api-box .state.on{color:#a9f4d6;border-color:rgba(46,230,168,.5);background:rgba(46,230,168,.10)}
 .api-box p{font-size:12px;color:var(--muted);line-height:1.55;margin:8px 0 11px}
 .api-box label{display:block;font-size:12px;font-weight:700;color:#cfe6de;margin:10px 0 5px}
 .api-box input{width:100%;padding:11px 12px;border-radius:11px;background:rgba(255,255,255,.04);
@@ -284,6 +285,13 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
 .api-status.ok{display:block;color:#a9f4d6;border:1px solid rgba(46,230,168,.4);background:rgba(46,230,168,.07)}
 .api-status.err{display:block;color:#ffc9c9;border:1px solid rgba(255,120,120,.45);background:rgba(255,80,80,.07)}
 .api-status.info{display:block;color:#ffe1a1;border:1px solid rgba(242,193,78,.4);background:rgba(242,193,78,.06)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:60;
+  padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;color:#dffcf0;
+  background:rgba(6,20,16,.92);border:1px solid rgba(46,230,168,.5);
+  box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 22px rgba(46,230,168,.25);
+  opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- Responsive ---------- */
 @media(max-width:1180px){
@@ -313,17 +321,17 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
       <div class="logo-mark">N</div>
       <div><b>NestMotion</b><span>Studio</span></div>
     </div>
-    <a class="nav-item" href="#"><span class="ico">▦</span>Dashboard</a>
+    <a class="nav-item" href="#" data-soon="Dashboard"><span class="ico">▦</span>Dashboard</a>
     <a class="nav-item" href="#"><span class="ico">🗂</span>My Projects<span class="badge" id="projCount">0</span></a>
     <a class="nav-item active" href="#"><span class="ico">🎬</span>AI Video Studio</a>
-    <a class="nav-item" href="#"><span class="ico">▤</span>Templates</a>
-    <a class="nav-item" href="#"><span class="ico">🎙</span>Voices</a>
-    <a class="nav-item" href="#"><span class="ico">🖼</span>Assets</a>
-    <a class="nav-item" href="#"><span class="ico">📊</span>Analytics</a>
-    <a class="nav-item" href="#"><span class="ico">◆</span>Brand Kit</a>
+    <a class="nav-item" href="#" data-soon="Templates"><span class="ico">▤</span>Templates</a>
+    <a class="nav-item" href="#" data-soon="Voices"><span class="ico">🎙</span>Voices</a>
+    <a class="nav-item" href="#" data-soon="Assets"><span class="ico">🖼</span>Assets</a>
+    <a class="nav-item" href="#" data-soon="Analytics"><span class="ico">📊</span>Analytics</a>
+    <a class="nav-item" href="#" data-soon="Brand Kit"><span class="ico">◆</span>Brand Kit</a>
     <div class="side-spacer"></div>
     <a class="nav-item" href="contact.html"><span class="ico">?</span>Help &amp; Support</a>
-    <a class="nav-item" href="#api-box"><span class="ico">⚙</span>Settings</a>
+    <a class="nav-item" href="#" data-soon="Settings"><span class="ico">⚙</span>Settings</a>
     <a class="nav-item" href="privacy.html"><span class="ico">🔒</span>Privacy</a>
     <a class="nav-item" href="terms.html"><span class="ico">📜</span>Terms</a>
     <div class="pro-card">
@@ -358,7 +366,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
     <div class="title-row">
       <div>
         <h1 id="projTitle">Midnight in the Mariana Trench</h1>
-        <div class="subtitle" id="projSub">Deep Ocean Documentary • <span id="durLabel">00:00</span> • Draft</div>
+        <div class="subtitle" id="projSub">Deep Ocean Documentary • <span id="durLabel">00:24</span> • Draft</div>
       </div>
       <div class="title-actions">
         <button class="btn-ghost" type="button">⇪ Share</button>
@@ -377,9 +385,9 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
         <button type="button" id="prevBtn" aria-label="Previous scene">⏮</button>
         <button type="button" id="playBtn" aria-label="Play or pause">▶</button>
         <button type="button" id="nextBtn" aria-label="Next scene">⏭</button>
-        <span id="timeLabel">00:00 / 00:00</span>
+        <span id="timeLabel">00:00 / 00:24</span>
         <div class="seek" id="seek"><i id="seekFill"></i><b id="seekKnob"></b></div>
-        <span id="sceneLabel">Scene 0 / 0</span>
+        <span id="sceneLabel">Scene 1 / 6</span>
       </div>
     </section>
 
@@ -419,7 +427,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
       </div>
 
       <section class="api-box" id="api-box" aria-label="Cloudflare API key settings">
-        <h3>🔑 নিজের AI চালু করো <span class="state" id="apiState">বন্ধ</span></h3>
+        <div class="api-head"><h3>🔑 নিজের AI চালু করো</h3><span class="state" id="apiState">AI বন্ধ</span></div>
         <p>Cloudflare-এর ফ্রি credit দিয়ে আসল AI scene ছবি বানাতে আপনার নিজের
           Account ID আর API Token বসান। Token শুধু এই browser-এ থাকবে,
           শুধু <b>api.cloudflare.com</b>-এ পাঠানো হবে — আমাদের কাছে যাবে না।</p>
@@ -437,7 +445,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
       </section>
 
       <div class="meta-row">
-        <div class="meta-box"><span>Duration</span><b id="metaDur">00:00</b></div>
+        <div class="meta-box"><span>Duration</span><b id="metaDur">00:24</b></div>
         <div class="meta-box"><span>Resolution</span><b id="metaRes">1280×720</b></div>
       </div>
 
@@ -469,6 +477,8 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
     </section>
   </aside>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <footer class="site-footer">
   <nav aria-label="Legal">
@@ -646,10 +656,12 @@ function drawFrame(ctx, w, h, t){
     drawSceneArt(ctx, w, h, idx, styleKey, zoom);
   }
 
-  // brand mark
-  ctx.font = `700 ${Math.round(h*.028)}px sans-serif`;
-  ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "left";
-  ctx.fillText("◆ NestMotion Studio", w*.03, h*.065);
+  // brand mark (bottom-right, clear of the PREVIEW badge top-left)
+  ctx.font = `700 ${Math.round(h*.024)}px sans-serif`;
+  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.textAlign = "right";
+  ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 5;
+  ctx.fillText("◆ NestMotion Studio", w*.985, h-12);
+  ctx.shadowBlur = 0; ctx.textAlign = "left";
 
   // subtitle
   if (sc){
@@ -689,6 +701,9 @@ function buildScenes(){
     t += len; return sc;
   });
   renderSceneCards(); updateMeta(); drawFrame(pctx, preview.width, preview.height, 0);
+  markActiveScene(0);
+  $("timeLabel").textContent = "00:00 / " + fmt(dur);
+  $("seekFill").style.width = "0%"; $("seekKnob").style.left = "0%";
   $("sceneCount").textContent = scenes.length + "টা scene তৈরি • মোট " + fmt(dur);
   $("projCount").textContent = "1";
   return true;
@@ -703,7 +718,7 @@ function renderSceneCards(){
       drawCoverImage(c.getContext("2d"), 320, 180, sc.img, 1.02);
     else
       drawSceneArt(c.getContext("2d"), 320, 180, i, styleKey, 1.05);
-    const meta = document.createElement("div"); meta.className = "meta";
+    const meta = document.createElement("div"); meta.className = "meta"; meta.title = sc.text;
     meta.innerHTML = "<b>" + fmt(sc.start) + "</b> · Scene " + (i+1) + " — ";
     meta.appendChild(document.createTextNode(sc.text));
     card.append(c, meta);
@@ -864,7 +879,7 @@ function refreshApiUI(){
   const c = cfCreds();
   const state = $("apiState");
   if (c){
-    state.textContent = "চালু ✓ ••••" + c.tok.slice(-4);
+    state.textContent = "AI চালু ✓ ••••" + c.tok.slice(-4);
     state.classList.add("on");
     $("cfAccount").value = c.id;
     $("cfToken").value = "";
@@ -872,7 +887,7 @@ function refreshApiUI(){
     $("creditsLabel").textContent = "◆ নিজের AI চালু ✓";
     $("costNote").textContent = "নিজের Cloudflare credit দিয়ে AI scene বানানো হবে";
   } else {
-    state.textContent = "বন্ধ";
+    state.textContent = "AI বন্ধ";
     state.classList.remove("on");
     $("cfToken").placeholder = "Token এখানে বসান";
     $("creditsLabel").textContent = "◆ 10,000 credits";
@@ -1046,6 +1061,19 @@ try{
   const draft = JSON.parse(localStorage.getItem("nestmotion-draft") || "null");
   if (draft && draft.script) $("script").value = draft.script;
 }catch(e){}
+/* placeholder sidebar links -> toast instead of dead navigation */
+let toastTimer = null;
+document.querySelectorAll("[data-soon]").forEach(el => {
+  el.addEventListener("click", e => {
+    e.preventDefault();
+    const toast = $("toast");
+    toast.textContent = el.dataset.soon + " — শীঘ্রই আসছে";
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  });
+});
+
 updateWordCount(); buildScenes(); updateMeta(); refreshApiUI();
 </script>
 
