@@ -1,0 +1,26 @@
+# NestMotion Studio API — Cloudflare Worker (Phase 03)
+#
+# Deploy steps (run inside this worker/ folder):
+#   1. npx wrangler login
+#   2. npx wrangler kv namespace create CREDS
+#      -> paste the returned id below, replacing 6562be15754d49e5832b484c0bf1972b
+#   3. Generate an encryption key and store it as a secret (never commit it):
+#        openssl rand -base64 32
+#        npx wrangler secret put ENCRYPTION_KEY   (paste the value)
+#   4. npx wrangler deploy
+#      -> note the https://nestmotion-api.<subdomain>.workers.dev URL,
+#         then set API_BASE in ../index.html and the connect-src entry in
+#         ../firebase.json to that exact URL and redeploy Firebase Hosting.
+
+name = "nestmotion-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "nestmotion-studio"
+ALLOWED_ORIGIN = "https://nestmotion-studio.web.app"
+
+[[kv_namespaces]]
+binding = "CREDS"
+id = "6562be15754d49e5832b484c0bf1972b"
