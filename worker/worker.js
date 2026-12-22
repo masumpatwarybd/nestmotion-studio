@@ -8,6 +8,8 @@
 // Required bindings / secrets (see wrangler.toml and PROMPT03.md):
 //   KV namespace binding: CREDS
 //   Secret: ENCRYPTION_KEY  (base64-encoded 32 random bytes)
+//   Secret: PIXABAY_KEY     (site Pixabay key for /pixabay/* proxy;
+//                            set with: npx wrangler secret put PIXABAY_KEY)
 //   Vars:   FIREBASE_PROJECT_ID, ALLOWED_ORIGIN
 
 const JWKS_URL =
@@ -36,6 +38,7 @@ const SAFE_IMAGE_SUFFIX =
   "no text, no letters, no logos, no watermark";
 
 let jwksCache = { keys: null, expiresAt: 0 };
+let jwksLastForceRefresh = 0;
 
 /* ---------------- helpers ---------------- */
 
@@ -45,6 +48,9 @@ function corsHeaders(env, request) {
     "Vary": "Origin",
     "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    // Let browser JS read Pixabay rate-limit headers on proxy replies.
+    "Access-Control-Expose-Headers":
+      "X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset",
     "Access-Control-Max-Age": "86400",
   };
   if (origin && origin === env.ALLOWED_ORIGIN) {
@@ -96,10 +102,29 @@ function decodeJsonSegment(seg) {
 }
 
 async function readJsonBody(request, maxBytes) {
-  const text = await request.text();
-  if (text.length > maxBytes) throw new Error("body_too_large");
-  if (!text) return {};
-  return JSON.parse(text);
+  // Enforce the cap while streaming so an oversized/chunked body is
+  // rejected without first buffering it all in memory. (Phase 14)
+  const declared = parseInt(request.headers.get("Content-Length") || "", 10);
+  if (isFinite(declared) && declared > maxBytes) throw new Error("body_too_large");
+  if (!request.body) return {};
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      try { await reader.cancel(); } catch (e) { /* already closed */ }
+      throw new Error("body_too_large");
+    }
+    chunks.push(value);
+  }
+  if (!total) return {};
+  const buf = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { buf.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder().decode(buf));
 }
 
 /* ---------------- Firebase ID token verification ---------------- */
@@ -149,8 +174,14 @@ async function verifyFirebaseToken(env, request) {
   let keys = await getJwks(false);
   let jwk = keys.find((k) => k.kid === header.kid);
   if (!jwk) {
-    keys = await getJwks(true);
-    jwk = keys.find((k) => k.kid === header.kid);
+    // Unknown kid: refresh at most once a minute so forged tokens with
+    // random kids cannot force a JWKS fetch on every request. (Phase 14)
+    const nowMs = Date.now();
+    if (nowMs - jwksLastForceRefresh > 60000) {
+      jwksLastForceRefresh = nowMs;
+      keys = await getJwks(true);
+      jwk = keys.find((k) => k.kid === header.kid);
+    }
   }
   if (!jwk) return null;
 
@@ -987,6 +1018,104 @@ async function handleRegenerate(env, request, uid) {
   return json(env, request, 200, { scene, language });
 }
 
+
+/* ---------------- Pixabay proxy (site key, public) ----------------
+   GET /pixabay/videos?q=&page=&per_page=
+   GET /pixabay/images?q=&page=&per_page=&image_type=
+   Uses the site's own PIXABAY_KEY secret so visitors never need a
+   Pixabay key. Auth is OPTIONAL: a valid Firebase token keys the
+   rate limit by uid, otherwise by client IP. Only whitelisted
+   search params are forwarded (safesearch always on); the key is
+   never returned, logged, or accepted from the client. */
+
+const PIXABAY_API = "https://pixabay.com/api/";
+const PIXABAY_RATE_LIMIT_PER_MINUTE = 60;
+
+function pixabayParams(url, kind) {
+  const q = String(url.searchParams.get("q") || "").trim().slice(0, 100);
+  let page = parseInt(url.searchParams.get("page") || "1", 10);
+  if (!isFinite(page) || page < 1) page = 1;
+  if (page > 100) page = 100;
+  let perPage = parseInt(url.searchParams.get("per_page") || "24", 10);
+  if (!isFinite(perPage)) perPage = 24;
+  perPage = Math.min(200, Math.max(3, perPage));
+  const params = new URLSearchParams({
+    q, page: String(page), per_page: String(perPage), safesearch: "true",
+  });
+  if (kind === "images") {
+    const imageType = String(url.searchParams.get("image_type") || "photo");
+    if (["photo", "illustration", "vector", "all"].indexOf(imageType) > -1) {
+      params.set("image_type", imageType);
+    }
+    const orientation = String(url.searchParams.get("orientation") || "");
+    if (["horizontal", "vertical", "all"].indexOf(orientation) > -1) {
+      params.set("orientation", orientation);
+    }
+  } else {
+    const videoType = String(url.searchParams.get("video_type") || "");
+    if (["film", "animation", "all"].indexOf(videoType) > -1) {
+      params.set("video_type", videoType);
+    }
+  }
+  const order = String(url.searchParams.get("order") || "");
+  if (["popular", "latest"].indexOf(order) > -1) params.set("order", order);
+  return params;
+}
+
+async function handlePixabay(env, request, url, kind) {
+  if (!env.PIXABAY_KEY) {
+    return fail(env, request, 503, "pixabay_not_configured",
+      "Pixabay is not set up on the NestMotion server yet.");
+  }
+  // Optional auth: signed-in users are rate-limited by uid,
+  // everyone else by IP. An invalid/absent token is not an error.
+  let identity = "ip:" + (request.headers.get("CF-Connecting-IP") || "unknown");
+  try {
+    const user = await verifyFirebaseToken(env, request);
+    if (user) identity = "uid:" + user.uid;
+  } catch (e) { /* public route: fall through to IP identity */ }
+  const minute = Math.floor(Date.now() / 60000);
+  const rlKey = "rl:pixabay:" + identity + ":" + minute;
+  const current = parseInt((await env.CREDS.get(rlKey)) || "0", 10);
+  if (current >= PIXABAY_RATE_LIMIT_PER_MINUTE) {
+    return fail(env, request, 429, "rate_limited",
+      "Too many Pixabay searches. Wait a minute and try again.");
+  }
+  await env.CREDS.put(rlKey, String(current + 1), { expirationTtl: 120 });
+
+  const params = pixabayParams(url, kind);
+  params.set("key", String(env.PIXABAY_KEY).trim());
+  const upstream = PIXABAY_API + (kind === "videos" ? "videos/" : "") +
+    "?" + params.toString();
+  let res;
+  try {
+    res = await fetch(upstream, { headers: { "Accept": "application/json" } });
+  } catch (e) {
+    return fail(env, request, 502, "pixabay_unreachable",
+      "Could not reach Pixabay. Try again shortly.");
+  }
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) { /* handled below */ }
+  if (!data || typeof data !== "object") {
+    return fail(env, request, 502, "pixabay_bad_response",
+      "Pixabay replied without usable data (HTTP " + res.status + ").");
+  }
+  const headers = {
+    ...corsHeaders(env, request),
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  };
+  // Forward Pixabay's real rate-limit headers unchanged.
+  for (const name of ["X-RateLimit-Limit", "X-RateLimit-Remaining",
+                      "X-RateLimit-Reset"]) {
+    const value = res.headers.get(name);
+    if (value) headers[name] = value;
+  }
+  return new Response(JSON.stringify(data), { status: res.status, headers });
+}
+
 /* ---------------- router ---------------- */
 
 export default {
@@ -1010,6 +1139,16 @@ export default {
     }
 
     const route = request.method + " " + url.pathname;
+    // Public Pixabay proxy (optional auth, own rate limit inside).
+    if (route === "GET /pixabay/videos" || route === "GET /pixabay/images") {
+      try {
+        return await handlePixabay(env, request, url,
+          route === "GET /pixabay/videos" ? "videos" : "images");
+      } catch (e) {
+        return fail(env, request, 500, "server_error",
+          "Something went wrong on the NestMotion API. Try again shortly.");
+      }
+    }
     const known = [
       "POST /config", "GET /config/status",
       "DELETE /config", "POST /test", "POST /generate",
