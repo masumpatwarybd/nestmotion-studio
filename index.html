@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NestMotion Studio — AI Video Studio</title>
+<!--
+  NestMotion Studio (sample build)
+  Hosting: Firebase Hosting only. Code repo: GitHub.
+  NEXT STEP (not in this sample): Cloudflare Workers AI hookup for real AI scene
+  images. The Cloudflare token must live in a Cloudflare Worker (server-side),
+  never in this page. The "10,000 credits" pill below is display-only.
+  Scene art in this sample is generated locally with canvas gradients.
+-->
+<style>
+:root{
+  --bg:#050a10; --bg2:#08111a; --panel:#0b1622; --panel2:#0d1b2b;
+  --line:rgba(94,234,190,.14); --line2:rgba(255,255,255,.07);
+  --text:#eaf4f0; --muted:#8fa8a3; --muted2:#637d78;
+  --emerald:#2ee6a8; --emerald2:#0fbf8f; --gold:#f2c14e; --gold2:#d99a26;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans Bengali",sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(46,230,168,.10), transparent 60%),
+    radial-gradient(700px 420px at -10% 110%, rgba(242,193,78,.07), transparent 60%),
+    linear-gradient(160deg,var(--bg2),var(--bg) 55%);
+  color:var(--text); min-height:100vh; overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#17352c;border-radius:8px}
+
+.app{display:grid;grid-template-columns:232px 1fr 340px;grid-template-rows:60px 1fr;
+  grid-template-areas:"side top top" "side main right";min-height:100vh}
+
+/* ---------- Sidebar ---------- */
+.sidebar{grid-area:side;border-right:1px solid var(--line2);padding:18px 14px;
+  display:flex;flex-direction:column;gap:6px;background:rgba(6,13,20,.55)}
+.logo{display:flex;align-items:center;gap:11px;padding:2px 6px 18px}
+.logo-mark{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;
+  font-size:23px;font-weight:800;color:#04120c;
+  background:linear-gradient(135deg,var(--emerald),#7df0c8 45%,var(--gold));
+  box-shadow:0 0 22px rgba(46,230,168,.45)}
+.logo b{font-size:17px;letter-spacing:.2px;display:block;line-height:1.1}
+.logo span{font-size:12px;color:var(--muted)}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;
+  color:#c4d8d2;font-size:14.5px;border:1px solid transparent;transition:.15s}
+.nav-item:hover{background:rgba(46,230,168,.06)}
+.nav-item.active{background:linear-gradient(90deg,rgba(46,230,168,.20),rgba(46,230,168,.05));
+  border-color:rgba(46,230,168,.35);color:#fff;box-shadow:0 0 18px rgba(46,230,168,.18) inset}
+.nav-item .ico{width:20px;text-align:center;font-size:16px}
+.nav-item .badge{margin-left:auto;background:#17352c;color:#9fe8cd;font-size:11px;
+  padding:2px 8px;border-radius:20px}
+.side-spacer{flex:1}
+.pro-card{border:1px solid rgba(242,193,78,.30);border-radius:var(--radius);padding:15px;
+  background:linear-gradient(160deg,rgba(242,193,78,.10),rgba(46,230,168,.05))}
+.pro-card h4{font-size:15px;margin-bottom:5px}
+.pro-card p{font-size:12.5px;color:var(--muted);line-height:1.45;margin-bottom:12px}
+.btn-gold{width:100%;padding:10px;border:none;border-radius:11px;font-weight:700;font-size:14px;
+  color:#221603;background:linear-gradient(90deg,var(--gold),#ffd97a);
+  box-shadow:0 4px 18px rgba(242,193,78,.30)}
+.storage{border:1px solid var(--line2);border-radius:var(--radius);padding:14px;margin-top:12px;
+  display:flex;gap:13px;align-items:center;background:rgba(255,255,255,.02)}
+.ring{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--emerald) 0 68%,#17352c 68% 100%)}
+.ring i{width:40px;height:40px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;
+  font-style:normal;font-size:11px;font-weight:700;color:#bff3de}
+.storage b{font-size:13.5px;display:block}
+.storage span{font-size:12px;color:var(--muted)}
+
+/* ---------- Top bar ---------- */
+.topbar{grid-area:top;display:flex;align-items:center;gap:16px;padding:10px 22px;
+  border-bottom:1px solid var(--line2)}
+.crumbs{font-size:13.5px;color:var(--muted);white-space:nowrap}
+.crumbs b{color:var(--text);font-weight:600}
+.search{flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:9px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:12px;padding:9px 14px}
+.search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px}
+.search input::placeholder{color:var(--muted2)}
+.search kbd{font-size:11px;color:var(--muted);border:1px solid var(--line2);
+  border-radius:6px;padding:2px 6px}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);
+  background:rgba(255,255,255,.03);color:#cfe6de;font-size:16px;position:relative;flex:none}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;
+  background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
+.credits{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 15px;border-radius:999px;
+  border:1px solid rgba(242,193,78,.45);background:rgba(242,193,78,.08);
+  font-weight:700;font-size:14px;color:#ffe1a1;white-space:nowrap}
+.credits .plus{width:24px;height:24px;border-radius:50%;border:none;font-weight:800;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#221603}
+.profile{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.avatar{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-weight:800;color:#04120c;background:linear-gradient(135deg,var(--gold),var(--emerald))}
+.profile b{font-size:13.5px;display:block;line-height:1.15}
+.profile span{font-size:11.5px;color:var(--gold)}
+
+/* ---------- Main ---------- */
+.main{grid-area:main;padding:20px 22px;min-width:0}
+.title-row{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.saved{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#9fe8cd;
+  border:1px solid rgba(46,230,168,.35);border-radius:999px;padding:3px 11px;margin-bottom:8px}
+.saved i{width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
+h1{font-size:25px;letter-spacing:.2px}
+.subtitle{color:var(--muted);font-size:13.5px;margin-top:4px}
+.title-actions{margin-left:auto;display:flex;gap:10px}
+.btn-ghost{padding:9px 16px;border-radius:11px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.03);color:var(--text);font-size:13.5px;font-weight:600}
+.btn-ghost:hover{border-color:rgba(46,230,168,.4)}
+
+.player-card{margin-top:18px;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  background:#02070c;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 40px rgba(46,230,168,.06)}
+.player-wrap{position:relative;background:#000}
+canvas#preview{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.player-wrap.ratio-916 canvas#preview{aspect-ratio:9/16;max-height:62vh;margin:0 auto;width:auto;max-width:100%}
+.player-wrap.ratio-11 canvas#preview{aspect-ratio:1/1;max-height:62vh;margin:0 auto;width:auto;max-width:100%}
+.pill{position:absolute;top:14px;font-size:11px;font-weight:800;letter-spacing:1.2px;
+  padding:5px 12px;border-radius:999px;background:rgba(2,10,8,.65);
+  border:1px solid rgba(46,230,168,.45);color:#a9f4d6;backdrop-filter:blur(4px)}
+.pill.left{left:14px}.pill.right{right:14px;color:#ffe1a1;border-color:rgba(242,193,78,.45)}
+.big-play{position:absolute;inset:0;display:grid;place-items:center;background:none;border:none}
+.big-play span{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;
+  font-size:34px;color:#fff;padding-left:6px;
+  background:radial-gradient(circle,rgba(46,230,168,.18),rgba(2,10,8,.55) 70%);
+  border:2px solid rgba(255,255,255,.75);
+  box-shadow:0 0 0 10px rgba(46,230,168,.10),0 0 44px rgba(46,230,168,.55),0 0 70px rgba(242,193,78,.35)}
+.big-play.hidden{display:none}
+.player-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;
+  border-top:1px solid var(--line2);background:rgba(255,255,255,.02);font-size:13px;color:var(--muted)}
+.player-bar button{background:none;border:none;color:var(--text);font-size:17px}
+.seek{flex:1;height:6px;border-radius:6px;background:#17352c;position:relative;cursor:pointer}
+.seek i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;
+  background:linear-gradient(90deg,var(--emerald),var(--gold))}
+.seek b{position:absolute;top:50%;left:0;width:15px;height:15px;border-radius:50%;
+  transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 12px rgba(46,230,168,.8)}
+
+.timeline{margin-top:16px;border:1px solid var(--line2);border-radius:var(--radius);
+  padding:14px;background:rgba(255,255,255,.02)}
+.timeline-head{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.timeline-head b{color:var(--text)}
+.scenes{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.scene-card{flex:none;width:150px;border-radius:12px;overflow:hidden;cursor:pointer;
+  border:2px solid transparent;background:#0a141f;transition:.15s}
+.scene-card:hover{border-color:rgba(46,230,168,.4)}
+.scene-card.active{border-color:var(--emerald);box-shadow:0 0 18px rgba(46,230,168,.35)}
+.scene-card canvas{display:block;width:100%;aspect-ratio:16/9}
+.scene-card .meta{padding:7px 9px;font-size:11.5px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-card .meta b{color:#bff3de}
+.empty-note{color:var(--muted2);font-size:13.5px;padding:18px 6px;text-align:center}
+
+/* ---------- Right panel ---------- */
+.right{grid-area:right;border-left:1px solid var(--line2);padding:18px;
+  background:rgba(6,13,20,.55);overflow-y:auto}
+.create-card{border:1px solid var(--line);border-radius:20px;padding:18px;
+  background:linear-gradient(170deg,rgba(46,230,168,.06),rgba(255,255,255,.015) 45%);
+  box-shadow:0 0 34px rgba(46,230,168,.07)}
+.create-card h2{font-size:18px;display:flex;align-items:center;gap:9px}
+.create-card h2 .ai{margin-left:auto;font-size:11px;color:var(--gold);
+  border:1px solid rgba(242,193,78,.5);border-radius:7px;padding:3px 8px}
+.field-label{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:13.5px;font-weight:700;margin:18px 0 9px}
+.field-label span{font-size:11.5px;color:var(--muted2);font-weight:500}
+.field-label a{font-size:12px;color:var(--emerald);font-weight:600}
+textarea{width:100%;min-height:118px;resize:vertical;border-radius:13px;padding:13px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line2);color:var(--text);
+  font-family:inherit;font-size:14px;line-height:1.55;outline:none}
+textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,230,168,.12)}
+.voice-box{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);
+  border-radius:13px;padding:12px;background:rgba(255,255,255,.03)}
+.voice-box .wave{color:var(--emerald);font-size:19px;letter-spacing:1px}
+.voice-box b{font-size:13.5px;display:block}
+.voice-box span{font-size:11.5px;color:var(--muted)}
+.upload{margin-top:10px;border:1.6px dashed rgba(46,230,168,.4);border-radius:13px;
+  padding:14px;text-align:center;cursor:pointer;transition:.15s;background:rgba(46,230,168,.03)}
+.upload:hover{background:rgba(46,230,168,.08)}
+.upload b{font-size:14px;display:block}
+.upload span{font-size:11.5px;color:var(--muted)}
+.style-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.style-card{border-radius:13px;overflow:hidden;cursor:pointer;position:relative;
+  border:2px solid var(--line2);transition:.15s}
+.style-card canvas{display:block;width:100%;aspect-ratio:16/10}
+.style-card label{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 7px;
+  font-size:13px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.style-card .tick{position:absolute;top:7px;right:7px;width:21px;height:21px;border-radius:50%;
+  display:none;place-items:center;background:var(--emerald);color:#04120c;font-size:12px;font-weight:900}
+.style-card.active{border-color:var(--emerald);box-shadow:0 0 16px rgba(46,230,168,.35)}
+.style-card.active .tick{display:grid}
+.ratio-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ratio-btn{padding:11px;border-radius:12px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.03);color:var(--text);font-weight:700;font-size:14px}
+.ratio-btn.active{background:linear-gradient(90deg,rgba(46,230,168,.25),rgba(46,230,168,.08));
+  border-color:var(--emerald);color:#c9f7e3;box-shadow:0 0 14px rgba(46,230,168,.25)}
+.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.meta-box{border:1px solid var(--line2);border-radius:12px;padding:9px 13px;
+  display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);
+  background:rgba(255,255,255,.025)}
+.meta-box b{color:var(--text)}
+.btn-create{width:100%;margin-top:18px;padding:16px;border:none;border-radius:14px;
+  font-size:17px;font-weight:800;color:#04150d;
+  background:linear-gradient(90deg,var(--emerald),#8ff2cd 45%,var(--gold));
+  box-shadow:0 8px 30px rgba(46,230,168,.35),0 4px 18px rgba(242,193,78,.25);transition:.15s}
+.btn-create:hover{filter:brightness(1.06)}
+.btn-create:disabled{opacity:.55;cursor:wait}
+.cost-note{text-align:center;font-size:12px;color:var(--muted);margin-top:9px}
+.progress{display:none;margin-top:14px}
+.progress .bar{height:9px;border-radius:9px;background:#17352c;overflow:hidden}
+.progress .bar i{display:block;height:100%;width:0;border-radius:9px;
+  background:linear-gradient(90deg,var(--emerald),var(--gold));transition:width .2s}
+.progress p{font-size:12.5px;color:#bff3de;margin-top:7px;text-align:center}
+.download-box{display:none;margin-top:14px;border:1px solid rgba(46,230,168,.45);
+  border-radius:14px;padding:14px;text-align:center;background:rgba(46,230,168,.06)}
+.download-box video{width:100%;border-radius:10px;margin-bottom:11px;background:#000}
+.btn-download{display:inline-block;padding:12px 26px;border-radius:12px;font-weight:800;
+  color:#221603;background:linear-gradient(90deg,var(--gold),#ffd97a);
+  box-shadow:0 6px 22px rgba(242,193,78,.35)}
+.right-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.right-actions button{padding:10px;border-radius:11px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.03);color:#cfe6de;font-size:12.5px;font-weight:600}
+.note{font-size:11.5px;color:var(--muted2);line-height:1.55;margin-top:16px;text-align:center}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1180px){
+  .app{grid-template-columns:210px 1fr;grid-template-areas:"side top" "side main" "side right"}
+  .right{border-left:none;border-top:1px solid var(--line2)}
+}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto;
+    grid-template-areas:"top" "side" "main" "right"}
+  .sidebar{flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;
+    border-bottom:1px solid var(--line2);padding:12px}
+  .logo{padding:0 8px 0 2px}.nav-item{padding:8px 10px;font-size:13px}
+  .nav-item .badge,.side-spacer,.pro-card,.storage{display:none}
+  .search{display:none}.profile div{display:none}
+  .main{padding:16px 13px}.right{padding:13px}
+  h1{font-size:20px}.title-actions{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">N</div>
+      <div><b>NestMotion</b><span>Studio</span></div>
+    </div>
+    <a class="nav-item" href="#"><span class="ico">▦</span>Dashboard</a>
+    <a class="nav-item" href="#"><span class="ico">🗂</span>My Projects<span class="badge" id="projCount">0</span></a>
+    <a class="nav-item active" href="#"><span class="ico">🎬</span>AI Video Studio</a>
+    <a class="nav-item" href="#"><span class="ico">▤</span>Templates</a>
+    <a class="nav-item" href="#"><span class="ico">🎙</span>Voices</a>
+    <a class="nav-item" href="#"><span class="ico">🖼</span>Assets</a>
+    <a class="nav-item" href="#"><span class="ico">📊</span>Analytics</a>
+    <a class="nav-item" href="#"><span class="ico">◆</span>Brand Kit</a>
+    <div class="side-spacer"></div>
+    <a class="nav-item" href="#"><span class="ico">?</span>Help &amp; Support</a>
+    <a class="nav-item" href="#"><span class="ico">⚙</span>Settings</a>
+    <div class="pro-card">
+      <h4>✦ NestMotion Pro</h4>
+      <p>নিজের Cloudflare credit দিয়ে প্রতিদিন ফ্রি scene বানান — কোনো মাসিক চার্জ নেই।</p>
+      <button class="btn-gold" type="button">Upgrade Now →</button>
+    </div>
+    <div class="storage">
+      <div class="ring"><i>68%</i></div>
+      <div><b>Storage</b><span>68% used<br>18.4 GB of 25 GB</span></div>
+    </div>
+  </aside>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="crumbs">Projects / <b>Untitled Documentary</b></div>
+    <div class="search"><span>🔍</span>
+      <input type="text" placeholder="Search projects, templates, voices..."><kbd>⌘ K</kbd>
+    </div>
+    <button class="icon-btn" type="button" aria-label="Notifications">🔔<span class="dot"></span></button>
+    <button class="icon-btn" type="button" aria-label="Help">?</button>
+    <!-- Display only in this sample; real balance comes with the Cloudflare hookup. -->
+    <div class="credits">◆ 10,000 credits <button class="plus" type="button">+</button></div>
+    <div class="profile">
+      <div class="avatar">M</div>
+      <div><b>Masum Patwary</b><span>Pro Plan</span></div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <span class="saved"><i></i>Auto-saved</span>
+    <div class="title-row">
+      <div>
+        <h1 id="projTitle">Midnight in the Mariana Trench</h1>
+        <div class="subtitle" id="projSub">Deep Ocean Documentary • <span id="durLabel">00:00</span> • Draft</div>
+      </div>
+      <div class="title-actions">
+        <button class="btn-ghost" type="button">⇪ Share</button>
+        <button class="btn-ghost" type="button" id="exportBtn">⬇ Export</button>
+      </div>
+    </div>
+
+    <section class="player-card">
+      <div class="player-wrap" id="playerWrap">
+        <canvas id="preview" width="1280" height="720"></canvas>
+        <span class="pill left">● PREVIEW</span>
+        <span class="pill right" id="resPill">1280 × 720</span>
+        <button class="big-play" id="bigPlay" type="button" aria-label="Play preview"><span>▶</span></button>
+      </div>
+      <div class="player-bar">
+        <button type="button" id="prevBtn" aria-label="Previous scene">⏮</button>
+        <button type="button" id="playBtn" aria-label="Play or pause">▶</button>
+        <button type="button" id="nextBtn" aria-label="Next scene">⏭</button>
+        <span id="timeLabel">00:00 / 00:00</span>
+        <div class="seek" id="seek"><i id="seekFill"></i><b id="seekKnob"></b></div>
+        <span id="sceneLabel">Scene 0 / 0</span>
+      </div>
+    </section>
+
+    <section class="timeline">
+      <div class="timeline-head"><b>▦ Timeline</b><span id="sceneCount">কোনো scene নেই — script লিখে “Scene বানাও” চাপুন</span></div>
+      <div class="scenes" id="scenes"><div class="empty-note">Script থেকে scene এখানে আসবে 🎬</div></div>
+    </section>
+  </main>
+
+  <!-- Right panel -->
+  <aside class="right">
+    <section class="create-card">
+      <h2>✦ Create New Video <span class="ai">AI</span></h2>
+
+      <div class="field-label">Script <span id="wordCount">0 words</span></div>
+      <textarea id="script" placeholder="এখানে script লিখুন… প্রতিটি বাক্য = একটি scene।"></textarea>
+
+      <div class="field-label">Voice <a href="#" id="voiceChange">Change</a></div>
+      <div class="voice-box">
+        <span class="wave">▂▅▇▅▂▆▇▃</span>
+        <div><b id="voiceName">Deep Narrator</b><span id="voiceMeta">Voice file upload করুন</span></div>
+      </div>
+      <div class="upload" id="uploadBox">
+        <b>⬆ Upload Voice File</b><span>MP3, WAV — voice অনুযায়ী scene-এর সময় হবে</span>
+      </div>
+      <input type="file" id="voiceFile" accept="audio/*" hidden>
+      <audio id="voiceAudio" preload="metadata"></audio>
+
+      <div class="field-label">Visual Style <a href="#">All styles</a></div>
+      <div class="style-grid" id="styleGrid"></div>
+
+      <div class="field-label">Aspect Ratio</div>
+      <div class="ratio-row" id="ratioRow">
+        <button class="ratio-btn active" type="button" data-ratio="16:9">▭ 16:9</button>
+        <button class="ratio-btn" type="button" data-ratio="9:16">▯ 9:16</button>
+        <button class="ratio-btn" type="button" data-ratio="1:1">▢ 1:1</button>
+      </div>
+
+      <div class="meta-row">
+        <div class="meta-box"><span>Duration</span><b id="metaDur">00:00</b></div>
+        <div class="meta-box"><span>Resolution</span><b id="metaRes">1280×720</b></div>
+      </div>
+
+      <button class="btn-create" id="createBtn" type="button">✦ Create Video →</button>
+      <div class="cost-note" id="costNote">আগে scene বানানো হবে, তারপর video render হবে</div>
+
+      <div class="progress" id="progress">
+        <div class="bar"><i id="progressFill"></i></div>
+        <p id="progressText">তৈরি হচ্ছে…</p>
+      </div>
+
+      <div class="download-box" id="downloadBox">
+        <video id="resultVideo" controls playsinline></video>
+        <a class="btn-download" id="downloadLink" href="#" download="nestmotion-video.webm">⬇ Download Video (WebM)</a>
+      </div>
+
+      <div class="right-actions">
+        <button type="button" id="scenesBtn">🎬 Scene বানাও</button>
+        <button type="button" id="saveBtn">💾 Save Draft</button>
+        <button type="button" id="clearBtn">↺ Advanced</button>
+      </div>
+      <p class="note">Sample build: scene-এর ছবি এখন browser-এই তৈরি হয়।
+        আসল AI scene আসবে Cloudflare Workers AI যুক্ত হলে। Credits pill এখন শুধু display।</p>
+    </section>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* ================= NestMotion Studio — sample engine =================
+   Flow: script -> scenes (one per sentence) -> canvas scene art ->
+   preview timed to voice -> render WebM (canvas.captureStream +
+   MediaRecorder, voice mixed via WebAudio).
+   Next step: replace drawSceneArt() art source with Cloudflare Workers AI
+   images fetched through a Worker (token stays server-side).          */
+
+const $ = id => document.getElementById(id);
+const preview = $("preview"), pctx = preview.getContext("2d");
+const audio = $("voiceAudio");
+
+const STYLES = {
+  cinematic:{label:"Cinematic", sky:["#0a2a4a","#06182e","#020a14"], glow:"#39d5f0", accent:"#f2c14e", motif:"rays"},
+  mystery:  {label:"Mystery",   sky:["#12241c","#0a1712","#030806"], glow:"#2ee6a8", accent:"#cfe8d8", motif:"fog"},
+  news:     {label:"News",      sky:["#3a0d14","#20060c","#0d0205"], glow:"#ff4d5e", accent:"#ffffff", motif:"bars"},
+  kids:     {label:"Kids",      sky:["#1b5fa8","#2a9fd8","#7fd4f2"], glow:"#ffd93d", accent:"#ff8fab", motif:"bubbles"}
+};
+const RATIOS = {"16:9":[1280,720],"9:16":[720,1280],"1:1":[960,960]};
+
+let styleKey = "cinematic", ratioKey = "16:9";
+let scenes = [];            // {text, start, end}
+let playing = false, playStart = 0, playOffset = 0, rafId = null;
+let voiceURL = null, rendering = false;
+
+const DEFAULT_SCRIPT =
+"আপনি কি জানেন, পৃথিবীর সবচেয়ে গভীর জায়গার নাম মারিয়ানা ট্রেঞ্চ। " +
+"প্রশান্ত মহাসাগরের নিচে লুকিয়ে আছে এই বিশাল খাদ, যার গভীরতা প্রায় এগারো কিলোমিটার। " +
+"এভারেস্ট পাহাড়কে এখানে ডুবিয়ে দিলেও তার চূড়া পানির নিচেই থেকে যাবে। " +
+"সেখানে সূর্যের আলো পৌঁছায় না, চারদিকে শুধু অন্ধকার আর প্রচণ্ড চাপ। " +
+"তবু সেখানে অদ্ভুত সব প্রাণী বেঁচে আছে, যাদের শরীর নিজেই আলো তৈরি করে। " +
+"আজও মারিয়ানা ট্রেঞ্চের বেশিরভাগ রহস্য অজানাই রয়ে গেছে।";
+$("script").value = DEFAULT_SCRIPT;
+
+/* ---------- helpers ---------- */
+const fmt = s => { s = Math.max(0, Math.round(s||0));
+  return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); };
+function seededRand(seed){ let x = seed*2654435761 % 4294967296;
+  return () => { x = (x*1664525 + 1013904223) % 4294967296; return x/4294967296; }; }
+function totalDuration(){
+  if (audio.duration && isFinite(audio.duration)) return audio.duration;
+  return Math.max(6, scenes.length * 4);           // 4s per scene without voice
+}
+function splitScript(text){
+  return text.replace(/\s+/g," ").trim()
+    .split(/(?<=[।.!?])\s+/)
+    .map(s => s.trim()).filter(s => s.length > 1);
+}
+
+/* ---------- scene art (canvas, no external images) ---------- */
+function drawSceneArt(ctx, w, h, index, style, zoom){
+  const st = STYLES[style], rnd = seededRand(index*97 + style.length*13 + 7);
+  const g = ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,st.sky[0]); g.addColorStop(.55,st.sky[1]); g.addColorStop(1,st.sky[2]);
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+  ctx.save();
+  ctx.translate(w/2,h/2); ctx.scale(zoom,zoom); ctx.translate(-w/2,-h/2);
+
+  // distant glow orb
+  const ox = w*(.25+rnd()*.5), oy = h*(.2+rnd()*.3), orad = Math.max(w,h)*(.28+rnd()*.2);
+  const og = ctx.createRadialGradient(ox,oy,0,ox,oy,orad);
+  og.addColorStop(0, st.glow+"55"); og.addColorStop(1, st.glow+"00");
+  ctx.fillStyle = og; ctx.fillRect(0,0,w,h);
+
+  if (st.motif === "rays"){                        // light rays from surface
+    ctx.globalAlpha = .16; ctx.fillStyle = "#bfefff";
+    for (let i=0;i<6;i++){ const x = w*(.12+i*.15+rnd()*.05);
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+w*.05,0);
+      ctx.lineTo(x-w*.10,h); ctx.lineTo(x-w*.20,h); ctx.closePath(); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  if (st.motif === "fog"){
+    for (let i=0;i<7;i++){ const y = h*(.35+rnd()*.6);
+      const fg = ctx.createLinearGradient(0,y-40,0,y+40);
+      fg.addColorStop(0,"rgba(200,240,220,0)"); fg.addColorStop(.5,"rgba(200,240,220,.14)");
+      fg.addColorStop(1,"rgba(200,240,220,0)"); ctx.fillStyle = fg; ctx.fillRect(0,y-40,w,80); }
+  }
+  if (st.motif === "bars"){                        // news lower-third bars
+    ctx.fillStyle = "rgba(255,77,94,.85)"; ctx.fillRect(0,h*.78,w*.62,h*.055);
+    ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.fillRect(0,h*.845,w*.45,h*.035);
+    ctx.fillStyle = "rgba(255,255,255,.10)";
+    for (let i=0;i<5;i++) ctx.fillRect(w*(.55+i*.09),0,w*.035,h);
+  }
+  if (st.motif === "bubbles"){
+    for (let i=0;i<26;i++){ const r = 4+rnd()*26;
+      ctx.beginPath(); ctx.arc(rnd()*w, rnd()*h, r, 0, 7);
+      ctx.fillStyle = `hsla(${rnd()*360},90%,75%,.35)`; ctx.fill(); }
+  }
+  // silhouetted terrain / trench walls
+  ctx.fillStyle = "rgba(0,0,0,.55)";
+  for (const side of [0,1]){
+    ctx.beginPath(); const baseX = side ? w : 0, dir = side ? -1 : 1;
+    ctx.moveTo(baseX,0);
+    for (let y=0;y<=h;y+=h/8) ctx.lineTo(baseX + dir*w*(.05+rnd()*.20), y);
+    ctx.lineTo(baseX,h); ctx.closePath(); ctx.fill();
+  }
+  ctx.beginPath(); ctx.moveTo(0,h);
+  for (let x=0;x<=w;x+=w/10) ctx.lineTo(x, h*(.88+rnd()*.10));
+  ctx.lineTo(w,h); ctx.closePath();
+  ctx.fillStyle = "rgba(0,0,0,.65)"; ctx.fill();
+
+  // glowing particles
+  for (let i=0;i<70;i++){
+    const r = .8+rnd()*2.6;
+    ctx.beginPath(); ctx.arc(rnd()*w, rnd()*h, r, 0, 7);
+    ctx.fillStyle = (rnd()>.75 ? st.accent : st.glow) + "cc";
+    ctx.shadowColor = st.glow; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+
+  // vignette
+  const vg = ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);
+  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.55)");
+  ctx.fillStyle = vg; ctx.fillRect(0,0,w,h);
+}
+
+function wrapText(ctx, text, maxW){
+  const words = text.split(/\s+/), lines = []; let line = "";
+  for (const word of words){
+    const test = line ? line+" "+word : word;
+    if (ctx.measureText(test).width > maxW && line){ lines.push(line); line = word; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  return lines.slice(0,3);
+}
+
+function drawFrame(ctx, w, h, t){
+  const dur = totalDuration();
+  let idx = scenes.findIndex(s => t >= s.start && t < s.end);
+  if (idx < 0) idx = Math.max(0, scenes.length-1);
+  const sc = scenes[idx];
+  const local = sc ? Math.min(1, Math.max(0,(t-sc.start)/Math.max(.01,sc.end-sc.start))) : 0;
+  const zoom = 1.02 + local*0.10;                  // Ken Burns
+  drawSceneArt(ctx, w, h, idx, styleKey, zoom);
+
+  // brand mark
+  ctx.font = `700 ${Math.round(h*.028)}px sans-serif`;
+  ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "left";
+  ctx.fillText("◆ NestMotion Studio", w*.03, h*.065);
+
+  // subtitle
+  if (sc){
+    const fs = Math.round(h*.045);
+    ctx.font = `700 ${fs}px "Noto Sans Bengali",sans-serif`;
+    const lines = wrapText(ctx, sc.text, w*.86);
+    const lh = fs*1.35, boxH = lines.length*lh + fs*.7;
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    const bw = w*.92, bx = (w-bw)/2, by = h-boxH-h*.045;
+    ctx.beginPath(); ctx.roundRect(bx,by,bw,boxH,14); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+    ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 6;
+    lines.forEach((ln,i)=> ctx.fillText(ln, w/2, by+fs*1.05+i*lh));
+    ctx.shadowBlur = 0;
+  }
+  // progress line
+  ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(0,h-5,w,5);
+  const pg = ctx.createLinearGradient(0,0,w,0);
+  pg.addColorStop(0,"#2ee6a8"); pg.addColorStop(1,"#f2c14e");
+  ctx.fillStyle = pg; ctx.fillRect(0,h-5,w*Math.min(1,t/Math.max(.01,dur)),5);
+  return idx;
+}
+
+/* ---------- scenes ---------- */
+function buildScenes(){
+  const parts = splitScript($("script").value);
+  if (!parts.length){ alert("আগে script লিখুন।"); return false; }
+  const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : parts.length*4;
+  const weights = parts.map(p => Math.max(8, p.length));
+  const sum = weights.reduce((a,b)=>a+b,0);
+  let t = 0;
+  scenes = parts.map((text,i)=>{
+    const len = dur * weights[i]/sum;
+    const sc = {text, start:t, end:t+len}; t += len; return sc;
+  });
+  renderSceneCards(); updateMeta(); drawFrame(pctx, preview.width, preview.height, 0);
+  $("sceneCount").textContent = scenes.length + "টা scene তৈরি • মোট " + fmt(dur);
+  $("projCount").textContent = "1";
+  return true;
+}
+function renderSceneCards(){
+  const box = $("scenes"); box.innerHTML = "";
+  scenes.forEach((sc,i)=>{
+    const card = document.createElement("div");
+    card.className = "scene-card" + (i===0 ? " active" : "");
+    const c = document.createElement("canvas"); c.width = 320; c.height = 180;
+    drawSceneArt(c.getContext("2d"), 320, 180, i, styleKey, 1.05);
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.innerHTML = "<b>" + fmt(sc.start) + "</b> · Scene " + (i+1) + " — ";
+    meta.appendChild(document.createTextNode(sc.text));
+    card.append(c, meta);
+    card.onclick = () => { seekTo(sc.start + .01); };
+    box.appendChild(card);
+  });
+}
+function markActiveScene(idx){
+  [...$("scenes").children].forEach((el,i)=> el.classList.toggle("active", i===idx));
+  $("sceneLabel").textContent = "Scene " + (scenes.length?idx+1:0) + " / " + scenes.length;
+}
+
+/* ---------- playback ---------- */
+function currentTime(){
+  if (audio.src && audio.duration) return audio.currentTime;
+  return playing ? playOffset + (performance.now()-playStart)/1000 : playOffset;
+}
+function tick(){
+  const t = currentTime(), dur = totalDuration();
+  const idx = drawFrame(pctx, preview.width, preview.height, Math.min(t,dur));
+  markActiveScene(idx);
+  $("timeLabel").textContent = fmt(t) + " / " + fmt(dur);
+  const pct = Math.min(100, t/Math.max(.01,dur)*100);
+  $("seekFill").style.width = pct+"%"; $("seekKnob").style.left = pct+"%";
+  if (playing && t < dur) rafId = requestAnimationFrame(tick);
+  else if (t >= dur) stopPlayback(true);
+}
+function startPlayback(){
+  if (!scenes.length && !buildScenes()) return;
+  if (currentTime() >= totalDuration()-.05) seekTo(0);
+  playing = true; playStart = performance.now(); playOffset = currentTime();
+  if (audio.src) audio.play().catch(()=>{});
+  $("playBtn").textContent = "⏸"; $("bigPlay").classList.add("hidden");
+  cancelAnimationFrame(rafId); tick();
+}
+function stopPlayback(ended){
+  playing = false; playOffset = ended ? totalDuration() : currentTime();
+  if (audio.src) audio.pause();
+  $("playBtn").textContent = "▶"; $("bigPlay").classList.remove("hidden");
+  cancelAnimationFrame(rafId);
+}
+function seekTo(t){
+  playOffset = Math.max(0, Math.min(t, totalDuration()));
+  playStart = performance.now();
+  if (audio.src && audio.duration) audio.currentTime = playOffset;
+  tick();
+}
+$("playBtn").onclick = () => playing ? stopPlayback() : startPlayback();
+$("bigPlay").onclick = startPlayback;
+$("prevBtn").onclick = () => { const t=currentTime();
+  const prev=[...scenes].reverse().find(s=>s.start<t-1.2); seekTo(prev?prev.start:0); };
+$("nextBtn").onclick = () => { const t=currentTime();
+  const next=scenes.find(s=>s.start>t+.2); if(next) seekTo(next.start+.01); };
+$("seek").onclick = e => { const r=e.currentTarget.getBoundingClientRect();
+  seekTo((e.clientX-r.left)/r.width * totalDuration()); };
+
+/* ---------- inputs ---------- */
+function updateWordCount(){
+  const n = $("script").value.trim().split(/\s+/).filter(Boolean).length;
+  $("wordCount").textContent = n + " words";
+}
+$("script").addEventListener("input", updateWordCount);
+
+$("uploadBox").onclick = $("voiceChange").onclick = e => { e.preventDefault(); $("voiceFile").click(); };
+$("voiceFile").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (voiceURL) URL.revokeObjectURL(voiceURL);
+  voiceURL = URL.createObjectURL(f); audio.src = voiceURL;
+  $("voiceName").textContent = f.name;
+  $("voiceMeta").textContent = "লোড হচ্ছে…";
+  audio.onloadedmetadata = () => {
+    $("voiceMeta").textContent = "Voice • " + fmt(audio.duration) + " • scene সময় voice অনুযায়ী হবে";
+    if (scenes.length) buildScenes(); updateMeta();
+  };
+};
+
+/* style cards */
+const styleGrid = $("styleGrid");
+Object.entries(STYLES).forEach(([key,st])=>{
+  const card = document.createElement("div");
+  card.className = "style-card" + (key===styleKey ? " active" : "");
+  card.dataset.style = key;
+  const c = document.createElement("canvas"); c.width = 320; c.height = 200;
+  drawSceneArt(c.getContext("2d"), 320, 200, 3, key, 1.05);
+  const label = document.createElement("label"); label.textContent = st.label;
+  const tickEl = document.createElement("span"); tickEl.className = "tick"; tickEl.textContent = "✓";
+  card.append(c, label, tickEl);
+  card.onclick = () => {
+    styleKey = key;
+    [...styleGrid.children].forEach(el=>el.classList.toggle("active", el.dataset.style===key));
+    if (scenes.length){ renderSceneCards(); tick(); }
+    else drawFrame(pctx, preview.width, preview.height, 0);
+  };
+  styleGrid.appendChild(card);
+});
+
+/* ratio */
+$("ratioRow").addEventListener("click", e => {
+  const btn = e.target.closest(".ratio-btn"); if (!btn) return;
+  ratioKey = btn.dataset.ratio;
+  [...$("ratioRow").children].forEach(el=>el.classList.toggle("active", el===btn));
+  const [w,h] = RATIOS[ratioKey];
+  preview.width = w; preview.height = h;
+  $("playerWrap").className = "player-wrap" + (ratioKey==="9:16" ? " ratio-916" : ratioKey==="1:1" ? " ratio-11" : "");
+  updateMeta(); tick();
+});
+
+function updateMeta(){
+  const [w,h] = RATIOS[ratioKey];
+  $("metaRes").textContent = w+"×"+h;
+  $("resPill").textContent = w+" × "+h;
+  $("metaDur").textContent = fmt(totalDuration());
+  $("durLabel").textContent = fmt(totalDuration());
+  $("timeLabel").textContent = fmt(currentTime()) + " / " + fmt(totalDuration());
+}
+
+$("scenesBtn").onclick = buildScenes;
+$("saveBtn").onclick = () => {
+  localStorage.setItem("nestmotion-draft", JSON.stringify(
+    {script:$("script").value, style:styleKey, ratio:ratioKey}));
+  $("costNote").textContent = "Draft সেভ হয়েছে ✓";
+};
+$("clearBtn").onclick = () => { stopPlayback(); seekTo(0);
+  $("downloadBox").style.display = "none"; };
+$("exportBtn").onclick = () => $("createBtn").click();
+
+/* ---------- render WebM ---------- */
+$("createBtn").onclick = async () => {
+  if (rendering) return;
+  if (!scenes.length && !buildScenes()) return;
+  if (!window.MediaRecorder || !preview.captureStream){
+    alert("এই browser-এ video render সাপোর্ট নেই। Chrome ব্যবহার করুন।"); return;
+  }
+  rendering = true; stopPlayback(); seekTo(0);
+  const btn = $("createBtn"); btn.disabled = true; btn.textContent = "⏳ Render হচ্ছে…";
+  $("downloadBox").style.display = "none";
+  $("progress").style.display = "block";
+
+  const dur = totalDuration();
+  const stream = preview.captureStream(30);
+  let actx = null;
+  if (audio.src){
+    try{
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = actx.createMediaElementSource(audio);
+      const dest = actx.createMediaStreamDestination();
+      src.connect(dest); src.connect(actx.destination);
+      dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+    }catch(err){ console.warn("Audio mix failed, rendering silent:", err); }
+  }
+  const mime = ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]
+    .find(m => MediaRecorder.isTypeSupported(m)) || "";
+  const rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:6_000_000} : undefined);
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(res => rec.onstop = res);
+
+  rec.start(250);
+  playing = true; playStart = performance.now(); playOffset = 0;
+  if (audio.src){ audio.currentTime = 0; await audio.play().catch(()=>{}); }
+  $("bigPlay").classList.add("hidden");
+
+  await new Promise(resolve => {
+    const step = () => {
+      const t = currentTime();
+      drawFrame(pctx, preview.width, preview.height, Math.min(t,dur));
+      const pct = Math.min(100, t/dur*100);
+      $("progressFill").style.width = pct+"%";
+      $("progressText").textContent = "Render হচ্ছে… " + Math.round(pct) + "% (" + fmt(t) + " / " + fmt(dur) + ")";
+      $("seekFill").style.width = pct+"%"; $("seekKnob").style.left = pct+"%";
+      if (t < dur && rendering) requestAnimationFrame(step); else resolve();
+    };
+    step();
+  });
+
+  rec.stop(); await done;
+  stopPlayback(true);
+  const blob = new Blob(chunks, {type:"video/webm"});
+  const url = URL.createObjectURL(blob);
+  $("resultVideo").src = url;
+  const dl = $("downloadLink"); dl.href = url;
+  dl.download = "nestmotion-" + ratioKey.replace(":","x") + "-" + Date.now() + ".webm";
+  $("downloadBox").style.display = "block";
+  $("progressText").textContent = "হয়ে গেছে ✓ (" + (blob.size/1048576).toFixed(1) + " MB)";
+  btn.disabled = false; btn.textContent = "✦ Create Video →";
+  rendering = false;
+  $("downloadBox").scrollIntoView({behavior:"smooth", block:"nearest"});
+};
+
+/* ---------- init ---------- */
+try{
+  const draft = JSON.parse(localStorage.getItem("nestmotion-draft") || "null");
+  if (draft && draft.script) $("script").value = draft.script;
+}catch(e){}
+updateWordCount(); buildScenes(); updateMeta();
+</script>
+</body>
+</html>
