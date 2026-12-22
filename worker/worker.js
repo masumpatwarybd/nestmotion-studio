@@ -1,4 +1,4 @@
-// NestMotion Studio API — Cloudflare Worker backend (Phases 03-05)
+// NestMotion Studio API — Cloudflare Worker backend (Phases 03-06)
 //
 // Stores each signed-in user's own Cloudflare credentials ENCRYPTED
 // (AES-GCM) in KV, keyed by their Firebase uid, and calls Cloudflare
@@ -23,6 +23,14 @@ const RATE_LIMIT_PER_MINUTE = 60;
 // Phase 05: per-scene generated-image persistence in KV.
 // ~3.5M base64 chars ≈ 2.6 MB binary, well under KV value limits.
 const MAX_IMAGE_B64_CHARS = 3500000;
+// Phase 06: English text-to-speech. Verified: returns MP3 binary
+// for {text}; optional speaker selects a voice. English only —
+// Bangla narration is rejected honestly (upload-voice stays).
+const TTS_MODEL = "@cf/deepgram/aura-1";
+const TTS_VOICES = ["asteria", "luna", "orion", "arcas", "athena", "zeus"];
+const MAX_TTS_CHARS = 2000;
+// ~3.5M base64 chars ≈ 2.6 MB binary, same cap as scene images.
+const MAX_AUDIO_B64_CHARS = 3500000;
 const SAFE_IMAGE_SUFFIX =
   ", wholesome, family-friendly, fully clothed, modest clothing, " +
   "no text, no letters, no logos, no watermark";
@@ -491,6 +499,187 @@ async function handleDeleteImage(env, request, uid, url) {
   return json(env, request, 200, { ok: true, projectId, sceneId });
 }
 
+
+/* ---------------- Phase 06: narration voice (TTS) ----------------
+   POST /voice {text, voice?} generates English speech with the
+   user's own Cloudflare credentials (@cf/deepgram/aura-1, MP3).
+   Generated audio persists in KV under
+   aud:{uid}:{projectId}:{sceneId} (uid from the verified token),
+   with the narration text + voice it was made from, so drafts can
+   restore it and detect "outdated" audio after narration edits. */
+
+function audioKey(uid, projectId, sceneId) {
+  return "aud:" + uid + ":" + projectId + ":" + sceneId;
+}
+
+async function callTts(creds, text, voice) {
+  const payload = { text };
+  if (voice) payload.speaker = voice;
+  return cfFetch(creds, "/ai/run/" + TTS_MODEL, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+async function handleVoice(env, request, uid) {
+  let body;
+  try {
+    body = await readJsonBody(request, 16384);
+  } catch (e) {
+    return fail(env, request, 400, "invalid_body",
+      "The request was not valid JSON or was too large.");
+  }
+  const text = String(body.text || "").trim();
+  if (!text) {
+    return fail(env, request, 400, "invalid_text",
+      "Narration text is required to generate voice.");
+  }
+  if (text.length > MAX_TTS_CHARS) {
+    return fail(env, request, 400, "text_too_long",
+      "Narration is too long for one voice clip. Keep it under " +
+      MAX_TTS_CHARS + " characters.");
+  }
+  // Aura-1 is English-only; never fake Bangla speech.
+  if (/[\u0980-\u09FF]/.test(text)) {
+    return fail(env, request, 400, "bangla_voice_unsupported",
+      "AI voice supports English narration only. For Bangla, " +
+      "upload your own voice recording instead.");
+  }
+  let voice = String(body.voice || "").trim().toLowerCase();
+  if (voice && TTS_VOICES.indexOf(voice) === -1) {
+    return fail(env, request, 400, "invalid_voice",
+      "Choose one of these voices: " + TTS_VOICES.join(", ") + ".");
+  }
+  const { creds, error } = await loadCredsOrError(env, request, uid);
+  if (error) return error;
+
+  let res;
+  try {
+    res = await callTts(creds, text, voice);
+    if (!res.ok && voice) {
+      // Speaker rejected: retry once with the model default voice
+      // and say so honestly via voice:null + fallback:true.
+      const retry = await callTts(creds, text, "");
+      if (retry.ok) { res = retry; voice = ""; }
+    }
+  } catch (e) {
+    return fail(env, request, 502, "cloudflare_voice_failed",
+      "Could not reach Cloudflare Workers AI. Try again shortly.");
+  }
+  if (!res.ok) {
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* handled below */ }
+    return fail(env, request, 502, "cloudflare_voice_failed",
+      cfErrorMessage(data, res.status));
+  }
+  const contentType = res.headers.get("Content-Type") || "";
+  let audioB64 = null;
+  if (contentType.indexOf("application/json") > -1) {
+    const data = await res.json();
+    audioB64 = data && data.result && (data.result.audio || data.result.data);
+  } else {
+    audioB64 = bytesToB64(new Uint8Array(await res.arrayBuffer()));
+  }
+  const validB64 = typeof audioB64 === "string" &&
+    audioB64.length > 100 &&
+    /^[A-Za-z0-9+/]+={0,2}$/.test(audioB64);
+  if (!validB64) {
+    return fail(env, request, 502, "cloudflare_no_audio",
+      "Cloudflare replied without usable audio.");
+  }
+  if (audioB64.length > MAX_AUDIO_B64_CHARS) {
+    return fail(env, request, 502, "audio_too_large",
+      "The generated voice clip is too large to save. Shorten the narration.");
+  }
+  return json(env, request, 200, {
+    audio: audioB64,
+    contentType: "audio/mpeg",
+    voice: voice || null,
+    fallback: !voice && !!body.voice,
+  });
+}
+
+async function handleSaveAudio(env, request, uid) {
+  let body;
+  try {
+    body = await readJsonBody(request, MAX_AUDIO_B64_CHARS + 32768);
+  } catch (e) {
+    return fail(env, request, 400, "invalid_body",
+      "The request was not valid JSON or was too large.");
+  }
+  const projectId = String(body.projectId || "");
+  const sceneId = String(body.sceneId || "");
+  if (!validImageId(projectId) || !validImageId(sceneId)) {
+    return fail(env, request, 400, "invalid_audio_id",
+      "A valid projectId and sceneId are required.");
+  }
+  const audioBase64 = String(body.audioBase64 || "");
+  if (!audioBase64 || audioBase64.length <= 100 ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(audioBase64)) {
+    return fail(env, request, 400, "invalid_audio",
+      "Valid base64 audio is required.");
+  }
+  if (audioBase64.length > MAX_AUDIO_B64_CHARS) {
+    return fail(env, request, 413, "audio_too_large",
+      "That voice clip is too large to save. Generate it again.");
+  }
+  const voice = String(body.voice || "").trim().toLowerCase();
+  const record = {
+    audio: audioBase64,
+    contentType: "audio/mpeg",
+    voice: TTS_VOICES.indexOf(voice) > -1 ? voice : null,
+    narration: String(body.narration || "").slice(0, MAX_TTS_CHARS),
+    updatedAt: new Date().toISOString(),
+  };
+  await env.CREDS.put(audioKey(uid, projectId, sceneId),
+    JSON.stringify(record));
+  return json(env, request, 200, {
+    ok: true, projectId, sceneId,
+    contentType: record.contentType, voice: record.voice,
+    updatedAt: record.updatedAt,
+  });
+}
+
+async function handleGetAudio(env, request, uid, url) {
+  const { projectId, sceneId } = imageIdsFromQuery(url);
+  if (!validImageId(projectId) || !validImageId(sceneId)) {
+    return fail(env, request, 400, "invalid_audio_id",
+      "A valid projectId and sceneId are required.");
+  }
+  const raw = await env.CREDS.get(audioKey(uid, projectId, sceneId));
+  let record = null;
+  if (raw) { try { record = JSON.parse(raw); } catch (e) { record = null; } }
+  if (!record || typeof record.audio !== "string") {
+    return fail(env, request, 404, "audio_not_found",
+      "No saved voice for this scene.");
+  }
+  return json(env, request, 200, {
+    projectId, sceneId,
+    audio: record.audio,
+    contentType: record.contentType || "audio/mpeg",
+    voice: record.voice || null,
+    narration: record.narration || "",
+    updatedAt: record.updatedAt || null,
+  });
+}
+
+async function handleDeleteAudio(env, request, uid, url) {
+  let { projectId, sceneId } = imageIdsFromQuery(url);
+  if (!projectId || !sceneId) {
+    try {
+      const body = await readJsonBody(request, 4096);
+      projectId = String(body.projectId || "");
+      sceneId = String(body.sceneId || "");
+    } catch (e) { /* fall through to validation */ }
+  }
+  if (!validImageId(projectId) || !validImageId(sceneId)) {
+    return fail(env, request, 400, "invalid_audio_id",
+      "A valid projectId and sceneId are required.");
+  }
+  await env.CREDS.delete(audioKey(uid, projectId, sceneId));
+  return json(env, request, 200, { ok: true, projectId, sceneId });
+}
+
 /* ---------------- Phase 04: AI scene breakdown ---------------- */
 
 const SCENE_FIELDS = [
@@ -826,6 +1015,7 @@ export default {
       "DELETE /config", "POST /test", "POST /generate",
       "POST /scenes", "POST /regenerate",
       "POST /image", "GET /image", "DELETE /image",
+      "POST /voice", "POST /audio", "GET /audio", "DELETE /audio",
     ];
     if (known.indexOf(route) === -1) {
       return fail(env, request, 404, "not_found", "Unknown endpoint.");
@@ -858,6 +1048,10 @@ export default {
       if (route === "POST /image") return await handleSaveImage(env, request, user.uid);
       if (route === "GET /image") return await handleGetImage(env, request, user.uid, url);
       if (route === "DELETE /image") return await handleDeleteImage(env, request, user.uid, url);
+      if (route === "POST /voice") return await handleVoice(env, request, user.uid);
+      if (route === "POST /audio") return await handleSaveAudio(env, request, user.uid);
+      if (route === "GET /audio") return await handleGetAudio(env, request, user.uid, url);
+      if (route === "DELETE /audio") return await handleDeleteAudio(env, request, user.uid, url);
     } catch (e) {
       // Never log or return internals (they could contain secrets).
       return fail(env, request, 500, "server_error",
