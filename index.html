@@ -1383,10 +1383,10 @@ function drawScene(ctx,w,h,index,progress){
     var g=ctx.createLinearGradient(0,0,w,h);
     g.addColorStop(0,"hsl("+p[0]+",62%,20%)");g.addColorStop(1,"hsl("+p[1]+",70%,12%)");
     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    var t=progress||0;
+    var prog=progress||0;
     for(var k=0;k<3;k++){
-      var cx=w*(0.22+0.28*k)+Math.sin(t*1.4+k*2.1)*w*0.02;
-      var cy=h*(0.3+0.18*k)+Math.cos(t*1.1+k*1.7)*h*0.03;
+      var cx=w*(0.22+0.28*k)+Math.sin(prog*1.4+k*2.1)*w*0.02;
+      var cy=h*(0.3+0.18*k)+Math.cos(prog*1.1+k*1.7)*h*0.03;
       var r=Math.min(w,h)*(0.16+0.05*k);
       var rg=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
       rg.addColorStop(0,"hsla("+p[k%2]+",85%,68%,0.5)");rg.addColorStop(1,"hsla("+p[k%2]+",85%,68%,0)");
@@ -1539,14 +1539,14 @@ async function renderVideo(){
   rec.start(250);
   await new Promise(function(resolve){
     var frame=function(){
-      var t=(performance.now()-t0)/1000;
-      var pct=Math.min(100,t/total*100);
+      var elapsed=(performance.now()-t0)/1000;
+      var pct=Math.min(100,elapsed/total*100);
       $("renderProgressFill").style.width=pct+"%";
       $("renderProgress").setAttribute("aria-valuenow",Math.round(pct));
-      $("renderStatus").textContent=t("renderingPct",{pct:Math.round(pct),t:fmtTime(t),total:fmtTime(total)});
-      if(t>=total){resolve();return}
-      var at=sceneAtTime(t);
-      drawScene(ctx,d.w,d.h,at.index,t);
+      $("renderStatus").textContent=t("renderingPct",{pct:Math.round(pct),t:fmtTime(elapsed),total:fmtTime(total)});
+      if(elapsed>=total){resolve();return}
+      var at=sceneAtTime(elapsed);
+      drawScene(ctx,d.w,d.h,at.index,elapsed);
       drawSubtitleOnCanvas(ctx,d.w,d.h,state.scenes[at.index].text);
       requestAnimationFrame(frame);
     };
