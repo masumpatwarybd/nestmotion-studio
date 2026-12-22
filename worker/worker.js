@@ -1,4 +1,4 @@
-// NestMotion Studio API — Cloudflare Worker backend (Phases 03-04)
+// NestMotion Studio API — Cloudflare Worker backend (Phases 03-05)
 //
 // Stores each signed-in user's own Cloudflare credentials ENCRYPTED
 // (AES-GCM) in KV, keyed by their Firebase uid, and calls Cloudflare
@@ -20,6 +20,12 @@ const TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct";
 const MAX_SCRIPT_CHARS = 20000;
 const MAX_SCENES = 60;
 const RATE_LIMIT_PER_MINUTE = 60;
+// Phase 05: per-scene generated-image persistence in KV.
+// ~3.5M base64 chars ≈ 2.6 MB binary, well under KV value limits.
+const MAX_IMAGE_B64_CHARS = 3500000;
+const SAFE_IMAGE_SUFFIX =
+  ", wholesome, family-friendly, fully clothed, modest clothing, " +
+  "no text, no letters, no logos, no watermark";
 
 let jwksCache = { keys: null, expiresAt: 0 };
 
@@ -329,7 +335,7 @@ async function handleGenerate(env, request, uid) {
     return fail(env, request, 400, "invalid_body",
       "The request was not valid JSON or was too large.");
   }
-  const prompt = String(body.prompt || "").trim();
+  let prompt = String(body.prompt || "").trim();
   if (!prompt || prompt.length > 1500) {
     return fail(env, request, 400, "invalid_prompt",
       "A scene prompt of 1–1500 characters is required.");
@@ -345,6 +351,10 @@ async function handleGenerate(env, request, uid) {
   } catch (e) {
     return fail(env, request, 500, "decrypt_failed",
       "Saved credentials could not be read. Remove them and save again.");
+  }
+  // Phase 05: always steer image generation to safe, wholesome output.
+  if (prompt.toLowerCase().indexOf("fully clothed") === -1) {
+    prompt = prompt.replace(/[\s,]+$/, "") + SAFE_IMAGE_SUFFIX;
   }
   const res = await cfFetch(creds, "/ai/run/" + AI_MODEL, {
     method: "POST",
@@ -376,6 +386,110 @@ async function handleGenerate(env, request, uid) {
   return json(env, request, 200, { image: imageB64, contentType: imageType });
 }
 
+
+
+/* ---------------- Phase 05: scene image persistence ----------------
+   Generated scene images are stored in KV under
+   img:{uid}:{projectId}:{sceneId} so drafts can reload them.
+   The uid always comes from the verified Firebase token, so one
+   user can never read or delete another user's images. */
+
+function validImageId(v) {
+  return typeof v === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(v);
+}
+
+function imageKey(uid, projectId, sceneId) {
+  return "img:" + uid + ":" + projectId + ":" + sceneId;
+}
+
+function imageIdsFromQuery(url) {
+  return {
+    projectId: url.searchParams.get("projectId") || "",
+    sceneId: url.searchParams.get("sceneId") || "",
+  };
+}
+
+async function handleSaveImage(env, request, uid) {
+  let body;
+  try {
+    body = await readJsonBody(request, MAX_IMAGE_B64_CHARS + 16384);
+  } catch (e) {
+    return fail(env, request, 400, "invalid_body",
+      "The request was not valid JSON or was too large.");
+  }
+  const projectId = String(body.projectId || "");
+  const sceneId = String(body.sceneId || "");
+  if (!validImageId(projectId) || !validImageId(sceneId)) {
+    return fail(env, request, 400, "invalid_image_id",
+      "A valid projectId and sceneId are required.");
+  }
+  const imageBase64 = String(body.imageBase64 || "");
+  if (!imageBase64 || imageBase64.length <= 100 ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(imageBase64)) {
+    return fail(env, request, 400, "invalid_image",
+      "A valid base64 image is required.");
+  }
+  if (imageBase64.length > MAX_IMAGE_B64_CHARS) {
+    return fail(env, request, 413, "image_too_large",
+      "That image is too large to save. Generate it again.");
+  }
+  let contentType = String(body.contentType || "image/jpeg").toLowerCase();
+  if (["image/jpeg", "image/png", "image/webp"].indexOf(contentType) === -1) {
+    contentType = "image/jpeg";
+  }
+  const record = {
+    image: imageBase64,
+    contentType,
+    updatedAt: new Date().toISOString(),
+  };
+  await env.CREDS.put(imageKey(uid, projectId, sceneId),
+    JSON.stringify(record));
+  return json(env, request, 200,
+    { ok: true, projectId, sceneId, contentType, updatedAt: record.updatedAt });
+}
+
+async function handleGetImage(env, request, uid, url) {
+  const { projectId, sceneId } = imageIdsFromQuery(url);
+  if (!validImageId(projectId) || !validImageId(sceneId)) {
+    return fail(env, request, 400, "invalid_image_id",
+      "A valid projectId and sceneId are required.");
+  }
+  const raw = await env.CREDS.get(imageKey(uid, projectId, sceneId));
+  if (!raw) {
+    return fail(env, request, 404, "image_not_found",
+      "No saved image for this scene.");
+  }
+  let record;
+  try { record = JSON.parse(raw); } catch (e) { record = null; }
+  if (!record || typeof record.image !== "string") {
+    return fail(env, request, 404, "image_not_found",
+      "No saved image for this scene.");
+  }
+  return json(env, request, 200, {
+    projectId, sceneId,
+    image: record.image,
+    contentType: record.contentType || "image/jpeg",
+    updatedAt: record.updatedAt || null,
+  });
+}
+
+async function handleDeleteImage(env, request, uid, url) {
+  let { projectId, sceneId } = imageIdsFromQuery(url);
+  if (!projectId || !sceneId) {
+    // Also accept a JSON body {projectId, sceneId}.
+    try {
+      const body = await readJsonBody(request, 4096);
+      projectId = String(body.projectId || "");
+      sceneId = String(body.sceneId || "");
+    } catch (e) { /* fall through to validation */ }
+  }
+  if (!validImageId(projectId) || !validImageId(sceneId)) {
+    return fail(env, request, 400, "invalid_image_id",
+      "A valid projectId and sceneId are required.");
+  }
+  await env.CREDS.delete(imageKey(uid, projectId, sceneId));
+  return json(env, request, 200, { ok: true, projectId, sceneId });
+}
 
 /* ---------------- Phase 04: AI scene breakdown ---------------- */
 
@@ -711,6 +825,7 @@ export default {
       "POST /config", "GET /config/status",
       "DELETE /config", "POST /test", "POST /generate",
       "POST /scenes", "POST /regenerate",
+      "POST /image", "GET /image", "DELETE /image",
     ];
     if (known.indexOf(route) === -1) {
       return fail(env, request, 404, "not_found", "Unknown endpoint.");
@@ -740,6 +855,9 @@ export default {
       if (route === "POST /generate") return await handleGenerate(env, request, user.uid);
       if (route === "POST /scenes") return await handleScenes(env, request, user.uid);
       if (route === "POST /regenerate") return await handleRegenerate(env, request, user.uid);
+      if (route === "POST /image") return await handleSaveImage(env, request, user.uid);
+      if (route === "GET /image") return await handleGetImage(env, request, user.uid, url);
+      if (route === "DELETE /image") return await handleDeleteImage(env, request, user.uid, url);
     } catch (e) {
       // Never log or return internals (they could contain secrets).
       return fail(env, request, 500, "server_error",
