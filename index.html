@@ -194,6 +194,31 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 .render-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
 #renderProgressWrap{margin-top:14px}
 #downloadLink{display:none}#downloadLink.show{display:inline-flex}
+.tl-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.tl-head h3{margin:0}
+.tl-zoom{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.88rem;font-weight:600}
+.tl-zoom input[type=range]{accent-color:var(--accent);width:150px}
+.tl-scroll{overflow-x:auto;margin-top:14px;border:1px solid var(--border);border-radius:12px;background:var(--secondary);padding:12px}
+.tl-inner{position:relative;min-width:100%}
+.tl-row{display:flex;align-items:stretch;margin-bottom:8px}
+.tl-row:last-child{margin-bottom:0}
+.tl-label{flex:none;width:92px;padding:8px 10px 8px 2px;color:var(--muted);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.tl-track{position:relative;flex:none;background:rgba(255,255,255,.025);border-radius:8px}
+.tl-track.visual{height:64px}.tl-track.voice{height:40px}.tl-track.subs{height:40px}
+.tl-block{position:absolute;top:3px;bottom:3px;border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.16);color:#fff;font-size:.74rem;font-weight:700;padding:4px 7px;text-align:left;cursor:pointer;background:linear-gradient(135deg,rgba(139,124,255,.55),rgba(92,200,255,.4));background-size:cover;background-position:center;white-space:nowrap;text-overflow:ellipsis}
+.tl-block small{display:block;font-weight:600;opacity:.85;font-size:.68rem}
+.tl-block.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tl-block.dragging{opacity:.45}
+.tl-block.dragover{box-shadow:inset 3px 0 0 var(--accent2)}
+.tl-block.voiceb{background:repeating-linear-gradient(90deg,rgba(54,201,143,.5) 0 3px,rgba(54,201,143,.18) 3px 7px),var(--elevated);color:#D9F5E8}
+.tl-block.emptyb{background:transparent;border-style:dashed;color:var(--muted);cursor:pointer}
+.tl-seg{position:absolute;top:5px;bottom:5px;border-radius:6px;background:rgba(244,184,96,.32);border:1px solid rgba(244,184,96,.55);color:#FFE3B3;font-size:.68rem;font-weight:600;padding:3px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.tl-playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--error);pointer-events:none;z-index:3}
+.tl-playhead::before{content:"";position:absolute;top:-1px;left:-5px;border:6px solid transparent;border-top:7px solid var(--error)}
+#renderedVideo{width:100%;border-radius:12px;margin-top:14px;background:#000}
+.render-opts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.render-opts label{font-size:.88rem;font-weight:600}
+.render-opts select{width:auto;padding:9px 11px}
 .proj-list{display:grid;gap:12px;margin-top:18px}
 .proj-row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;flex-wrap:wrap}
 .proj-row .pi{flex:1;min-width:180px}.proj-row b{display:block}
@@ -294,7 +319,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
           </div>
         </div>
         <div class="grid2" style="margin-top:18px">
-          <div class="card"><h3 data-i18n="howItWorks">How it works</h3><p class="hint" data-i18n-html="howSteps">1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Generate scenes</b> and AI plans scenes by meaning.<br>4. Edit scenes, preview, adjust subtitles, then render and download a WebM.</p></div>
+          <div class="card"><h3 data-i18n="howItWorks">How it works</h3><p class="hint" data-i18n-html="howSteps">1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Generate scenes</b> and AI plans scenes by meaning.<br>4. Edit scenes, preview, adjust subtitles, then render and download the video (MP4 where your browser supports it, otherwise WebM).</p></div>
           <div class="card"><h3 data-i18n="honestNote">Honest note</h3><p class="hint" data-i18n="honestText">Video making and rendering run in your browser on this device, in real time — a 60-second video takes about 60 seconds to render. Drafts stay in this browser. Only Cloudflare credentials you save in Settings go to the NestMotion backend, encrypted.</p></div>
         </div>
       </section>
@@ -431,6 +456,14 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
                 <div class="progress" role="progressbar" aria-label="Preview progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="previewProgress"><div id="previewProgressFill"></div></div>
                 <span class="small muted" id="previewTime">0:00 / 0:00</span>
               </div>
+              <div class="render-opts">
+                <label for="transitionSel" data-i18n="transition">Scene transition</label>
+                <select id="transitionSel">
+                  <option value="cut" data-i18n="transitionCut">Cut</option>
+                  <option value="fade" data-i18n="transitionFade">Fade (crossfade)</option>
+                </select>
+                <span class="small muted" id="formatNote" role="status"></span>
+              </div>
               <div class="render-row">
                 <button type="button" class="btn primary" id="renderBtn" disabled>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
@@ -438,16 +471,32 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
                 <button type="button" class="btn" id="saveDraftBtn" data-i18n="saveDraft">Save draft</button>
                 <a class="btn" id="downloadLink" href="#" download="nestmotion-video.webm">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                  <span data-i18n="downloadWebm">Download WebM</span></a>
+                  <span id="downloadLabel" data-i18n="downloadWebm">Download WebM</span></a>
               </div>
               <div id="renderProgressWrap" class="hidden">
                 <div class="progress" role="progressbar" aria-label="Render progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="renderProgress"><div id="renderProgressFill"></div></div>
                 <p class="small muted" id="renderStatus" style="margin-top:8px" data-i18n="rendering">Rendering…</p>
               </div>
               <div class="msg" id="renderMsg" role="status"></div>
+              <video id="renderedVideo" class="hidden" controls playsinline preload="metadata" aria-label="Rendered video preview"></video>
               <p class="hint" style="margin-top:13px" data-i18n="renderHint">Rendering is real-time in your browser and produces a WebM file, with your voice mixed in if uploaded. Keep this tab open while it renders.</p>
             </div>
           </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <div class="tl-head">
+            <h3 data-i18n="timeline">Video timeline</h3>
+            <span class="small muted" id="tlTotal" role="status"></span>
+            <label class="tl-zoom"><span data-i18n="tlZoom">Zoom</span>
+              <input type="range" id="tlZoom" min="14" max="140" step="2" value="46" aria-label="Timeline zoom">
+            </label>
+          </div>
+          <p class="hint" style="margin-top:8px" data-i18n="timelineHint">Visual, voice and subtitle tracks from your real scenes. Click a block to select that scene; drag visual blocks to reorder. Each scene lasts at least as long as its narration voice, so voice is never cut.</p>
+          <div class="empty" id="tlEmpty" style="margin-top:14px">
+            <strong data-i18n="noScenes">No scenes yet</strong><span data-i18n="tlEmptyText">Generate scenes and they will appear here as timeline tracks.</span>
+          </div>
+          <div class="tl-scroll hidden" id="tlScroll"><div class="tl-inner" id="tlInner"></div></div>
         </div>
       </section>
 
@@ -539,7 +588,7 @@ var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"over
   voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false,
   cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false,
   project:{title:"",language:"en",totalScenes:0,estimatedDuration:0},
-  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false,previewLocal:0,activeSubtitleScene:-1,activeSubtitleId:null};
+  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false,previewLocal:0,activeSubtitleScene:-1,activeSubtitleId:null,transition:"cut",tlZoom:46,renderedUrl:null};
 
 /* ---------- Routing ---------- */
 var VIEWS=["overview","create","projects","settings"];
@@ -555,7 +604,7 @@ heroLead:"Write a script, add your voice, and NestMotion Studio builds scenes wi
 feat1t:"Script to scenes",feat1d:"AI plans scenes by meaning, not just sentences.",
 feat2t:"Your own voice",feat2d:"Upload an MP3 or WAV and scenes follow its timing.",
 feat3t:"Subtitles you control",feat3d:"Size, colour and background — applied live in the preview.",
-feat4t:"Download as WebM",feat4d:"Rendered on your device. Nothing is uploaded to make it.",
+feat4t:"Download MP4 / WebM",feat4d:"Rendered on your device. Nothing is uploaded to make it.",
 welcome:"Welcome to NestMotion",signInHint:"Sign in with Google to open your studio.",
 continueGoogle:"Continue with Google",signingIn:"Signing in…",redirecting:"Redirecting to Google…",
 authNote:"Your Google account is only used to sign you in. Drafts stay in this browser; Cloudflare credentials you save are encrypted on the NestMotion backend.",
@@ -583,7 +632,7 @@ preview:"Preview",previewEmptyStrong:"Your preview will appear here",
 previewEmptyText:"Generate scenes from your script to see them play.",
 play:"Play",pause:"Pause",renderVideo:"Render video",saveDraft:"Save draft",
 downloadWebm:"Download WebM",rendering:"Rendering…",
-renderHint:"Rendering is real-time in your browser and produces a WebM file, with your voice mixed in if uploaded. Keep this tab open while it renders.",
+renderHint:"Rendering is real-time in your browser. Scene images move with a slow zoom/pan, each scene voice is mixed in at its scene, and subtitles are burned in. Keep this tab open while it renders.",
 projectsLead:"Drafts saved in this browser.",searchDrafts:"Search drafts",searchPh:"Search by title…",
 settingsLead:"Your account and optional AI scene images.",
 cfTitle:"Cloudflare AI scene images (optional)",
@@ -612,9 +661,9 @@ aiBackendOff:"AI scene images are off — the NestMotion backend is not connecte
 renderUnsupported:"This browser cannot record video (MediaRecorder is unavailable). Please try a recent Chrome or Edge.",
 voiceMixFailed:"Voice could not be mixed in ({msg}). Rendering without voice.",
 recordingFailed:"Recording could not start: {msg}",
-renderingPct:"Rendering… {pct}% ({t} / {total}) — keep this tab open.",
-renderDone:"Done — {size} WebM ready to download.",
-videoReady:"Your video is ready. Press Download WebM to save it.",
+renderingPct:"Rendering… {pct}% ({t} / {total}) · Scene {scene}/{scenes} — keep this tab open.",
+renderDone:"Done — {size} {fmt} ready to download.",
+videoReady:"Your video is ready below. Press the download button to save it.",
 draftNeedTitle:"Add a title or script first, then save the draft",untitled:"Untitled project",
 draftSaved:"Draft saved in this browser",
 draftSaveFail:"Draft could not be saved (browser storage is full or blocked)",
@@ -748,6 +797,16 @@ noSubtitlesToExport:"Generate subtitles first, then export them.",
 subtitlesExportPartial:"Downloaded subtitles for {ok} scene(s); {missing} scene(s) have no subtitles yet.",
 },
 
+timeline:"Video timeline",tlZoom:"Zoom",
+timelineHint:"Visual, voice and subtitle tracks from your real scenes. Click a block to select that scene; drag visual blocks to reorder. Each scene lasts at least as long as its narration voice, so voice is never cut.",
+tlEmptyText:"Generate scenes and they will appear here as timeline tracks.",
+tlTotal:"Total {t} · {n} scene(s)",trackVisual:"Visual",trackVoice:"Voice",trackSubtitles:"Subtitles",
+tlNoVoice:"No voice",tlNoSubtitles:"No subtitles",tlVoiceExtends:"voice {a}s extends scene",
+transition:"Scene transition",transitionCut:"Cut",transitionFade:"Fade (crossfade)",
+formatMp4Note:"This browser renders MP4.",formatWebmNote:"This browser cannot record MP4, so it renders WebM instead.",
+downloadMp4:"Download MP4",
+renderVoiceMissing:"{n} scene(s) have no voice yet — they will be silent in the video. Generate all voices first if you want narration everywhere.",
+renderVoiceFailed:"Voice for scene {n} could not be decoded and was left silent.",
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
 checkingSignIn:"sign-in check হচ্ছে…",
@@ -756,7 +815,7 @@ heroLead:"script লিখুন, voice যোগ করুন — NestMotion St
 feat1t:"Script থেকে scene",feat1d:"AI অর্থ বুঝে scene পরিকল্পনা করে, শুধু বাক্য দিয়ে নয়।",
 feat2t:"আপনার নিজের voice",feat2d:"MP3 বা WAV upload করুন, scene-এর সময় voice অনুযায়ী হবে।",
 feat3t:"Subtitle আপনার নিয়ন্ত্রণে",feat3d:"আকার, রং আর background — preview-তে সরাসরি বদলাবে।",
-feat4t:"WebM download",feat4d:"আপনার device-এই তৈরি হয়। বানাতে কিছু upload হয় না।",
+feat4t:"MP4 / WebM download",feat4d:"আপনার device-এই তৈরি হয়। বানাতে কিছু upload হয় না।",
 welcome:"NestMotion-এ স্বাগতম",signInHint:"studio খুলতে Google দিয়ে sign in করুন।",
 continueGoogle:"Google দিয়ে চালিয়ে যান",signingIn:"sign in হচ্ছে…",redirecting:"Google-এ নিয়ে যাচ্ছে…",
 authNote:"Google account শুধু sign-in-এর জন্য। Draft এই browser-এ থাকে; save করা Cloudflare তথ্য NestMotion backend-এ encrypted থাকে।",
@@ -764,7 +823,7 @@ navOverview:"সারসংক্ষেপ",navCreate:"ভিডিও তৈ�
 overviewLead:"script আর voice থেকে subtitle-সহ scene-ভিত্তিক ভিডিও বানান।",
 noProjects:"এখনো কোনো প্রজেক্ট নেই",noProjectsText:"Save করা draft My Projects-এ দেখা যাবে। এখনই প্রথম ভিডিও শুরু করুন।",
 createFirst:"প্রথম ভিডিও বানান",howItWorks:"কীভাবে কাজ করে",
-howSteps:"১. script লিখুন বা paste করুন।<br>২. voice upload করুন (MP3/WAV) — ঐচ্ছিক।<br>৩. <b>Scene তৈরি করুন</b> চাপলে AI অর্থ বুঝে scene পরিকল্পনা করবে।<br>৪. scene সম্পাদনা করে preview দেখে subtitle ঠিক করে render করে WebM download করুন।",
+howSteps:"১. script লিখুন বা paste করুন।<br>২. voice upload করুন (MP3/WAV) — ঐচ্ছিক।<br>৩. <b>Scene তৈরি করুন</b> চাপলে AI অর্থ বুঝে scene পরিকল্পনা করবে।<br>৪. scene সম্পাদনা করে preview দেখে subtitle ঠিক করে render করে ভিডিও download করুন (browser পারলে MP4, না হলে WebM)।",
 honestNote:"সৎ কথা",
 honestText:"ভিডিও তৈরি আর render এই device-এর browser-এ real time-এ হয় — ৬০ সেকেন্ডের ভিডিও render হতে প্রায় ৬০ সেকেন্ড লাগে। Draft এই browser-এ থাকে। শুধু Settings-এ save করা Cloudflare তথ্য encrypted অবস্থায় NestMotion backend-এ যায়।",
 createLead:"script, voice, scene, subtitle — তারপর render।",
@@ -784,7 +843,7 @@ preview:"Preview",previewEmptyStrong:"preview এখানে দেখা য�
 previewEmptyText:"script থেকে scene তৈরি করলে এখানে চলতে দেখা যাবে।",
 play:"চালান",pause:"থামান",renderVideo:"ভিডিও render করুন",saveDraft:"Draft save করুন",
 downloadWebm:"WebM download",rendering:"Render হচ্ছে…",
-renderHint:"Render browser-এ real time-এ হয় আর WebM file তৈরি হয়, voice upload থাকলে মিশে যায়। Render চলার সময় এই tab খোলা রাখুন।",
+renderHint:"Render browser-এ real time-এ হয়। Scene-এর ছবি ধীরে zoom/pan করে, প্রতিটি scene-এর voice নিজের scene-এ মেশে, subtitle ভিডিওতে বসে। Render চলার সময় এই tab খোলা রাখুন।",
 projectsLead:"এই browser-এ save করা draft।",searchDrafts:"Draft খুঁজুন",searchPh:"নাম দিয়ে খুঁজুন…",
 settingsLead:"আপনার account আর ঐচ্ছিক AI scene ছবি।",
 cfTitle:"Cloudflare AI scene ছবি (ঐচ্ছিক)",
@@ -813,9 +872,9 @@ aiBackendOff:"AI scene ছবি বন্ধ — NestMotion backend এখন�
 renderUnsupported:"এই browser ভিডিও record করতে পারে না (MediaRecorder নেই)। নতুন Chrome বা Edge ব্যবহার করুন।",
 voiceMixFailed:"voice মেশানো যায়নি ({msg})। voice ছাড়া render হচ্ছে।",
 recordingFailed:"Recording শুরু হয়নি: {msg}",
-renderingPct:"Render হচ্ছে… {pct}% ({t} / {total}) — এই tab খোলা রাখুন।",
-renderDone:"শেষ — {size} WebM download-এর জন্য তৈরি।",
-videoReady:"ভিডিও তৈরি। Download WebM চেপে save করুন।",
+renderingPct:"Render হচ্ছে… {pct}% ({t} / {total}) · Scene {scene}/{scenes} — এই tab খোলা রাখুন।",
+renderDone:"শেষ — {size} {fmt} download-এর জন্য তৈরি।",
+videoReady:"ভিডিও নিচে তৈরি। Download বোতাম চেপে save করুন।",
 draftNeedTitle:"আগে নাম বা script দিন, তারপর draft save করুন",untitled:"নাম ছাড়া প্রজেক্ট",
 draftSaved:"Draft এই browser-এ save হয়েছে",
 draftSaveFail:"Draft save হয়নি (browser storage ভরা বা বন্ধ)",
@@ -947,6 +1006,16 @@ noMissingSubtitles:"সব scene-এই হালনাগাদ subtitle আছ
 subtitleExported:"Subtitle file download হয়েছে",
 noSubtitlesToExport:"আগে subtitle বানান, তারপর download করুন।",
 subtitlesExportPartial:"{ok}টি scene-এর subtitle download হয়েছে; {missing}টি scene-এ এখনো subtitle নেই।",
+timeline:"ভিডিও timeline",tlZoom:"Zoom",
+timelineHint:"আপনার আসল scene থেকে visual, voice আর subtitle track। Block-এ click করলে সেই scene বাছাই হবে; visual block টেনে ক্রম বদলানো যাবে। প্রতিটি scene তার বর্ণনার voice-এর চেয়ে ছোট হয় না, তাই voice কাটে না।",
+tlEmptyText:"Scene তৈরি করুন, এখানে timeline track হিসেবে দেখা যাবে।",
+tlTotal:"মোট {t} · {n}টি scene",trackVisual:"ছবি",trackVoice:"Voice",trackSubtitles:"Subtitle",
+tlNoVoice:"Voice নেই",tlNoSubtitles:"Subtitle নেই",tlVoiceExtends:"voice {a}s scene বাড়িয়েছে",
+transition:"Scene বদলের ধরন",transitionCut:"Cut (সরাসরি)",transitionFade:"Fade (মিলিয়ে)",
+formatMp4Note:"এই browser MP4 render করে।",formatWebmNote:"এই browser MP4 record করতে পারে না, তাই WebM render হবে।",
+downloadMp4:"MP4 download",
+renderVoiceMissing:"{n}টি scene-এ এখনো voice নেই — ভিডিওতে সেগুলো নীরব থাকবে। সব জায়গায় বর্ণনা চাইলে আগে Generate all voices চাপুন।",
+renderVoiceFailed:"Scene {n}-এর voice পড়া যায়নি, তাই সেটি নীরব রাখা হয়েছে।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -964,6 +1033,7 @@ function applyLang(full){
   document.querySelectorAll("[data-lang-select]").forEach(function(el){el.value=LANG;el.setAttribute("aria-label",t("language"))});
   var tt=$("topbarTitle");if(tt&&typeof TITLES!=="undefined")tt.textContent=t(TITLES[state.view]||"navOverview");
   var pl=$("playLabel");if(pl)pl.textContent=t(state.playing?"pause":"play");
+  if(typeof updateFormatNote==="function")updateFormatNote();
   if(full){
     if(typeof renderUser==="function")renderUser();
     if(typeof renderProjects==="function")renderProjects();
@@ -1392,10 +1462,20 @@ $("addSceneBtn").addEventListener("click",function(){
   renumberScenes();renderSceneCards();drawPreview();updatePreviewBar(state.playOffset);
   toast(t("sceneAdded"));
 });
-function totalDuration(){return state.scenes.reduce(function(n,s){return n+s.duration},0)}
+function sceneEffDur(s){
+  var d=Math.max(0.5,s.duration||s.durationSeconds||4);
+  if(s.audio&&s.audioDuration>0)d=Math.max(d,s.audioDuration);
+  return Math.round(d*100)/100;
+}
+function sceneOffsets(){
+  var offs=[],acc=0;
+  state.scenes.forEach(function(s){offs.push(acc);acc+=sceneEffDur(s)});
+  return{offs:offs,total:acc};
+}
+function totalDuration(){return sceneOffsets().total}
 function selectScene(i){
   stopPlayback();state.selected=i;state.previewLocal=0;highlightSubtitleSegment(-1,null);
-  state.playOffset=state.scenes.slice(0,state.selected).reduce(function(n,s){return n+s.duration},0);
+  state.playOffset=sceneOffsets().offs[state.selected]||0;
   renderSceneCards();drawPreview();updatePreviewBar(state.playOffset);
 }
 function sceneField(i,key,labelKey,kind){
@@ -1559,7 +1639,7 @@ function exportProjectSubtitles(vtt){
   state.scenes.forEach(function(s){
     if(s.subtitles&&s.subtitles.length)entries.push({scene:s,offset:offset});
     else missing++;
-    offset+=Math.max(0,s.duration||s.durationSeconds||0);
+    offset+=sceneEffDur(s);
   });
   if(!entries.length){showMsg("sceneMsg",t("noSubtitlesToExport"),"warn");return}
   var title=($("projectTitle").value.trim()||"nestmotion-video")
@@ -1731,6 +1811,7 @@ function renderSceneCards(){
         }
       }
       if(tot)tot.textContent=t("totalEstimated",{n:state.scenes.length,t:fmtTime(totalDuration())});
+      renderTimeline();
       if(i===state.selected)drawPreview();
       updatePreviewBar(state.playOffset);
     });
@@ -1863,7 +1944,7 @@ function renderSceneCards(){
         var audioEl=grid.querySelector('[data-scene-audio="'+i+'"]');
         if(audioEl){try{audioEl.currentTime=seg.start;audioEl.play().catch(function(){})}catch(e){}}
         else{
-          state.playOffset=state.scenes.slice(0,i).reduce(function(n,x){return n+x.duration},0)+seg.start;
+          state.playOffset=(sceneOffsets().offs[i]||0)+seg.start;
           updatePreviewBar(state.playOffset);
         }
       }
@@ -1877,6 +1958,7 @@ function renderSceneCards(){
         sc.audioDuration=round2(audioEl.duration);
         var badge=grid.querySelector('[data-card="'+i+'"] [data-sub-status]');
         if(badge){var st=subtitleStatusOf(sc);badge.className="img-status "+st;badge.textContent=subtitleStatusLabel(st)}
+        renderTimeline();
       }
     });
     audioEl.addEventListener("timeupdate",function(){
@@ -1891,7 +1973,96 @@ function renderSceneCards(){
       highlightSubtitleSegment(-1,null);applySubtitle(i,0);
     });
   });
+  renderTimeline();
 }
+
+/* ---------- Video timeline (Phase 08) ---------- */
+function renderTimeline(){
+  var inner=$("tlInner"),scroll=$("tlScroll"),empty=$("tlEmpty"),tot=$("tlTotal");
+  if(!inner||!scroll)return;
+  var has=state.scenes.length>0;
+  scroll.classList.toggle("hidden",!has);
+  if(empty)empty.classList.toggle("hidden",has);
+  var info=sceneOffsets(),zoom=state.tlZoom||46;
+  if(tot)tot.textContent=has?t("tlTotal",{t:fmtTime(info.total),n:state.scenes.length}):"";
+  if(!has){inner.innerHTML="";return}
+  var trackW=Math.max(320,Math.ceil(info.total*zoom));
+  function block(i,cls,innerHtml,extra){
+    var sc=state.scenes[i],left=info.offs[i]*zoom,w=Math.max(26,sceneEffDur(sc)*zoom-3);
+    return '<button type="button" class="tl-block '+cls+(i===state.selected?" selected":"")+'" data-tl="'+i+'" '
+      +(extra||"")+' style="left:'+left+'px;width:'+w+'px" title="'+esc(sc.title)+'">'+innerHtml+'</button>';
+  }
+  var visual="",voice="",subs="";
+  state.scenes.forEach(function(sc,i){
+    var eff=sceneEffDur(sc);
+    var extendsVoice=sc.audio&&sc.audioDuration>0&&sc.audioDuration>(sc.duration||0)+0.05;
+    var bg=sc.image?' style="background-image:linear-gradient(rgba(9,11,16,.45),rgba(9,11,16,.65)),url('+sc.image+')"':"";
+    // rebuild visual block manually so background + position combine
+    visual+='<button type="button" draggable="true" class="tl-block'+(i===state.selected?" selected":"")
+      +'" data-tl="'+i+'" data-tl-drag="'+i+'" style="left:'+(info.offs[i]*zoom)+'px;width:'
+      +Math.max(26,eff*zoom-3)+'px'+(sc.image?';background-image:linear-gradient(rgba(9,11,16,.45),rgba(9,11,16,.65)),url('+sc.image+')':"")
+      +'" title="'+esc(sc.title)+'">'+(i+1)+". "+esc(sc.title)
+      +"<small>"+eff.toFixed(1)+"s"+(extendsVoice?" · "+esc(t("tlVoiceExtends",{a:sc.audioDuration.toFixed(1)})):"")+"</small></button>";
+    if(sc.audio){
+      voice+=block(i,"voiceb",(i+1)+". "+esc(t("trackVoice"))
+        +"<small>"+(sc.audioDuration>0?sc.audioDuration.toFixed(1)+"s":eff.toFixed(1)+"s")+"</small>");
+    }else{
+      voice+=block(i,"emptyb",(i+1)+". "+esc(t("tlNoVoice")));
+    }
+    if(sc.subtitles&&sc.subtitles.length){
+      sc.subtitles.forEach(function(seg){
+        var l=(info.offs[i]+Math.max(0,seg.start))*zoom;
+        var w=Math.max(14,(Math.max(seg.end,seg.start+0.2)-seg.start)*zoom-2);
+        subs+='<button type="button" class="tl-seg" data-tl="'+i+'" style="left:'+l+'px;width:'+w
+          +'px" title="'+esc(seg.text)+'">'+esc(seg.text)+"</button>";
+      });
+    }else{
+      subs+=block(i,"emptyb",(i+1)+". "+esc(t("tlNoSubtitles")));
+    }
+  });
+  inner.innerHTML=
+    '<div class="tl-playhead" id="tlPlayhead" style="left:'+(92+(state.playOffset||0)*zoom)+'px"></div>'
+    +'<div class="tl-row"><div class="tl-label">'+esc(t("trackVisual"))+'</div>'
+    +'<div class="tl-track visual" style="width:'+trackW+'px">'+visual+"</div></div>"
+    +'<div class="tl-row"><div class="tl-label">'+esc(t("trackVoice"))+'</div>'
+    +'<div class="tl-track voice" style="width:'+trackW+'px">'+voice+"</div></div>"
+    +'<div class="tl-row"><div class="tl-label">'+esc(t("trackSubtitles"))+'</div>'
+    +'<div class="tl-track subs" style="width:'+trackW+'px">'+subs+"</div></div>";
+  inner.querySelectorAll("[data-tl]").forEach(function(b){
+    b.addEventListener("click",function(){selectScene(parseInt(b.getAttribute("data-tl"),10))});
+  });
+  var dragFrom=null;
+  inner.querySelectorAll("[data-tl-drag]").forEach(function(b){
+    b.addEventListener("dragstart",function(e){
+      dragFrom=parseInt(b.getAttribute("data-tl-drag"),10);
+      b.classList.add("dragging");
+      if(e.dataTransfer){e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",String(dragFrom))}catch(err){}}
+    });
+    b.addEventListener("dragend",function(){b.classList.remove("dragging");
+      inner.querySelectorAll(".dragover").forEach(function(x){x.classList.remove("dragover")})});
+    b.addEventListener("dragover",function(e){e.preventDefault();
+      if(e.dataTransfer)e.dataTransfer.dropEffect="move";b.classList.add("dragover")});
+    b.addEventListener("dragleave",function(){b.classList.remove("dragover")});
+    b.addEventListener("drop",function(e){
+      e.preventDefault();b.classList.remove("dragover");
+      var to=parseInt(b.getAttribute("data-tl-drag"),10);
+      if(dragFrom===null||dragFrom===to)return;
+      var moved=state.scenes.splice(dragFrom,1)[0];
+      state.scenes.splice(to,0,moved);
+      state.selected=to;dragFrom=null;
+      renumberScenes();renderSceneCards();drawPreview();
+      updatePreviewBar(sceneOffsets().offs[to]||0);
+    });
+  });
+}
+function updateTimelinePlayhead(sec){
+  var ph=$("tlPlayhead");if(!ph)return;
+  ph.style.left=(92+Math.max(0,sec||0)*(state.tlZoom||46))+"px";
+}
+$("tlZoom").addEventListener("input",function(){
+  state.tlZoom=parseInt(this.value,10)||46;renderTimeline();
+  updateTimelinePlayhead(state.playOffset||0);
+});
 $("generateAllSubtitlesBtn").addEventListener("click",generateAllSubtitles);
 $("exportProjectSrtBtn").addEventListener("click",function(){exportProjectSubtitles(false)});
 $("exportProjectVttBtn").addEventListener("click",function(){exportProjectSubtitles(true)});
@@ -2332,9 +2503,16 @@ function drawScene(ctx,w,h,index,progress){
   var scene=state.scenes[index];
   if(scene&&scene.imgEl&&scene.imgEl.complete&&scene.imgEl.naturalWidth){
     var img=scene.imgEl,scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
-    var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+    /* Ken Burns: slow zoom + pan across the scene (direction alternates) */
+    var eff=sceneEffDur(scene);
+    var frac=eff>0?Math.min(1,Math.max(0,(progress||0)/eff)):0;
+    var ease=frac*frac*(3-2*frac);
+    var zoom=index%2===0?(1.08+0.14*ease):(1.22-0.14*ease);
+    var panDir=index%2===0?1:-1;
+    var dw=img.naturalWidth*scale*zoom,dh=img.naturalHeight*scale*zoom;
+    var panX=panDir*(ease-0.5)*w*0.035,panY=(0.5-ease)*h*0.02;
     ctx.fillStyle="#090B10";ctx.fillRect(0,0,w,h);
-    ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+    ctx.drawImage(img,(w-dw)/2+panX,(h-dh)/2+panY,dw,dh);
     var shade=ctx.createLinearGradient(0,h*0.45,0,h);
     shade.addColorStop(0,"rgba(9,11,16,0)");shade.addColorStop(1,"rgba(9,11,16,0.55)");
     ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
@@ -2391,6 +2569,18 @@ function drawSubtitleOnCanvas(ctx,w,h,text){
   lines.forEach(function(l,i){ctx.fillText(l,w/2,boxY+fontPx*0.35+lh*(i+0.5))});
   ctx.textBaseline="alphabetic";
 }
+function drawFrame(ctx,w,h,at){
+  var fadeDur=0.5;
+  if(state.transition==="fade"&&at.index>0&&at.local<fadeDur){
+    var prev=state.scenes[at.index-1];
+    drawScene(ctx,w,h,at.index-1,sceneEffDur(prev));
+    ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,at.local/fadeDur));
+    drawScene(ctx,w,h,at.index,at.local);
+    ctx.restore();
+  }else{
+    drawScene(ctx,w,h,at.index,at.local);
+  }
+}
 function drawPreview(){
   var cv=$("previewCanvas"),ctx=cv.getContext("2d");
   if(state.scenes.length)drawScene(ctx,cv.width,cv.height,state.selected,0);
@@ -2399,8 +2589,9 @@ function drawPreview(){
 }
 function sceneAtTime(t){
   var acc=0;
-  for(var i=0;i<state.scenes.length;i++){if(t<acc+state.scenes[i].duration)return{index:i,local:t-acc};acc+=state.scenes[i].duration}
-  return{index:state.scenes.length-1,local:state.scenes[state.scenes.length-1].duration};
+  for(var i=0;i<state.scenes.length;i++){var d=sceneEffDur(state.scenes[i]);if(t<acc+d)return{index:i,local:t-acc};acc+=d}
+  var last=state.scenes.length-1;
+  return{index:last,local:sceneEffDur(state.scenes[last])};
 }
 function updatePreviewBar(t){
   var total=totalDuration();
@@ -2408,6 +2599,7 @@ function updatePreviewBar(t){
   $("previewProgressFill").style.width=pct+"%";
   $("previewProgress").setAttribute("aria-valuenow",Math.round(pct));
   $("previewTime").textContent=fmtTime(t)+" / "+fmtTime(total);
+  updateTimelinePlayhead(t);
 }
 
 /* ---------- Playback ---------- */
@@ -2438,7 +2630,7 @@ function startPlayback(){
     if(at.index!==state.selected){state.selected=at.index;renderSceneCards()}
     state.previewLocal=at.local;
     var cv=$("previewCanvas");
-    drawScene(cv.getContext("2d"),cv.width,cv.height,at.index,t);
+    drawFrame(cv.getContext("2d"),cv.width,cv.height,at);
     applySubtitle(at.index,at.local);updatePreviewBar(t);
     state.raf=requestAnimationFrame(tick);
   };
@@ -2457,7 +2649,33 @@ function stopPlayback(keepOffset){
   drawPreview();
 }
 
-/* ---------- Render WebM ---------- */
+/* ---------- Transition + output format ---------- */
+var TRANSITION_KEY="nestmotion-transition";
+try{var savedTransition=localStorage.getItem(TRANSITION_KEY);
+  if(savedTransition==="fade"||savedTransition==="cut")state.transition=savedTransition}catch(e){}
+$("transitionSel").value=state.transition;
+$("transitionSel").addEventListener("change",function(){
+  state.transition=this.value==="fade"?"fade":"cut";
+  try{localStorage.setItem(TRANSITION_KEY,state.transition)}catch(e){}
+});
+function pickRenderMime(){
+  if(!window.MediaRecorder)return"";
+  var candidates=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2",
+    "video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  for(var i=0;i<candidates.length;i++)
+    if(MediaRecorder.isTypeSupported(candidates[i]))return candidates[i];
+  return"";
+}
+function updateFormatNote(){
+  var note=$("formatNote");if(!note)return;
+  var mime=pickRenderMime();
+  note.textContent=t(mime.indexOf("video/mp4")===0?"formatMp4Note":"formatWebmNote");
+  var dl=$("downloadLabel");
+  if(dl&&!state.renderedUrl)dl.textContent=t(mime.indexOf("video/mp4")===0?"downloadMp4":"downloadWebm");
+}
+updateFormatNote();
+
+/* ---------- Render video (MP4 if supported, else WebM) ---------- */
 $("renderBtn").addEventListener("click",renderVideo);
 async function renderVideo(){
   if(!state.scenes.length||state.rendering)return;
@@ -2468,47 +2686,92 @@ async function renderVideo(){
   state.rendering=true;$("renderBtn").disabled=true;$("playBtn").disabled=true;
   $("downloadLink").classList.remove("show");
   $("renderProgressWrap").classList.remove("hidden");
+  $("renderStatus").textContent=t("rendering");
   var d=dimsFor(state.aspect,state.res);
   var cv=document.createElement("canvas");cv.width=d.w;cv.height=d.h;
   var ctx=cv.getContext("2d");
   var stream=cv.captureStream(30);
-  var audioCtx=null;
+
+  /* Decode audio first so scene durations can grow to fit narration. */
+  var audioCtx=null,scheduled=[],warnings=[];
+  var sceneBuffers=state.scenes.map(function(){return null});
+  var anySceneAudio=state.scenes.some(function(sc){return !!sc.audio});
   try{
-    if(state.voiceFile){
-      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-      var buf=await state.voiceFile.arrayBuffer();
-      var audioBuf=await audioCtx.decodeAudioData(buf);
-      var src=audioCtx.createBufferSource();src.buffer=audioBuf;
-      var dest=audioCtx.createMediaStreamDestination();
-      src.connect(dest);
-      dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
-      src.start();
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.resume)await audioCtx.resume();
+    if(anySceneAudio){
+      for(var i=0;i<state.scenes.length;i++){
+        var sc=state.scenes[i];
+        if(!sc.audio)continue;
+        try{
+          var ab=await (await fetch(sc.audio)).arrayBuffer();
+          sceneBuffers[i]=await audioCtx.decodeAudioData(ab);
+          if(sceneBuffers[i].duration>0)
+            sc.audioDuration=Math.round(sceneBuffers[i].duration*100)/100;
+        }catch(e){warnings.push(t("renderVoiceFailed",{n:i+1}))}
+      }
+      var missing=state.scenes.filter(function(sc2,idx){return !sceneBuffers[idx]}).length;
+      if(missing>0)warnings.push(t("renderVoiceMissing",{n:missing}));
+    }else if(state.voiceFile){
+      var vbuf=await state.voiceFile.arrayBuffer();
+      scheduled.push({buffer:await audioCtx.decodeAudioData(vbuf),at:0});
     }
   }catch(e){
-    showMsg("renderMsg",t("voiceMixFailed",{msg:(e&&e.message?e.message:e)}),"warn");
+    warnings.push(t("voiceMixFailed",{msg:(e&&e.message?e.message:e)}));
+    sceneBuffers=state.scenes.map(function(){return null});scheduled=[];
   }
-  var mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(function(m){return MediaRecorder.isTypeSupported(m)})||"";
+  renderTimeline();
+  var info=sceneOffsets(),total=info.total;
+  if(audioCtx&&(anySceneAudio||scheduled.length)){
+    var dest=audioCtx.createMediaStreamDestination();
+    dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
+    if(anySceneAudio){
+      sceneBuffers.forEach(function(buffer,idx){
+        if(buffer)scheduled.push({buffer:buffer,at:info.offs[idx]});
+      });
+    }
+    scheduled.forEach(function(item){
+      var src=audioCtx.createBufferSource();src.buffer=item.buffer;
+      src.connect(dest);item.src=src;
+    });
+  }
+  if(warnings.length)showMsg("renderMsg",warnings.join(" "),"warn");
+
+  var mime=pickRenderMime();
+  var isMp4=mime.indexOf("video/mp4")===0;
+  var ext=isMp4?"mp4":"webm";
   var rec;
-  try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined)}
+  try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000,audioBitsPerSecond:160000}:undefined)}
   catch(e){
+    if(audioCtx)audioCtx.close().catch(function(){});
     state.rendering=false;$("renderBtn").disabled=false;$("playBtn").disabled=false;
     showMsg("renderMsg",t("recordingFailed",{msg:e.message}),"err");return;
   }
   var chunks=[];
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-  var total=totalDuration(),t0=performance.now();
   var done=new Promise(function(resolve){rec.onstop=resolve});
+  /* Start recorder, then audio + frame clock together 120ms later. */
   rec.start(250);
+  var startDelay=0.12;
+  if(audioCtx&&scheduled.length){
+    var startAt=audioCtx.currentTime+startDelay;
+    scheduled.forEach(function(item){try{item.src.start(startAt+item.at)}catch(e){}});
+  }
+  var t0=performance.now()+startDelay*1000;
+  drawFrame(ctx,d.w,d.h,{index:0,local:0});
   await new Promise(function(resolve){
     var frame=function(){
       var elapsed=(performance.now()-t0)/1000;
+      if(elapsed<0){requestAnimationFrame(frame);return}
       var pct=Math.min(100,elapsed/total*100);
       $("renderProgressFill").style.width=pct+"%";
       $("renderProgress").setAttribute("aria-valuenow",Math.round(pct));
-      $("renderStatus").textContent=t("renderingPct",{pct:Math.round(pct),t:fmtTime(elapsed),total:fmtTime(total)});
+      var at=sceneAtTime(Math.min(elapsed,total-0.001));
+      $("renderStatus").textContent=t("renderingPct",{pct:Math.round(pct),
+        t:fmtTime(elapsed),total:fmtTime(total),scene:at.index+1,scenes:state.scenes.length});
+      updateTimelinePlayhead(elapsed);
       if(elapsed>=total){resolve();return}
-      var at=sceneAtTime(elapsed);
-      drawScene(ctx,d.w,d.h,at.index,elapsed);
+      drawFrame(ctx,d.w,d.h,at);
       var rseg=activeSubtitleAt(state.scenes[at.index],at.local);
       drawSubtitleOnCanvas(ctx,d.w,d.h,rseg?rseg.text:
         (state.scenes[at.index].subtitles&&state.scenes[at.index].subtitles.length?"":state.scenes[at.index].text));
@@ -2518,12 +2781,15 @@ async function renderVideo(){
   });
   rec.stop();await done;
   if(audioCtx)audioCtx.close().catch(function(){});
-  var blob=new Blob(chunks,{type:"video/webm"});
-  var url=URL.createObjectURL(blob);
+  var blob=new Blob(chunks,{type:isMp4?"video/mp4":"video/webm"});
+  if(state.renderedUrl)URL.revokeObjectURL(state.renderedUrl);
+  var url=URL.createObjectURL(blob);state.renderedUrl=url;
   var title=($("projectTitle").value.trim()||"nestmotion-video").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").toLowerCase()||"nestmotion-video";
-  var link=$("downloadLink");link.href=url;link.download=title+".webm";link.classList.add("show");
-  $("renderStatus").textContent=t("renderDone",{size:fmtSize(blob.size)});
-  showMsg("renderMsg",t("videoReady"),"ok");
+  var link=$("downloadLink");link.href=url;link.download=title+"."+ext;link.classList.add("show");
+  $("downloadLabel").textContent=t(isMp4?"downloadMp4":"downloadWebm");
+  var player=$("renderedVideo");player.src=url;player.classList.remove("hidden");
+  $("renderStatus").textContent=t("renderDone",{size:fmtSize(blob.size),fmt:ext.toUpperCase()});
+  if(!warnings.length)showMsg("renderMsg",t("videoReady"),"ok");
   state.rendering=false;$("renderBtn").disabled=false;$("playBtn").disabled=false;
   drawPreview();
 }
@@ -2549,7 +2815,7 @@ document.getElementById("saveDraftBtn").addEventListener("click",async function(
     scenes:state.scenes.map(serializeScene),
     project:{title:state.project.title,language:state.project.language,
       totalScenes:state.scenes.length,estimatedDuration:Math.round(totalDuration()*10)/10},
-    scriptSnapshot:state.scriptSnapshot,subtitleSettings:subSettings()});
+    scriptSnapshot:state.scriptSnapshot,subtitleSettings:subSettings(),transition:state.transition});
   if(saveDrafts(list))toast(t("draftSaved"));
   else toast(t("draftSaveFail"));
 });
@@ -2593,6 +2859,8 @@ function renderProjects(){
       state.scriptSnapshot=typeof d.scriptSnapshot==="string"?d.scriptSnapshot:null;
       state.selected=0;state.playOffset=0;state.previewLocal=0;
       if(d.subtitleSettings)setSubtitleSettings(d.subtitleSettings);
+      if(d.transition==="fade"||d.transition==="cut"){state.transition=d.transition;
+        document.getElementById("transitionSel").value=d.transition;}
       state.expandedId=state.scenes.length?state.scenes[0].sceneId:null;
       renumberScenes();
       renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
