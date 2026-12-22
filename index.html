@@ -132,7 +132,23 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 .scene-num{font-weight:700;font-size:.82rem;color:var(--accent2);letter-spacing:.6px;text-transform:uppercase}
 .scene-dur{font-size:.78rem;color:var(--muted);background:var(--elevated);border-radius:99px;padding:2px 9px}
 .scene-card p{font-size:.9rem;color:#D8DCE8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px}
-.scene-card .sc-img{width:100%;height:92px;object-fit:cover;border-radius:8px;margin-bottom:10px;display:block;background:var(--elevated)}
+.scene-card .sc-img{width:100%;height:100%;object-fit:cover;display:block;background:var(--elevated)}
+.sc-imgwrap{position:relative;width:100%;border-radius:10px;overflow:hidden;background:var(--secondary);border:1px solid var(--border);margin:12px 0 4px}
+.sc-imgwrap .sc-img-empty{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;color:var(--muted);font-size:.88rem;text-align:center;padding:14px;border:1px dashed rgba(255,255,255,.16);border-radius:10px}
+.sc-imgwrap .sc-img-empty strong{color:var(--text);font-size:.92rem}
+.img-status{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--elevated);color:var(--muted)}
+.img-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.img-status.generating{color:var(--warning)}.img-status.generating::before{background:var(--warning)}
+.img-status.generated{color:var(--success)}.img-status.generated::before{background:var(--success)}
+.img-status.failed{color:var(--error)}.img-status.failed::before{background:var(--error)}
+.sc-img-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sc-img-bar .btn{padding:8px 13px;font-size:.86rem;text-decoration:none}
+.sc-img-err{color:var(--error);font-size:.85rem;margin-top:8px;line-height:1.45}
+.img-modal{position:fixed;inset:0;z-index:80;background:rgba(4,6,10,.88);display:none;align-items:center;justify-content:center;padding:22px}
+.img-modal.show{display:flex}
+.img-modal figure{margin:0;max-width:min(1100px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:12px}
+.img-modal img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:12px;background:var(--secondary)}
+.img-modal figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--text);font-weight:700}
 .ctl-row{display:flex;align-items:center;gap:12px;margin-top:13px;flex-wrap:wrap}
 .ctl-row label{font-size:.88rem;font-weight:600;min-width:128px}
 .ctl-row input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
@@ -320,6 +336,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
               <p class="hint" style="margin:8px 0 14px" data-i18n="scenesHint">AI reads your script and plans scenes by meaning, using your own Cloudflare credit. Click a scene to preview it; expand it to edit every field.</p>
               <div class="scenes-bar">
                 <button type="button" class="btn" id="addSceneBtn" data-i18n="addScene">Add scene</button>
+                <button type="button" class="btn" id="generateAllImagesBtn" data-i18n="generateAllImages">Generate all missing images</button>
                 <span class="total" id="scenesTotal"></span>
               </div>
               <div class="msg warn" id="scriptChangedWarn" role="status"></div>
@@ -456,6 +473,13 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
     <button type="button" class="btn primary" id="cookieAcceptBtn" data-i18n="accept">Accept</button>
   </div>
 </div>
+<div class="img-modal" id="imageModal" role="dialog" aria-modal="true" aria-label="Scene image">
+  <figure>
+    <img id="imageModalImg" alt="">
+    <figcaption><span id="imageModalTitle"></span>
+    <button type="button" class="btn" id="imageModalClose" data-i18n="close">Close</button></figcaption>
+  </figure>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -474,7 +498,7 @@ var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"over
   voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false,
   cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false,
   project:{title:"",language:"en",totalScenes:0,estimatedDuration:0},
-  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null};
+  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false};
 
 /* ---------- Routing ---------- */
 var VIEWS=["overview","create","projects","settings"];
@@ -540,7 +564,7 @@ voiceRemoved:"Voice removed",
 scriptFirst:"Write your script first, then press Generate scenes.",
 scenesReady:"{n} scene(s) ready",sceneWord:"Scene",previewScene:"Preview scene {n}",
 aiGenerating:"Generating AI scene images with your Cloudflare credit…",
-aiFailed:"AI image failed on scene {n}: {msg} — colourful scene art is used instead, and no more AI calls were made.",
+aiFailed:"AI image failed on scene {n}: {msg}",
 aiReady:"AI scene images are ready.",
 aiOff:"AI scene images are off — no Cloudflare credentials saved in Settings, so colourful scene art is used.",
 aiBackendOff:"AI scene images are off — the NestMotion backend is not connected yet, so colourful scene art is used.",
@@ -619,6 +643,21 @@ err_invalid_scene:"This scene needs narration before it can be regenerated.",
 err_cloudflare_text_failed:"{msg}",
 err_ai_invalid_response:"The AI model did not return usable scenes. Try again, or shorten the script.",
 err_ai_empty_response:"The AI model returned an empty response. Try again.",
+generateAllImages:"Generate all missing images",generatingAllImages:"Generating missing images…",
+imgProgress:"Generating image {done} of {total} (scene {n})…",
+allImagesDone:"All scene images are ready ({n} generated).",
+allImagesPartial:"Images finished: {ok} generated, {failed} failed. Failed scenes keep their status below — try Generate image again.",
+noMissingImages:"Every scene already has an image.",
+sceneImage:"Scene image",noImageYet:"No image generated yet",noImageYetText:"Press Generate image to create this scene's AI image.",
+imgStatusNone:"Not generated",imgStatusGenerating:"Generating…",imgStatusGenerated:"Generated",imgStatusFailed:"Failed",
+generateImage:"Generate image",regenerateImage:"Regenerate image",viewFull:"View full",downloadImage:"Download image",
+removeImage:"Remove image",confirmRemoveImage:"Remove the image from scene {n}? The saved copy will also be deleted.",
+imageRemoved:"Scene image removed",imageReadyScene:"Scene {n} image is ready",
+imageSaveFailed:"The image was generated but could not be saved for later: {msg}",
+close:"Close",err_image_not_found:"No saved image for this scene.",
+err_invalid_image:"That image could not be saved. Generate it again.",
+err_image_too_large:"That image is too large to save. Generate it again.",
+err_invalid_image_id:"This project or scene reference is not valid.",
 },
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
@@ -678,7 +717,7 @@ voiceRemoved:"voice সরানো হয়েছে",
 scriptFirst:"আগে script লিখুন, তারপর Scene তৈরি করুন চাপুন।",
 scenesReady:"{n}টি scene তৈরি",sceneWord:"Scene",previewScene:"Scene {n} preview",
 aiGenerating:"আপনার Cloudflare credit দিয়ে AI scene ছবি বানানো হচ্ছে…",
-aiFailed:"Scene {n}-এ AI ছবি হয়নি: {msg} — রঙিন scene art ব্যবহার হচ্ছে, আর AI call করা হয়নি।",
+aiFailed:"Scene {n}-এ AI ছবি হয়নি: {msg}",
 aiReady:"AI scene ছবি তৈরি।",
 aiOff:"AI scene ছবি বন্ধ — Settings-এ Cloudflare তথ্য save করা নেই, তাই রঙিন scene art ব্যবহার হচ্ছে।",
 aiBackendOff:"AI scene ছবি বন্ধ — NestMotion backend এখনো চালু হয়নি, তাই রঙিন scene art ব্যবহার হচ্ছে।",
@@ -757,6 +796,21 @@ err_invalid_scene:"আবার বানাতে এই scene-এ বর্ণ
 err_cloudflare_text_failed:"{msg}",
 err_ai_invalid_response:"AI ব্যবহারযোগ্য scene ফেরত দেয়নি। আবার চেষ্টা করুন, অথবা script ছোট করুন।",
 err_ai_empty_response:"AI খালি উত্তর দিয়েছে। আবার চেষ্টা করুন।",
+generateAllImages:"বাকি সব ছবি বানান",generatingAllImages:"বাকি ছবি বানানো হচ্ছে…",
+imgProgress:"ছবি বানানো হচ্ছে {done}/{total} (scene {n})…",
+allImagesDone:"সব scene-এর ছবি তৈরি ({n}টি বানানো হয়েছে)।",
+allImagesPartial:"ছবি শেষ: {ok}টি হয়েছে, {failed}টি হয়নি। যেগুলো হয়নি সেগুলোর অবস্থা নিচে আছে — আবার Generate image চেষ্টা করুন।",
+noMissingImages:"সব scene-এই ছবি আছে।",
+sceneImage:"Scene-এর ছবি",noImageYet:"এখনো ছবি বানানো হয়নি",noImageYetText:"এই scene-এর AI ছবি বানাতে Generate image চাপুন।",
+imgStatusNone:"বানানো হয়নি",imgStatusGenerating:"বানানো হচ্ছে…",imgStatusGenerated:"বানানো হয়েছে",imgStatusFailed:"হয়নি",
+generateImage:"ছবি বানান",regenerateImage:"ছবি আবার বানান",viewFull:"বড় করে দেখুন",downloadImage:"ছবি download করুন",
+removeImage:"ছবি সরান",confirmRemoveImage:"Scene {n}-এর ছবি সরাবেন? save করা কপিও মুছে যাবে।",
+imageRemoved:"scene-এর ছবি সরানো হয়েছে",imageReadyScene:"Scene {n}-এর ছবি তৈরি",
+imageSaveFailed:"ছবি বানানো হয়েছে কিন্তু পরে ব্যবহারের জন্য save করা যায়নি: {msg}",
+close:"বন্ধ করুন",err_image_not_found:"এই scene-এর save করা ছবি নেই।",
+err_invalid_image:"এই ছবি save করা যায়নি। আবার বানান।",
+err_image_too_large:"এই ছবি অনেক বড়, save করা যাবে না। আবার বানান।",
+err_invalid_image_id:"এই প্রজেক্ট বা scene-এর তথ্য ঠিক নেই।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -973,7 +1027,7 @@ $("aspectSeg").addEventListener("click",function(e){
   var b=e.target.closest("[data-aspect]");if(!b)return;
   state.aspect=b.getAttribute("data-aspect");
   this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
-  sizePreview();drawPreview();
+  sizePreview();renderSceneCards();drawPreview();
 });
 $("resSeg").addEventListener("click",function(e){
   var b=e.target.closest("[data-res]");if(!b)return;
@@ -1032,6 +1086,14 @@ $("voiceRemoveBtn").addEventListener("click",function(){clearVoice();if(state.sc
 /* ---------- Scenes (Phase 04: AI semantic breakdown) ---------- */
 var sceneIdSeq=0;
 function newSceneId(){sceneIdSeq++;return "scene-"+Date.now().toString(36)+"-"+sceneIdSeq}
+function newProjectId(){return "proj-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)}
+function imageExt(type){return type==="image/png"?"png":type==="image/webp"?"webp":"jpg"}
+function setSceneImage(s,b64,type){
+  s.imageB64=b64;s.imageType=type||"image/jpeg";
+  s.image="data:"+s.imageType+";base64,"+b64;
+  var img=new Image();img.onload=function(){drawPreview()};img.src=s.image;s.imgEl=img;
+  s.imageStatus="generated";s.imageError="";
+}
 function normalizeClientScene(raw,i){
   raw=raw||{};
   var narration=String(raw.narration||raw.text||"");
@@ -1049,7 +1111,13 @@ function normalizeClientScene(raw,i){
     cameraDirection:String(raw.cameraDirection||""),
     visualMood:String(raw.visualMood||""),
     transition:String(raw.transition||""),
-    image:raw.image||null,imgEl:null
+    image:raw.image||null,imgEl:null,
+    imageB64:raw.imageB64||null,
+    imageType:raw.imageType||"image/jpeg",
+    imageRef:(raw.imageRef&&raw.imageRef.projectId&&raw.imageRef.sceneId)
+      ?{projectId:String(raw.imageRef.projectId),sceneId:String(raw.imageRef.sceneId)}:null,
+    imageStatus:raw.imageStatus||((raw.image||raw.imageRef)?"generated":"none"),
+    imageError:String(raw.imageError||"")
   };
 }
 function serializeScene(s){
@@ -1057,7 +1125,7 @@ function serializeScene(s){
     narration:s.narration,visualDescription:s.visualDescription,
     imagePrompt:s.imagePrompt,durationSeconds:s.durationSeconds,
     cameraDirection:s.cameraDirection,visualMood:s.visualMood,
-    transition:s.transition};
+    transition:s.transition,imageRef:s.imageRef||null};
 }
 function renumberScenes(){
   state.scenes.forEach(function(s,i){s.sceneNumber=i+1});
@@ -1099,6 +1167,7 @@ $("makeScenesBtn").addEventListener("click",async function(){
     var data=await apiFetch("/scenes",{method:"POST",body:{script:script,language:LANG}});
     var list=(data&&Array.isArray(data.scenes))?data.scenes:[];
     if(!list.length)throw new Error(t("err_ai_invalid_response"));
+    state.projectId=newProjectId();
     state.scenes=list.map(function(raw,i){return normalizeClientScene(raw,i)});
     state.project={title:String(data.projectTitle||""),
       language:data.language||LANG,totalScenes:state.scenes.length,
@@ -1122,6 +1191,7 @@ $("makeScenesBtn").addEventListener("click",async function(){
   }
 });
 $("addSceneBtn").addEventListener("click",function(){
+  if(!state.projectId)state.projectId=newProjectId();
   var s=normalizeClientScene({sceneId:newSceneId(),title:t("newSceneTitle"),
     narration:"",durationSeconds:4},state.scenes.length);
   state.scenes.push(s);
@@ -1150,18 +1220,35 @@ function renderSceneCards(){
   grid.classList.toggle("hidden",!has);empty.classList.toggle("hidden",has);
   $("previewEmpty").classList.toggle("hidden",has);
   $("playBtn").disabled=!has;$("renderBtn").disabled=!has||state.rendering;
+  var gaBtn=$("generateAllImagesBtn");
+  if(gaBtn){gaBtn.disabled=!has||state.imagesBusyAll;
+    gaBtn.textContent=t(state.imagesBusyAll?"generatingAllImages":"generateAllImages")}
   var tot=$("scenesTotal");
   if(tot)tot.textContent=has?t("totalEstimated",{n:state.scenes.length,t:fmtTime(totalDuration())}):"";
   updateScriptChangedWarn();
   grid.innerHTML=state.scenes.map(function(s,i){
     var open=state.expandedId===s.sceneId;
+    var st=s.imageStatus||(s.image?"generated":"none");
+    var stLabel=t(st==="generating"?"imgStatusGenerating":st==="generated"?"imgStatusGenerated":st==="failed"?"imgStatusFailed":"imgStatusNone");
+    var imgBusy=st==="generating"||state.imagesBusyAll;
     var html='<article class="scene-card'+(i===state.selected?" selected":"")+(open?" open":"")+'" data-card="'+i+'">'
-      +(s.image?'<img class="sc-img" src="'+s.image+'" alt="">':"")
       +'<button type="button" class="scene-head" data-head="'+i+'" aria-label="'+esc(t("previewScene",{n:i+1}))+'">'
       +'<span class="scene-num">'+t("sceneWord")+' '+(i+1)+'</span>'
       +'<span class="sc-title">'+esc(s.title)+'</span>'
       +'<span class="scene-dur" data-dur>'+s.duration.toFixed(1)+'s</span></button>'
       +'<p>'+esc(s.narration)+'</p>'
+      +'<div class="sc-imgwrap" style="aspect-ratio:'+state.aspect.replace(":","/")+'">'
+      +(s.image?'<img class="sc-img" src="'+s.image+'" alt="'+esc(t("sceneImage"))+' '+(i+1)+'">'
+        :'<div class="sc-img-empty"><strong>'+esc(t("noImageYet"))+'</strong><span>'+esc(t("noImageYetText"))+'</span></div>')
+      +'</div>'
+      +'<div class="sc-img-bar"><span class="img-status '+st+'" role="status">'+esc(stLabel)+'</span>'
+      +'<button type="button" class="btn" data-imgact="generate" data-idx="'+i+'"'+(imgBusy?" disabled":"")+'>'
+      +esc(t(st==="generating"?"imgStatusGenerating":s.image?"regenerateImage":"generateImage"))+'</button>'
+      +(s.image?'<button type="button" class="btn" data-imgact="view" data-idx="'+i+'">'+esc(t("viewFull"))+'</button>'
+        +'<a class="btn" href="'+s.image+'" download="nestmotion-scene-'+(i+1)+'.'+imageExt(s.imageType)+'">'+esc(t("downloadImage"))+'</a>'
+        +'<button type="button" class="btn danger" data-imgact="remove" data-idx="'+i+'"'+(imgBusy?" disabled":"")+'>'+esc(t("removeImage"))+'</button>':"")
+      +'</div>'
+      +(st==="failed"&&s.imageError?'<div class="sc-img-err" role="alert">'+esc(s.imageError)+'</div>':"")
       +'<div class="scene-actions">'
       +'<button type="button" class="btn" data-act="toggle" data-idx="'+i+'" aria-expanded="'+open+'">'
       +esc(t(open?"collapseScene":"expandScene",{n:i+1}))+'</button></div>';
@@ -1228,12 +1315,16 @@ function renderSceneCards(){
       }else if(act==="duplicate"){
         var copy=normalizeClientScene(serializeScene(s),i+1);
         copy.sceneId=newSceneId();copy.image=s.image;copy.imgEl=s.imgEl;
+        copy.imageB64=s.imageB64;copy.imageType=s.imageType;copy.imageRef=null;
+        copy.imageStatus=s.image?"generated":"none";copy.imageError="";
         state.scenes.splice(i+1,0,copy);
         state.selected=i+1;state.expandedId=copy.sceneId;
         renumberScenes();renderSceneCards();drawPreview();
+        if(copy.imageB64)persistSceneImage(copy);
         toast(t("sceneDuplicated"));
       }else if(act==="delete"){
         if(!window.confirm(t("confirmDeleteScene",{n:i+1})))return;
+        deleteStoredSceneImage(s);
         state.scenes.splice(i,1);
         if(state.expandedId===s.sceneId)state.expandedId=null;
         state.selected=Math.max(0,Math.min(state.selected,state.scenes.length-1));
@@ -1244,6 +1335,36 @@ function renderSceneCards(){
       }
     });
   });
+  grid.querySelectorAll("[data-imgact]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=parseInt(b.getAttribute("data-idx"),10),act=b.getAttribute("data-imgact");
+      var s=state.scenes[i];if(!s)return;
+      if(act==="generate")generateSceneImage(i);
+      else if(act==="view")openImageModal(i);
+      else if(act==="remove")removeSceneImage(i);
+    });
+  });
+}
+function openImageModal(i){
+  var s=state.scenes[i];if(!s||!s.image)return;
+  $("imageModalImg").src=s.image;
+  $("imageModalImg").alt=t("sceneImage")+" "+(i+1);
+  $("imageModalTitle").textContent=t("sceneWord")+" "+(i+1)+(s.title?" — "+s.title:"");
+  $("imageModal").classList.add("show");
+  $("imageModalClose").focus();
+}
+function closeImageModal(){$("imageModal").classList.remove("show");$("imageModalImg").src=""}
+$("imageModalClose").addEventListener("click",closeImageModal);
+$("imageModal").addEventListener("click",function(e){if(e.target===this)closeImageModal()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeImageModal()});
+async function removeSceneImage(i){
+  var s=state.scenes[i];if(!s||s.imageStatus==="generating")return;
+  if(!window.confirm(t("confirmRemoveImage",{n:i+1})))return;
+  await deleteStoredSceneImage(s);
+  s.image=null;s.imgEl=null;s.imageB64=null;s.imageRef=null;
+  s.imageStatus="none";s.imageError="";
+  renderSceneCards();drawPreview();
+  toast(t("imageRemoved"));
 }
 async function regenerateScene(i){
   var s=state.scenes[i];
@@ -1257,6 +1378,9 @@ async function regenerateScene(i){
     if(!data||!data.scene)throw new Error(t("err_ai_invalid_response"));
     var fresh=normalizeClientScene(data.scene,i);
     fresh.sceneId=s.sceneId; /* image is stale for new visuals */
+    fresh.image=null;fresh.imgEl=null;fresh.imageB64=null;fresh.imageRef=null;
+    fresh.imageStatus="none";fresh.imageError="";
+    deleteStoredSceneImage(s);
     state.scenes[i]=fresh;state.expandedId=fresh.sceneId;state.selected=i;
     renumberScenes();
     showMsg("sceneMsg","");
@@ -1324,31 +1448,143 @@ async function refreshCfStatus(){
   try{setCfStatus(await apiFetch("/config/status"))}
   catch(e){state.cf.checked=true;renderCfStatus();showMsg("cfMsg",e.message,"err")}
 }
-async function maybeGenerateAiImages(){
-  if(!state.scenes.length)return;
+/* Phase 05: per-scene AI images.
+   Status per scene: none -> generating -> generated | failed.
+   Regenerating keeps the old image until the new one succeeds.
+   Generated images are persisted on the backend (KV) under the
+   project/scene reference so drafts can reload them. */
+var SAFE_IMAGE_SUFFIX=", wholesome, family-friendly, fully clothed, modest clothing, no text, no letters, no logos, no watermark";
+function safeImagePrompt(base){
+  var prompt=String(base||"").replace(/\s+/g," ").trim().slice(0,1200);
+  if(!prompt)prompt="Cinematic scene illustration";
+  if(prompt.toLowerCase().indexOf("fully clothed")===-1)
+    prompt=prompt.replace(/[\s,]+$/,"")+SAFE_IMAGE_SUFFIX;
+  return prompt;
+}
+function simplifiedSafePrompt(scene){
+  var base=String(scene.visualDescription||scene.title||"a peaceful everyday scene")
+    .replace(/\s+/g," ").trim().slice(0,400);
+  return safeImagePrompt("Wholesome family-friendly cinematic illustration of "+base);
+}
+function isSafetyError(e){
+  return /nsfw|safety|content (policy|filter)|inappropriate|blocked/i
+    .test(String((e&&e.message)||e||""));
+}
+async function persistSceneImage(scene){
+  if(!scene||!scene.imageB64)return false;
+  if(!state.projectId)state.projectId=newProjectId();
+  try{
+    await apiFetch("/image",{method:"POST",body:{
+      projectId:state.projectId,sceneId:scene.sceneId,
+      imageBase64:scene.imageB64,contentType:scene.imageType}});
+    scene.imageRef={projectId:state.projectId,sceneId:scene.sceneId};
+    return true;
+  }catch(e){
+    showMsg("sceneMsg",t("imageSaveFailed",{msg:e.message}),"warn");
+    return false;
+  }
+}
+async function deleteStoredSceneImage(scene){
+  var ref=scene&&scene.imageRef;
+  var projectId=(ref&&ref.projectId)||state.projectId;
+  var sceneId=(ref&&ref.sceneId)||(scene&&scene.sceneId);
+  if(!projectId||!sceneId||!API_CONFIGURED||!state.user)return;
+  try{
+    await apiFetch("/image?projectId="+encodeURIComponent(projectId)
+      +"&sceneId="+encodeURIComponent(sceneId),{method:"DELETE"});
+  }catch(e){/* already gone or offline: local state still cleared by caller */}
+}
+async function fetchSceneImages(){
+  if(!API_CONFIGURED||!state.user||!state.projectId)return;
+  for(var i=0;i<state.scenes.length;i++){
+    var scene=state.scenes[i];
+    if(scene.image)continue;
+    var ref=scene.imageRef;
+    var projectId=(ref&&ref.projectId)||state.projectId;
+    var sceneId=(ref&&ref.sceneId)||scene.sceneId;
+    try{
+      var data=await apiFetch("/image?projectId="+encodeURIComponent(projectId)
+        +"&sceneId="+encodeURIComponent(sceneId));
+      if(data&&data.image&&/^[A-Za-z0-9+/]+={0,2}$/.test(data.image)){
+        setSceneImage(scene,data.image,
+          (data.contentType&&data.contentType.indexOf("image/")===0)?data.contentType:"image/jpeg");
+        scene.imageRef={projectId:projectId,sceneId:sceneId};
+        renderSceneCards();drawPreview();
+      }
+    }catch(e){
+      /* No saved image (404) is honest empty state, not an error. */
+      if(scene.imageStatus==="generated"&&!scene.image)scene.imageStatus="none";
+    }
+  }
+  renderSceneCards();drawPreview();
+}
+async function callGenerateImage(prompt){
+  var data=await apiFetch("/generate",{method:"POST",body:{prompt:prompt}});
+  var b64=data&&data.image;
+  if(!b64||!/^[A-Za-z0-9+/]+={0,2}$/.test(b64))
+    throw new Error(t("err_cloudflare_no_image"));
+  return{image:b64,contentType:(data.contentType&&data.contentType.indexOf("image/")===0)
+    ?data.contentType:"image/jpeg"};
+}
+async function generateSceneImage(i){
+  var scene=state.scenes[i];
+  if(!scene||scene.imageStatus==="generating")return false;
+  if(!state.projectId)state.projectId=newProjectId();
+  /* Keep any existing image visible until the new one succeeds. */
+  scene.imageStatus="generating";scene.imageError="";
+  renderSceneCards();
+  try{
+    var base=scene.imagePrompt||scene.visualDescription||scene.title||scene.text;
+    var result;
+    try{
+      result=await callGenerateImage(safeImagePrompt(base));
+    }catch(e){
+      if(!isSafetyError(e))throw e;
+      /* One retry with a simplified safe prompt. */
+      result=await callGenerateImage(simplifiedSafePrompt(scene));
+    }
+    setSceneImage(scene,result.image,result.contentType);
+    renderSceneCards();drawPreview();
+    await persistSceneImage(scene);
+    renderSceneCards();
+    return true;
+  }catch(e){
+    scene.imageStatus="failed";
+    scene.imageError=t("aiFailed",{n:i+1,msg:(e&&e.message?e.message:e)});
+    renderSceneCards();drawPreview();
+    return false;
+  }
+}
+async function generateAllMissingImages(){
+  if(state.imagesBusyAll)return;
+  var missing=[];
+  state.scenes.forEach(function(scene,i){
+    if(!scene.image&&scene.imageStatus!=="generating")missing.push(i);
+  });
+  if(!missing.length){showMsg("sceneMsg",t("noMissingImages"),"ok");return}
   if(!API_CONFIGURED){showMsg("sceneMsg",t("aiBackendOff"),"warn");return}
   var status;
   try{status=await apiFetch("/config/status");setCfStatus(status)}
-  catch(e){showMsg("sceneMsg",t("aiFailed",{n:1,msg:e.message}),"err");return}
+  catch(e){showMsg("sceneMsg",t("aiFailed",{n:missing[0]+1,msg:e.message}),"err");return}
   if(!status.configured){showMsg("sceneMsg",t("aiOff"),"warn");return}
-  showMsg("sceneMsg",t("aiGenerating"),"warn");
-  for(var i=0;i<state.scenes.length;i++){
-    try{
-      var data=await apiFetch("/generate",{method:"POST",body:{
-        prompt:((state.scenes[i].imagePrompt||("Cinematic illustration, no text: "+state.scenes[i].text)).slice(0,1200))}});
-      var b64=data&&data.image;
-      if(!b64||!/^[A-Za-z0-9+/]+={0,2}$/.test(b64))
-        throw new Error(t("err_cloudflare_no_image"));
-      var dataUrl="data:"+((data.contentType&&data.contentType.indexOf("image/")===0)?data.contentType:"image/jpeg")+";base64,"+b64;
-      state.scenes[i].image=dataUrl;
-      var img=new Image();img.onload=function(){drawPreview()};img.src=dataUrl;state.scenes[i].imgEl=img;
-      renderSceneCards();drawPreview();
-    }catch(err){
-      showMsg("sceneMsg",t("aiFailed",{n:i+1,msg:(err&&err.message?err.message:err)}),"err");
-      return;
+  state.imagesBusyAll=true;renderSceneCards();
+  var ok=0,failed=0;
+  try{
+    for(var k=0;k<missing.length;k++){
+      var i=missing[k];
+      showMsg("sceneMsg",t("imgProgress",{done:k+1,total:missing.length,n:i+1}),"warn");
+      if(await generateSceneImage(i))ok++;else failed++;
     }
+  }finally{
+    state.imagesBusyAll=false;renderSceneCards();drawPreview();
   }
-  showMsg("sceneMsg",t("aiReady"),"ok");
+  if(failed===0)showMsg("sceneMsg",t("allImagesDone",{n:ok}),"ok");
+  else showMsg("sceneMsg",t("allImagesPartial",{ok:ok,failed:failed}),"err");
+}
+$("generateAllImagesBtn").addEventListener("click",generateAllMissingImages);
+async function maybeGenerateAiImages(){
+  if(!state.scenes.length)return;
+  await generateAllMissingImages();
 }
 
 /* ---------- Subtitle settings ---------- */
@@ -1570,12 +1806,17 @@ async function renderVideo(){
 var DRAFTS_KEY="nestmotion-drafts";
 function loadDrafts(){try{var v=JSON.parse(localStorage.getItem(DRAFTS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function saveDrafts(list){try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(list));return true}catch(e){return false}}
-document.getElementById("saveDraftBtn").addEventListener("click",function(){
+document.getElementById("saveDraftBtn").addEventListener("click",async function(){
   var title=document.getElementById("projectTitle").value.trim();
   var script=document.getElementById("scriptInput").value;
   if(!title&&!script.trim()){toast(t("draftNeedTitle"));return}
+  if(!state.projectId&&state.scenes.length)state.projectId=newProjectId();
+  for(var si=0;si<state.scenes.length;si++){
+    var sc=state.scenes[si];
+    if(sc.imageB64&&!sc.imageRef)await persistSceneImage(sc);
+  }
   var list=loadDrafts();
-  list.unshift({id:Date.now().toString(36),title:title||t("untitled"),script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString(),
+  list.unshift({id:Date.now().toString(36),projectId:state.projectId,title:title||t("untitled"),script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString(),
     scenes:state.scenes.map(serializeScene),
     project:{title:state.project.title,language:state.project.language,
       totalScenes:state.scenes.length,estimatedDuration:Math.round(totalDuration()*10)/10},
@@ -1619,12 +1860,14 @@ function renderProjects(){
           totalScenes:state.scenes.length,
           estimatedDuration:parseFloat(d.project.estimatedDuration)||totalDuration()}
         :{title:"",language:"en",totalScenes:state.scenes.length,estimatedDuration:totalDuration()};
+      state.projectId=d.projectId||d.id||newProjectId();
       state.scriptSnapshot=typeof d.scriptSnapshot==="string"?d.scriptSnapshot:null;
       state.selected=0;state.playOffset=0;
       state.expandedId=state.scenes.length?state.scenes[0].sceneId:null;
       renumberScenes();
       renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
       go("create");toast(t("draftLoaded"));
+      fetchSceneImages();
     });
   });
   wrap.querySelectorAll("[data-del]").forEach(function(b){
