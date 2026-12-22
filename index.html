@@ -232,6 +232,18 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 .proj-row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;flex-wrap:wrap}
 .proj-row .pi{flex:1;min-width:180px}.proj-row b{display:block}
 .proj-row span{color:var(--muted);font-size:.84rem}
+.proj-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:4px}
+.proj-toolbar .grow{flex:1;min-width:200px}.proj-toolbar select{width:auto;min-width:170px}
+.proj-thumb{width:112px;height:70px;flex:none;border-radius:10px;object-fit:cover;background:linear-gradient(135deg,var(--elevated),var(--secondary));border:1px solid var(--border)}
+.proj-thumb-ph{display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:var(--accent2)}
+.proj-row.archived{opacity:.62}.proj-actions{display:flex;gap:8px;flex-wrap:wrap}
+.proj-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.badge.ready{color:var(--success)}.badge.warn{color:var(--warning)}.badge.arch{color:var(--muted)}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+.asset-stat{background:var(--elevated);border:1px solid var(--border);border-radius:12px;padding:14px}
+.asset-stat b{display:block;font-size:1.45rem}.asset-stat span{color:var(--muted);font-size:.82rem}
+.hist-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--border)}
+.hist-row .pi{flex:1;min-width:170px}.hist-row b{display:block}.hist-row span{color:var(--muted);font-size:.84rem}
 .badge{font-size:.74rem;font-weight:700;letter-spacing:.5px;background:var(--elevated);border:1px solid var(--border);border-radius:99px;padding:3px 10px;color:var(--accent2)}
 #cookieBanner{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:760px;margin:0 auto;background:var(--elevated);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:none}
 #cookieBanner.show{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
@@ -327,6 +339,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
             <button type="button" class="btn" data-goto="projects" data-i18n="navProjects">My Projects</button>
           </div>
         </div>
+        <div class="card" style="margin-top:18px"><h3 data-i18n="latestRender">Latest render</h3><div id="overviewLatestRender"><p class="hint" data-i18n="noRenders">No videos rendered yet in this browser.</p></div></div>
         <div class="grid2" style="margin-top:18px">
           <div class="card"><h3 data-i18n="howItWorks">How it works</h3><p class="hint" data-i18n-html="howSteps">1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Generate scenes</b> and AI plans scenes by meaning.<br>4. Edit scenes, preview, adjust subtitles, then render and download the video (MP4 where your browser supports it, otherwise WebM).</p></div>
           <div class="card"><h3 data-i18n="honestNote">Honest note</h3><p class="hint" data-i18n="honestText">Video making and rendering run in your browser on this device, in real time — a 60-second video takes about 60 seconds to render. Drafts stay in this browser. Only Cloudflare credentials you save in Settings go to the NestMotion backend, encrypted.</p></div>
@@ -591,8 +604,14 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
       <!-- PROJECTS -->
       <section class="view" id="view-projects" aria-label="My projects">
         <div class="page-head"><h2 data-i18n="navProjects">My Projects</h2><p data-i18n="projectsLead">Drafts saved in this browser.</p></div>
-        <label class="fl" for="projectSearch" data-i18n="searchDrafts">Search drafts</label>
-        <input type="search" id="projectSearch" placeholder="Search by title…" data-i18n-ph="searchPh" autocomplete="off">
+        <div class="proj-toolbar">
+          <div class="grow"><label class="fl" for="projectSearch" data-i18n="searchDrafts">Search drafts</label>
+          <input type="search" id="projectSearch" placeholder="Search title or script…" data-i18n-ph="searchPh" autocomplete="off"></div>
+          <div><label class="fl" for="projectSort" data-i18n="sortProjects">Sort by</label>
+          <select id="projectSort"><option value="updated" data-i18n="sortUpdated">Recently updated</option><option value="created" data-i18n="sortCreated">Recently created</option><option value="title" data-i18n="sortTitle">Title A–Z</option></select></div>
+          <div><label class="fl" for="projectFilter" data-i18n="filterProjects">Show</label>
+          <select id="projectFilter"><option value="active" data-i18n="filterActive">Active projects</option><option value="archived" data-i18n="filterArchived">Archived</option><option value="all" data-i18n="filterAll">All projects</option></select></div>
+        </div>
         <div class="empty" id="projectsEmpty" style="margin-top:18px">
           <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2z"/><path d="M2 7v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/></svg>
           <strong id="projectsEmptyTitle">No saved drafts yet</strong>
@@ -600,6 +619,13 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
           <div class="quick" style="justify-content:center"><button type="button" class="btn primary" data-goto="create" data-i18n="navCreate">Create Video</button></div>
         </div>
         <div class="proj-list" id="projectList"></div>
+        <div class="card" style="margin-top:22px"><h3 data-i18n="assetLibrary">Asset library</h3>
+          <p class="hint" data-i18n="assetLibraryHint">Scene images, voices, subtitles, music and sound effects saved across your drafts in this browser.</p>
+          <div id="assetLibrary"></div></div>
+        <div class="card" style="margin-top:18px"><h3 data-i18n="renderHistory">Render history</h3>
+          <p class="hint" data-i18n="renderHistoryHint">Every finished render in this browser, newest first. The video files themselves are not kept here — download them after rendering.</p>
+          <div id="renderHistoryList"></div>
+          <button type="button" class="btn danger hidden" id="clearRendersBtn" style="margin-top:14px" data-i18n="clearRenderHistory">Clear render history</button></div>
       </section>
 
       <!-- SETTINGS -->
@@ -676,7 +702,7 @@ var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"over
   voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false,
   cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false,
   project:{title:"",language:"en",totalScenes:0,estimatedDuration:0},
-  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false,previewLocal:0,activeSubtitleScene:-1,activeSubtitleId:null,transition:"cut",tlZoom:46,renderedUrl:null,
+  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,draftId:null,imagesBusyAll:false,voicesBusyAll:false,previewLocal:0,activeSubtitleScene:-1,activeSubtitleId:null,transition:"cut",tlZoom:46,renderedUrl:null,
   music:{name:"",source:null,mood:"calm",dataUrl:null,duration:0,size:0,volume:0.35,fadeIn:2,fadeOut:3,ducking:true,sessionOnly:false,busy:false},
   colorPreset:"natural",vignette:false,fps:30,exportPreset:"standard"};
 var CAMERA_MOVES=["auto","zoom-in","zoom-out","pan-left","pan-right","pan-up","pan-down","static"];
@@ -734,7 +760,7 @@ previewEmptyText:"Generate scenes from your script to see them play.",
 play:"Play",pause:"Pause",renderVideo:"Render video",saveDraft:"Save draft",
 downloadWebm:"Download WebM",rendering:"Rendering…",
 renderHint:"Rendering is real-time in your browser. Scene images move with a slow zoom/pan, each scene voice is mixed in at its scene, and subtitles are burned in. Keep this tab open while it renders.",
-projectsLead:"Drafts saved in this browser.",searchDrafts:"Search drafts",searchPh:"Search by title…",
+projectsLead:"Drafts saved in this browser.",searchDrafts:"Search drafts",searchPh:"Search title or script…",
 settingsLead:"Your account and optional AI scene images.",
 cfTitle:"Cloudflare AI scene images (optional)",
 cfHint:"Add your own Cloudflare Account ID and API token and Generate scenes will plan scenes with AI and generate an AI image for each scene (flux-1-schnell) using your own Cloudflare credit. Your credentials are sent over HTTPS to the NestMotion backend and stored encrypted — never in this browser, and the token is never shown again. If generation fails, the exact error is shown and colourful scene art is used instead.",
@@ -937,6 +963,27 @@ colorPreset:"Colour look",colorNatural:"Natural",colorWarm:"Warm",colorCool:"Coo
 colorDramatic:"Dramatic",colorSoft:"Soft",colorVintage:"Vintage",colorBw:"Black & white",
 vignette:"Vignette",fps:"Frame rate",
 transitionDipBlack:"Dip to black",transitionDipWhite:"Dip to white",
+sortProjects:"Sort by",sortUpdated:"Recently updated",sortCreated:"Recently created",sortTitle:"Title A–Z",
+filterProjects:"Show",filterActive:"Active projects",filterArchived:"Archived",filterAll:"All projects",
+rename:"Rename",archive:"Archive",restore:"Restore",
+renamePrompt:"New project title:",renamed:"Project renamed",duplicated:"Project duplicated",
+archivedMsg:"Project archived",restoredMsg:"Project restored",copySuffix:"copy",
+confirmDeleteProject:"Delete \"{title}\"? This cannot be undone.",
+projMeta:"{n} scene(s) · {t} · updated {when}",projCreated:"created {when}",
+statusReady:"Ready to render",statusInProgress:"In progress",statusScenes:"Scenes planned",
+statusScriptOnly:"Script only",statusArchived:"Archived",statusRendered:"Rendered {when}",
+assetCounts:"{img} image(s) · {voice} voice(s) · {sub} subtitle scene(s)",
+assetLibrary:"Asset library",assetLibraryHint:"Scene images, voices, subtitles, music and sound effects saved across your drafts in this browser.",
+assetImages:"Scene images",assetVoices:"Scene voices",assetSubtitles:"Subtitle scenes",
+assetMusic:"Music tracks",assetSfx:"Sound effects",assetProjects:"Projects",
+storageEstimate:"Draft storage in this browser: about {size}. Scene images and voices stored on the backend are not counted here.",
+noAssets:"No saved assets yet — generate scenes and save a draft.",
+renderHistory:"Render history",renderHistoryHint:"Every finished render in this browser, newest first. The video files themselves are not kept here — download them after rendering.",
+latestRender:"Latest render",noRenders:"No videos rendered yet in this browser.",
+clearRenderHistory:"Clear render history",confirmClearRenders:"Clear the whole render history?",
+renderHistoryCleared:"Render history cleared",
+renderMeta:"{fmt} · {size} · {t} · {w}×{h} · {preset}",
+noArchived:"No archived projects",noArchivedText:"Archived projects will appear here. Archive one from the active list.",
 },
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
@@ -975,7 +1022,7 @@ previewEmptyText:"script থেকে scene তৈরি করলে এখা�
 play:"চালান",pause:"থামান",renderVideo:"ভিডিও render করুন",saveDraft:"Draft save করুন",
 downloadWebm:"WebM download",rendering:"Render হচ্ছে…",
 renderHint:"Render browser-এ real time-এ হয়। Scene-এর ছবি ধীরে zoom/pan করে, প্রতিটি scene-এর voice নিজের scene-এ মেশে, subtitle ভিডিওতে বসে। Render চলার সময় এই tab খোলা রাখুন।",
-projectsLead:"এই browser-এ save করা draft।",searchDrafts:"Draft খুঁজুন",searchPh:"নাম দিয়ে খুঁজুন…",
+projectsLead:"এই browser-এ save করা draft।",searchDrafts:"Draft খুঁজুন",searchPh:"নাম বা script দিয়ে খুঁজুন…",
 settingsLead:"আপনার account আর ঐচ্ছিক AI scene ছবি।",
 cfTitle:"Cloudflare AI scene ছবি (ঐচ্ছিক)",
 cfHint:"নিজের Cloudflare Account ID আর API token দিলে Scene তৈরি করুন আপনার নিজের Cloudflare credit দিয়ে প্রতি scene-এর AI ছবি বানাবে (flux-1-schnell)। আপনার তথ্য HTTPS দিয়ে NestMotion backend-এ গিয়ে encrypted অবস্থায় থাকে — এই browser-এ কখনো নয়, আর token আর দেখানো হয় না। ছবি বানাতে ব্যর্থ হলে আসল error দেখানো হবে আর রঙিন scene art ব্যবহার হবে।",
@@ -1178,6 +1225,27 @@ colorPreset:"রঙের look",colorNatural:"স্বাভাবিক (Natur
 colorDramatic:"নাটকীয় (Dramatic)",colorSoft:"নরম (Soft)",colorVintage:"পুরনো ধাঁচ (Vintage)",colorBw:"সাদা-কালো",
 vignette:"Vignette (কিনারা অন্ধকার)",fps:"Frame rate",
 transitionDipBlack:"কালো হয়ে বদল",transitionDipWhite:"সাদা হয়ে বদল",
+sortProjects:"সাজান",sortUpdated:"সম্প্রতি বদলানো",sortCreated:"সম্প্রতি বানানো",sortTitle:"নাম A–Z",
+filterProjects:"দেখান",filterActive:"চলমান প্রজেক্ট",filterArchived:"Archive করা",filterAll:"সব প্রজেক্ট",
+rename:"নাম বদলান",archive:"Archive করুন",restore:"ফিরিয়ে আনুন",
+renamePrompt:"প্রজেক্টের নতুন নাম:",renamed:"প্রজেক্টের নাম বদলেছে",duplicated:"প্রজেক্টের নকল তৈরি হয়েছে",
+archivedMsg:"প্রজেক্ট archive হয়েছে",restoredMsg:"প্রজেক্ট ফিরিয়ে আনা হয়েছে",copySuffix:"নকল",
+confirmDeleteProject:"\"{title}\" মুছে ফেলবেন? এটা ফেরানো যাবে না।",
+projMeta:"{n}টি scene · {t} · বদলানো {when}",projCreated:"বানানো {when}",
+statusReady:"Render-এর জন্য তৈরি",statusInProgress:"কাজ চলছে",statusScenes:"Scene পরিকল্পনা হয়েছে",
+statusScriptOnly:"শুধু script",statusArchived:"Archive করা",statusRendered:"Render হয়েছে {when}",
+assetCounts:"{img}টি ছবি · {voice}টি voice · {sub}টি subtitle scene",
+assetLibrary:"Asset library",assetLibraryHint:"এই browser-এর সব draft-এ save করা scene-এর ছবি, voice, subtitle, music আর sound effect।",
+assetImages:"Scene-এর ছবি",assetVoices:"Scene-এর voice",assetSubtitles:"Subtitle scene",
+assetMusic:"Music track",assetSfx:"Sound effect",assetProjects:"প্রজেক্ট",
+storageEstimate:"এই browser-এ draft storage: প্রায় {size}। Backend-এ রাখা scene-এর ছবি আর voice এখানে ধরা হয়নি।",
+noAssets:"এখনো save করা asset নেই — scene বানিয়ে draft save করুন।",
+renderHistory:"Render history",renderHistoryHint:"এই browser-এ শেষ হওয়া সব render, নতুনটা আগে। Video file এখানে রাখা হয় না — render-এর পর download করে নিন।",
+latestRender:"সর্বশেষ render",noRenders:"এই browser-এ এখনো কোনো video render হয়নি।",
+clearRenderHistory:"Render history মুছুন",confirmClearRenders:"পুরো render history মুছে ফেলবেন?",
+renderHistoryCleared:"Render history মোছা হয়েছে",
+renderMeta:"{fmt} · {size} · {t} · {w}×{h} · {preset}",
+noArchived:"Archive করা প্রজেক্ট নেই",noArchivedText:"Archive করা প্রজেক্ট এখানে দেখা যাবে। চলমান তালিকা থেকে archive করুন।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -1199,6 +1267,7 @@ function applyLang(full){
   if(full){
     if(typeof renderUser==="function")renderUser();
     if(typeof renderProjects==="function")renderProjects();
+    if(typeof renderRenderHistory==="function")renderRenderHistory();
     if(typeof renderSceneCards==="function")renderSceneCards();
     if(typeof updateScriptCount==="function")updateScriptCount();
     if(typeof sizePreview==="function")sizePreview();
@@ -1211,6 +1280,7 @@ document.querySelectorAll("[data-lang-select]").forEach(function(sel){
     LANG=sel.value==="bn"?"bn":"en";
     try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}
     applyLang(true);
+renderRenderHistory();
   });
 });
 applyLang(false);
@@ -1244,6 +1314,7 @@ function showApp(view){
   $("topbarTitle").textContent=t(TITLES[view]);
   document.body.classList.remove("drawer-open");
   if(view==="projects")renderProjects();
+  if(view==="overview"&&typeof renderRenderHistory==="function")renderRenderHistory();
   if(view==="settings")renderSettings();
   if(view==="create")drawPreview();
   window.scrollTo(0,0);
@@ -3403,6 +3474,15 @@ async function sceneAudioArrayBuffer(sc){
   return (await fetch(sc.audio)).arrayBuffer();
 }
 
+/* ---------- Render history (localStorage metadata only) ---------- */
+var RENDERS_KEY="nestmotion-renders";
+function loadRenders(){try{var v=JSON.parse(localStorage.getItem(RENDERS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function recordRender(entry){
+  try{var list=loadRenders();list.unshift(entry);
+    localStorage.setItem(RENDERS_KEY,JSON.stringify(list.slice(0,50)));}catch(e){}
+  if(typeof renderRenderHistory==="function")renderRenderHistory();
+}
+
 /* ---------- Render video (MP4 if supported, else WebM) ---------- */
 $("renderBtn").addEventListener("click",renderVideo);
 async function renderVideo(){
@@ -3562,6 +3642,11 @@ async function renderVideo(){
   $("downloadLabel").textContent=t(isMp4?"downloadMp4":"downloadWebm");
   var player=$("renderedVideo");player.src=url;player.classList.remove("hidden");
   $("renderStatus").textContent=t("renderDone",{size:fmtSize(blob.size),fmt:ext.toUpperCase()});
+  recordRender({id:Date.now().toString(36),date:new Date().toISOString(),
+    title:$("projectTitle").value.trim()||t("untitled"),projectId:state.projectId||null,
+    format:ext,size:blob.size,duration:Math.round(total*10)/10,
+    width:d.w,height:d.h,res:state.res,aspect:state.aspect,
+    preset:state.exportPreset||"custom",fps:state.fps===24?24:30});
   if(!warnings.length)showMsg("renderMsg",t("videoReady"),"ok");
   state.rendering=false;$("renderBtn").disabled=false;$("playBtn").disabled=false;
   drawPreview();
@@ -3573,6 +3658,26 @@ async function renderVideo(){
 var DRAFTS_KEY="nestmotion-drafts";
 function loadDrafts(){try{var v=JSON.parse(localStorage.getItem(DRAFTS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function saveDrafts(list){try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(list));return true}catch(e){return false}}
+function draftThumbnail(){
+  var sc=state.scenes.filter(function(x){return x.image})[0];
+  if(!sc)return Promise.resolve(null);
+  return new Promise(function(resolve){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,320/(img.naturalWidth||320));
+        var cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round((img.naturalWidth||320)*scale));
+        cv.height=Math.max(1,Math.round((img.naturalHeight||180)*scale));
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        var url=cv.toDataURL("image/jpeg",0.72);
+        resolve(url.length<160000?url:null);
+      }catch(e){resolve(null)}
+    };
+    img.onerror=function(){resolve(null)};
+    img.src=sc.image;
+  });
+}
 document.getElementById("saveDraftBtn").addEventListener("click",async function(){
   var title=document.getElementById("projectTitle").value.trim();
   var script=document.getElementById("scriptInput").value;
@@ -3584,74 +3689,253 @@ document.getElementById("saveDraftBtn").addEventListener("click",async function(
     if(sc.audioB64&&!sc.audioRef)await persistSceneAudio(sc);
   }
   var list=loadDrafts();
-  list.unshift({id:Date.now().toString(36),projectId:state.projectId,title:title||t("untitled"),script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString(),
+  var existing=state.draftId?list.filter(function(x){return x.id===state.draftId})[0]:null;
+  var now=new Date().toISOString();
+  var thumb=await draftThumbnail();
+  var draft={id:existing?existing.id:Date.now().toString(36),projectId:state.projectId,
+    title:title||t("untitled"),script:script,aspect:state.aspect,res:state.res,
+    date:now,createdAt:existing?(existing.createdAt||existing.date||now):now,updatedAt:now,
+    archived:existing?!!existing.archived:false,
+    thumbnail:thumb||(existing?existing.thumbnail||null:null),
     scenes:state.scenes.map(serializeScene),
     project:{title:state.project.title,language:state.project.language,
       totalScenes:state.scenes.length,estimatedDuration:Math.round(totalDuration()*10)/10},
     scriptSnapshot:state.scriptSnapshot,subtitleSettings:subSettings(),transition:state.transition,
     colorPreset:state.colorPreset,vignette:!!state.vignette,fps:state.fps,exportPreset:state.exportPreset,
-    music:serializeMusic()});
-  if(saveDrafts(list))toast(t("draftSaved"));
+    music:serializeMusic()};
+  if(existing)list=list.map(function(x){return x.id===draft.id?draft:x});
+  else list.unshift(draft);
+  if(saveDrafts(list)){state.draftId=draft.id;toast(t("draftSaved"))}
   else toast(t("draftSaveFail"));
 });
+function draftStats(d){
+  var scenes=Array.isArray(d.scenes)?d.scenes:[];
+  var dur=0,img=0,voice=0,sub=0,subSegs=0,sfx=0;
+  scenes.forEach(function(sc){
+    var sd=parseFloat(sc.durationSeconds)||0;
+    if(sc.audioRef&&parseFloat(sc.audioDuration)>sd)sd=parseFloat(sc.audioDuration);
+    dur+=sd;
+    if(sc.imageRef||sc.image)img++;
+    if(sc.audioRef||sc.audio)voice++;
+    if(Array.isArray(sc.subtitles)&&sc.subtitles.length){sub++;subSegs+=sc.subtitles.length}
+    if(sc.sfx)sfx++;
+  });
+  var music=!!(d.music&&(d.music.dataUrl||d.music.source));
+  var status;
+  if(d.archived)status="archived";
+  else if(!scenes.length)status="script";
+  else if(img>=scenes.length&&voice>=scenes.length&&sub>=scenes.length)status="ready";
+  else if(img||voice||sub||music||sfx)status="progress";
+  else status="scenes";
+  return{scenes:scenes.length,duration:dur,images:img,voices:voice,
+    subtitleScenes:sub,subtitleSegments:subSegs,sfx:sfx,music:music,status:status};
+}
+function draftStatusLabel(status){
+  return t(status==="ready"?"statusReady":status==="progress"?"statusInProgress":
+    status==="scenes"?"statusScenes":status==="archived"?"statusArchived":"statusScriptOnly");
+}
+function presetLabel(preset){
+  var map={youtube:"presetYoutube",shorts:"presetShorts",square:"presetSquare",
+    standard:"presetStandard",custom:"presetCustom"};
+  return t(map[preset]||"presetCustom");
+}
+function renderRowHtml(r){
+  var when="";try{when=new Date(r.date).toLocaleString()}catch(e){}
+  return '<div class="hist-row"><div class="pi"><b>'+esc(r.title||t("untitled"))+'</b><span>'
+    +esc(when)+'</span></div><span class="badge">'+esc(String(r.format||"").toUpperCase())+'</span>'
+    +'<span>'+esc(t("renderMeta",{fmt:String(r.format||"").toUpperCase(),
+      size:fmtSize(r.size||0),t:fmtTime(r.duration||0),
+      w:r.width||0,h:r.height||0,preset:presetLabel(r.preset)}))+'</span></div>';
+}
+function renderRenderHistory(){
+  var list=loadRenders();
+  var wrap=document.getElementById("renderHistoryList");
+  if(wrap)wrap.innerHTML=list.length?list.map(renderRowHtml).join("")
+    :'<p class="hint">'+esc(t("noRenders"))+'</p>';
+  var clear=document.getElementById("clearRendersBtn");
+  if(clear)clear.classList.toggle("hidden",!list.length);
+  var latest=document.getElementById("overviewLatestRender");
+  if(latest)latest.innerHTML=list.length?renderRowHtml(list[0])
+    :'<p class="hint">'+esc(t("noRenders"))+'</p>';
+}
+function renderAssetLibrary(all){
+  var wrap=document.getElementById("assetLibrary");if(!wrap)return;
+  var tot={images:0,voices:0,sub:0,music:0,sfx:0},bytes=0;
+  var rows=all.map(function(d){
+    var st=draftStats(d);
+    tot.images+=st.images;tot.voices+=st.voices;tot.sub+=st.subtitleScenes;
+    tot.sfx+=st.sfx;if(st.music)tot.music++;
+    try{bytes+=JSON.stringify(d).length}catch(e){}
+    return{d:d,st:st};
+  });
+  if(!all.length){wrap.innerHTML='<p class="hint">'+esc(t("noAssets"))+'</p>';return}
+  function stat(n,key){return '<div class="asset-stat"><b>'+n+'</b><span>'+esc(t(key))+'</span></div>'}
+  wrap.innerHTML='<div class="asset-grid">'
+    +stat(all.length,"assetProjects")+stat(tot.images,"assetImages")
+    +stat(tot.voices,"assetVoices")+stat(tot.sub,"assetSubtitles")
+    +stat(tot.music,"assetMusic")+stat(tot.sfx,"assetSfx")+'</div>'
+    +rows.map(function(r){
+      return '<div class="hist-row"><div class="pi"><b>'+esc(r.d.title||t("untitled"))+'</b><span>'
+        +esc(t("assetCounts",{img:r.st.images,voice:r.st.voices,sub:r.st.subtitleScenes}))
+        +(r.st.music?" · "+esc(t("trackMusic")):"")
+        +(r.st.sfx?" · "+r.st.sfx+" "+esc(t("trackSfx")):"")
+        +'</span></div><span class="badge">'+esc(draftStatusLabel(r.st.status))+'</span></div>';
+    }).join("")
+    +'<p class="hint" style="margin-top:12px">'+esc(t("storageEstimate",{size:fmtSize(bytes)}))+'</p>';
+}
+function loadDraftById(id){
+  var d=loadDrafts().filter(function(x){return x.id===id})[0];
+  if(!d)return;
+  document.getElementById("projectTitle").value=d.title||"";
+  document.getElementById("scriptInput").value=d.script||"";
+  updateScriptCount();
+  if(d.aspect){state.aspect=d.aspect;
+    document.querySelectorAll("#aspectSeg button").forEach(function(x){x.setAttribute("aria-pressed",x.getAttribute("data-aspect")===d.aspect?"true":"false")});}
+  if(d.res){state.res=d.res;
+    document.querySelectorAll("#resSeg button").forEach(function(x){x.setAttribute("aria-pressed",parseInt(x.getAttribute("data-res"),10)===d.res?"true":"false")});}
+  state.scenes=Array.isArray(d.scenes)
+    ?d.scenes.map(function(raw,i){return normalizeClientScene(raw,i)}):[];
+  state.project=d.project&&typeof d.project==="object"
+    ?{title:String(d.project.title||""),language:d.project.language||"en",
+      totalScenes:state.scenes.length,
+      estimatedDuration:parseFloat(d.project.estimatedDuration)||totalDuration()}
+    :{title:"",language:"en",totalScenes:state.scenes.length,estimatedDuration:totalDuration()};
+  state.projectId=d.projectId||d.id||newProjectId();
+  state.draftId=d.id;
+  state.scriptSnapshot=typeof d.scriptSnapshot==="string"?d.scriptSnapshot:null;
+  state.selected=0;state.playOffset=0;state.previewLocal=0;
+  if(d.subtitleSettings)setSubtitleSettings(d.subtitleSettings);
+  state.colorPreset="natural";state.vignette=false;state.fps=30;state.exportPreset="custom";
+  applyLookSettings(d);syncLookControls();saveLook();
+  restoreMusic(d.music);
+  state.expandedId=state.scenes.length?state.scenes[0].sceneId:null;
+  renumberScenes();
+  renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
+  go("create");toast(t("draftLoaded"));
+  fetchSceneImages();fetchSceneAudio();
+}
+function mutateDraft(id,fn){
+  var list=loadDrafts();
+  var d=list.filter(function(x){return x.id===id})[0];
+  if(!d)return null;
+  fn(d,list);
+  if(!saveDrafts(list)){toast(t("draftSaveFail"));return null}
+  renderProjects();
+  return d;
+}
 function renderProjects(){
   var q=(document.getElementById("projectSearch").value||"").trim().toLowerCase();
+  var sort=(document.getElementById("projectSort")||{}).value||"updated";
+  var filter=(document.getElementById("projectFilter")||{}).value||"active";
   var all=loadDrafts();
-  var list=q?all.filter(function(d){return (d.title||"").toLowerCase().indexOf(q)>-1}):all;
+  var list=all.filter(function(d){
+    if(filter==="active"&&d.archived)return false;
+    if(filter==="archived"&&!d.archived)return false;
+    if(q&&((d.title||"")+" "+(d.script||"")).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  list.sort(function(a,b){
+    if(sort==="title")return String(a.title||"").localeCompare(String(b.title||""));
+    var ka=sort==="created"?(a.createdAt||a.date||""):(a.updatedAt||a.date||"");
+    var kb=sort==="created"?(b.createdAt||b.date||""):(b.updatedAt||b.date||"");
+    return String(kb).localeCompare(String(ka));
+  });
+  var renders=loadRenders();
   var empty=document.getElementById("projectsEmpty"),wrap=document.getElementById("projectList");
   empty.classList.toggle("hidden",list.length>0);
   if(!list.length){
-    document.getElementById("projectsEmptyTitle").textContent=all.length?t("noDraftMatch"):t("noDrafts");
-    document.getElementById("projectsEmptyText").textContent=all.length?t("trySearch"):t("noDraftsText");
+    var archivedEmpty=filter==="archived"&&!q;
+    document.getElementById("projectsEmptyTitle").textContent=
+      archivedEmpty?t("noArchived"):(all.length?t("noDraftMatch"):t("noDrafts"));
+    document.getElementById("projectsEmptyText").textContent=
+      archivedEmpty?t("noArchivedText"):(all.length?t("trySearch"):t("noDraftsText"));
   }
   wrap.innerHTML=list.map(function(d){
-    var when="";try{when=new Date(d.date).toLocaleString()}catch(e){}
-    var words=d.script&&d.script.trim()?d.script.trim().split(/\s+/).length:0;
-    return '<div class="proj-row"><div class="pi"><b>'+esc(d.title)+'</b><span>'+esc(t("savedMeta",{when:when,w:words}))+'</span></div>'
+    var st=draftStats(d);
+    var updated="",created="";
+    try{updated=new Date(d.updatedAt||d.date).toLocaleString()}catch(e){}
+    try{created=new Date(d.createdAt||d.date).toLocaleDateString()}catch(e){}
+    var thumb=d.thumbnail
+      ?'<img class="proj-thumb" src="'+esc(d.thumbnail)+'" alt="">'
+      :'<div class="proj-thumb proj-thumb-ph" aria-hidden="true">'+esc(String(d.title||"?").trim().charAt(0).toUpperCase()||"?")+'</div>';
+    var lastRender=d.projectId?renders.filter(function(r){return r.projectId===d.projectId})[0]:null;
+    var renderedBadge="";
+    if(lastRender){var rw="";try{rw=new Date(lastRender.date).toLocaleDateString()}catch(e){}
+      renderedBadge='<span class="badge ready">'+esc(t("statusRendered",{when:rw}))+'</span>';}
+    return '<div class="proj-row'+(d.archived?" archived":"")+'">'+thumb
+      +'<div class="pi"><b>'+esc(d.title)+'</b><span>'
+      +esc(t("projMeta",{n:st.scenes,t:fmtTime(st.duration),when:updated}))
+      +' · '+esc(t("projCreated",{when:created}))+'</span>'
+      +'<div class="proj-meta"><span class="badge '+(st.status==="ready"?"ready":st.status==="archived"?"arch":"warn")+'">'
+      +esc(draftStatusLabel(st.status))+'</span>'+renderedBadge
       +'<span class="badge">'+esc(d.aspect||"16:9")+'</span>'
+      +'<span class="badge">'+esc(t("assetCounts",{img:st.images,voice:st.voices,sub:st.subtitleScenes}))+'</span>'
+      +'</div></div>'
+      +'<div class="proj-actions">'
       +'<button type="button" class="btn" data-load="'+esc(d.id)+'">'+t("load")+'</button>'
-      +'<button type="button" class="btn danger" data-del="'+esc(d.id)+'">'+t("delete")+'</button></div>';
+      +'<button type="button" class="btn" data-rename="'+esc(d.id)+'">'+t("rename")+'</button>'
+      +'<button type="button" class="btn" data-dup="'+esc(d.id)+'">'+t("duplicate")+'</button>'
+      +'<button type="button" class="btn" data-archive="'+esc(d.id)+'">'+t(d.archived?"restore":"archive")+'</button>'
+      +'<button type="button" class="btn danger" data-del="'+esc(d.id)+'">'+t("delete")+'</button>'
+      +'</div></div>';
   }).join("");
   wrap.querySelectorAll("[data-load]").forEach(function(b){
+    b.addEventListener("click",function(){loadDraftById(b.getAttribute("data-load"))});
+  });
+  wrap.querySelectorAll("[data-rename]").forEach(function(b){
     b.addEventListener("click",function(){
-      var d=loadDrafts().filter(function(x){return x.id===b.getAttribute("data-load")})[0];
-      if(!d)return;
-      document.getElementById("projectTitle").value=d.title||"";
-      document.getElementById("scriptInput").value=d.script||"";
-      updateScriptCount();
-      if(d.aspect){state.aspect=d.aspect;
-        document.querySelectorAll("#aspectSeg button").forEach(function(x){x.setAttribute("aria-pressed",x.getAttribute("data-aspect")===d.aspect?"true":"false")});}
-      if(d.res){state.res=d.res;
-        document.querySelectorAll("#resSeg button").forEach(function(x){x.setAttribute("aria-pressed",parseInt(x.getAttribute("data-res"),10)===d.res?"true":"false")});}
-      state.scenes=Array.isArray(d.scenes)
-        ?d.scenes.map(function(raw,i){return normalizeClientScene(raw,i)}):[];
-      state.project=d.project&&typeof d.project==="object"
-        ?{title:String(d.project.title||""),language:d.project.language||"en",
-          totalScenes:state.scenes.length,
-          estimatedDuration:parseFloat(d.project.estimatedDuration)||totalDuration()}
-        :{title:"",language:"en",totalScenes:state.scenes.length,estimatedDuration:totalDuration()};
-      state.projectId=d.projectId||d.id||newProjectId();
-      state.scriptSnapshot=typeof d.scriptSnapshot==="string"?d.scriptSnapshot:null;
-      state.selected=0;state.playOffset=0;state.previewLocal=0;
-      if(d.subtitleSettings)setSubtitleSettings(d.subtitleSettings);
-      state.colorPreset="natural";state.vignette=false;state.fps=30;state.exportPreset="custom";
-      applyLookSettings(d);syncLookControls();saveLook();
-      restoreMusic(d.music);
-      state.expandedId=state.scenes.length?state.scenes[0].sceneId:null;
-      renumberScenes();
-      renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
-      go("create");toast(t("draftLoaded"));
-      fetchSceneImages();fetchSceneAudio();
+      var id=b.getAttribute("data-rename");
+      var d=loadDrafts().filter(function(x){return x.id===id})[0];if(!d)return;
+      var name=window.prompt(t("renamePrompt"),d.title||"");
+      if(name==null)return;name=name.trim();if(!name)return;
+      mutateDraft(id,function(x){x.title=name;x.updatedAt=new Date().toISOString()});
+      if(state.draftId===id)document.getElementById("projectTitle").value=name;
+      toast(t("renamed"));
+    });
+  });
+  wrap.querySelectorAll("[data-dup]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-dup");
+      var d=loadDrafts().filter(function(x){return x.id===id})[0];if(!d)return;
+      var copy=JSON.parse(JSON.stringify(d));
+      var now=new Date().toISOString();
+      copy.id=Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+      copy.projectId=newProjectId();
+      copy.title=(d.title||t("untitled"))+" ("+t("copySuffix")+")";
+      copy.createdAt=now;copy.updatedAt=now;copy.date=now;copy.archived=false;
+      var list=loadDrafts();list.unshift(copy);
+      if(saveDrafts(list)){renderProjects();toast(t("duplicated"))}
+      else toast(t("draftSaveFail"));
+    });
+  });
+  wrap.querySelectorAll("[data-archive]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-archive");
+      var d=mutateDraft(id,function(x){x.archived=!x.archived});
+      if(d)toast(t(d.archived?"archivedMsg":"restoredMsg"));
     });
   });
   wrap.querySelectorAll("[data-del]").forEach(function(b){
     b.addEventListener("click",function(){
-      saveDrafts(loadDrafts().filter(function(x){return x.id!==b.getAttribute("data-del")}));
+      var id=b.getAttribute("data-del");
+      var d=loadDrafts().filter(function(x){return x.id===id})[0];if(!d)return;
+      if(!window.confirm(t("confirmDeleteProject",{title:d.title||t("untitled")})))return;
+      saveDrafts(loadDrafts().filter(function(x){return x.id!==id}));
+      if(state.draftId===id)state.draftId=null;
       renderProjects();toast(t("draftDeleted"));
     });
   });
+  renderAssetLibrary(all);
+  renderRenderHistory();
 }
 document.getElementById("projectSearch").addEventListener("input",renderProjects);
+document.getElementById("projectSort").addEventListener("change",renderProjects);
+document.getElementById("projectFilter").addEventListener("change",renderProjects);
+document.getElementById("clearRendersBtn").addEventListener("click",function(){
+  if(!window.confirm(t("confirmClearRenders")))return;
+  try{localStorage.removeItem(RENDERS_KEY)}catch(e){}
+  renderRenderHistory();renderProjects();toast(t("renderHistoryCleared"));
+});
 
 /* ---------- Settings ---------- */
 function renderSettings(){
