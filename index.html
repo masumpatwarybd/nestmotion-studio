@@ -4,6 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NestMotion Studio — AI Video Studio</title>
+<meta name="description" content="NestMotion Studio: turn a script and voice into a scene-by-scene video in your browser. Free AI video studio with cinematic, mystery, news and kids styles, 16:9, 9:16 and 1:1.">
+<meta name="keywords" content="AI video studio, script to video, faceless video maker, NestMotion Studio">
+<meta name="author" content="NestMotion Studio">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://nestmotion-studio.web.app/">
+<meta name="theme-color" content="#050a10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232ee6a8'/%3E%3Cstop offset='1' stop-color='%23f2c14e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050a10'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='800' fill='url(%23g)' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NestMotion Studio">
+<meta property="og:title" content="NestMotion Studio — AI Video Studio">
+<meta property="og:description" content="Script + voice = scene-by-scene video, made in your browser. Free styles for YouTube, Shorts and Reels.">
+<meta property="og:url" content="https://nestmotion-studio.web.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NestMotion Studio — AI Video Studio">
+<meta name="twitter:description" content="Script + voice = scene-by-scene video, made in your browser.">
 <!--
   NestMotion Studio (sample build)
   Hosting: Firebase Hosting only. Code repo: GitHub.
@@ -222,6 +237,32 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
   background:rgba(255,255,255,.03);color:#cfe6de;font-size:12.5px;font-weight:600}
 .note{font-size:11.5px;color:var(--muted2);line-height:1.55;margin-top:16px;text-align:center}
 
+
+/* ---------- Footer / consent / a11y ---------- */
+:focus-visible{outline:2px solid var(--emerald);outline-offset:2px;border-radius:6px}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--emerald);color:#04120c;
+  padding:10px 16px;border-radius:0 0 12px 0;font-weight:800;z-index:99}
+.skip-link:focus{left:0}
+.site-footer{border-top:1px solid var(--line2);padding:22px;text-align:center;
+  color:var(--muted);font-size:13px;background:rgba(6,13,20,.55)}
+.site-footer nav{display:flex;gap:8px 22px;justify-content:center;flex-wrap:wrap;margin-bottom:9px}
+.site-footer a{color:#cfe6de;font-weight:600}
+.site-footer a:hover{color:var(--emerald)}
+.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:760px;margin:0 auto;
+  border:1px solid rgba(46,230,168,.4);border-radius:18px;padding:17px 19px;display:none;
+  background:rgba(8,17,26,.96);box-shadow:0 18px 50px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
+.consent.show{display:block}
+.consent h3{font-size:15.5px;margin-bottom:6px}
+.consent p{font-size:13px;color:var(--muted);line-height:1.55}
+.consent p a{color:var(--emerald);font-weight:600}
+.consent .row{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
+.consent button{padding:10px 22px;border-radius:11px;font-weight:800;font-size:13.5px}
+.btn-accept{border:none;color:#04150d;background:linear-gradient(90deg,var(--emerald),var(--gold))}
+.btn-decline{border:1px solid var(--line2);background:transparent;color:var(--text)}
+.settings-note{border:1px solid rgba(242,193,78,.3);border-radius:13px;padding:12px 14px;
+  font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px;background:rgba(242,193,78,.05)}
+.settings-note b{color:#ffe1a1}
+
 /* ---------- Responsive ---------- */
 @media(max-width:1180px){
   .app{grid-template-columns:210px 1fr;grid-template-areas:"side top" "side main" "side right"}
@@ -241,6 +282,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to studio</a>
 <div class="app">
 
   <!-- Sidebar -->
@@ -258,8 +300,10 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
     <a class="nav-item" href="#"><span class="ico">📊</span>Analytics</a>
     <a class="nav-item" href="#"><span class="ico">◆</span>Brand Kit</a>
     <div class="side-spacer"></div>
-    <a class="nav-item" href="#"><span class="ico">?</span>Help &amp; Support</a>
-    <a class="nav-item" href="#"><span class="ico">⚙</span>Settings</a>
+    <a class="nav-item" href="contact.html"><span class="ico">?</span>Help &amp; Support</a>
+    <a class="nav-item" href="#settings-note"><span class="ico">⚙</span>Settings</a>
+    <a class="nav-item" href="privacy.html"><span class="ico">🔒</span>Privacy</a>
+    <a class="nav-item" href="terms.html"><span class="ico">📜</span>Terms</a>
     <div class="pro-card">
       <h4>✦ NestMotion Pro</h4>
       <p>নিজের Cloudflare credit দিয়ে প্রতিদিন ফ্রি scene বানান — কোনো মাসিক চার্জ নেই।</p>
@@ -275,7 +319,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
   <header class="topbar">
     <div class="crumbs">Projects / <b>Untitled Documentary</b></div>
     <div class="search"><span>🔍</span>
-      <input type="text" placeholder="Search projects, templates, voices..."><kbd>⌘ K</kbd>
+      <input type="search" aria-label="Search projects" placeholder="Search projects, templates, voices..."><kbd>⌘ K</kbd>
     </div>
     <button class="icon-btn" type="button" aria-label="Notifications">🔔<span class="dot"></span></button>
     <button class="icon-btn" type="button" aria-label="Help">?</button>
@@ -288,7 +332,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
   </header>
 
   <!-- Main -->
-  <main class="main">
+  <main class="main" id="main">
     <span class="saved"><i></i>Auto-saved</span>
     <div class="title-row">
       <div>
@@ -303,7 +347,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
 
     <section class="player-card">
       <div class="player-wrap" id="playerWrap">
-        <canvas id="preview" width="1280" height="720"></canvas>
+        <canvas id="preview" role="img" aria-label="Video preview" width="1280" height="720"></canvas>
         <span class="pill left">● PREVIEW</span>
         <span class="pill right" id="resPill">1280 × 720</span>
         <button class="big-play" id="bigPlay" type="button" aria-label="Play preview"><span>▶</span></button>
@@ -330,7 +374,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
       <h2>✦ Create New Video <span class="ai">AI</span></h2>
 
       <div class="field-label">Script <span id="wordCount">0 words</span></div>
-      <textarea id="script" placeholder="এখানে script লিখুন… প্রতিটি বাক্য = একটি scene।"></textarea>
+      <textarea id="script" aria-label="Video script" placeholder="এখানে script লিখুন… প্রতিটি বাক্য = একটি scene।"></textarea>
 
       <div class="field-label">Voice <a href="#" id="voiceChange">Change</a></div>
       <div class="voice-box">
@@ -376,10 +420,37 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
         <button type="button" id="saveBtn">💾 Save Draft</button>
         <button type="button" id="clearBtn">↺ Advanced</button>
       </div>
+      <div class="settings-note" id="settings-note"><b>⚙ Settings / নিরাপত্তা:</b>
+        কোনো token বা secret এই site-এর code-এ রাখা হয় না। ভবিষ্যতে আপনি নিজের
+        Cloudflare token যোগ করলে সেটি শুধু আপনার browser-এর localStorage-এ থাকবে,
+        আমাদের server-এ পাঠানো হবে না। Token কখনো কারো সাথে share করবেন না।</div>
       <p class="note">Sample build: scene-এর ছবি এখন browser-এই তৈরি হয়।
         আসল AI scene আসবে Cloudflare Workers AI যুক্ত হলে। Credits pill এখন শুধু display।</p>
     </section>
   </aside>
+</div>
+
+<footer class="site-footer">
+  <nav aria-label="Legal">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <div>© 2026 NestMotion Studio. Script ও voice আপনার browser-এই process হয়।
+    <a href="#" id="cookieSettings">Cookie settings</a></div>
+</footer>
+
+<div class="consent" id="consentBanner" role="dialog" aria-live="polite" aria-label="Cookie consent">
+  <h3>🍪 Cookies / কুকি</h3>
+  <p>আমরা শুধু দরকারি localStorage ব্যবহার করি (draft ও এই পছন্দ মনে রাখতে)।
+    আপনি Accept করলে ভবিষ্যতে Google AdSense-এর মতো বিজ্ঞাপন cookie ব্যবহার হতে পারে,
+    যা বিজ্ঞাপন ব্যক্তিগত করতে পারে। Accept না করা পর্যন্ত কোনো tracking/ad cookie চলবে না।
+    বিস্তারিত: <a href="privacy.html">Privacy Policy</a></p>
+  <div class="row">
+    <button class="btn-accept" id="consentAccept" type="button">Accept</button>
+    <button class="btn-decline" id="consentDecline" type="button">Decline</button>
+  </div>
 </div>
 
 <script>
@@ -767,6 +838,23 @@ try{
   if (draft && draft.script) $("script").value = draft.script;
 }catch(e){}
 updateWordCount(); buildScenes(); updateMeta();
+</script>
+
+<script>
+"use strict";
+/* Cookie consent: no tracking/ad cookies before Accept. Choice in localStorage. */
+(function(){
+  var KEY="nestmotion-consent", banner=document.getElementById("consentBanner");
+  function choice(){ try{return localStorage.getItem(KEY);}catch(e){return null;} }
+  function save(v){ try{localStorage.setItem(KEY,v);}catch(e){}
+    banner.classList.remove("show");
+    if(v==="accepted"){ /* AdSense may load only after this point. */ } }
+  if(!choice()) banner.classList.add("show");
+  document.getElementById("consentAccept").onclick=function(){save("accepted");};
+  document.getElementById("consentDecline").onclick=function(){save("declined");};
+  var cs=document.getElementById("cookieSettings");
+  if(cs) cs.onclick=function(e){e.preventDefault();banner.classList.add("show");};
+})();
 </script>
 </body>
 </html>
