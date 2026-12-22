@@ -204,7 +204,16 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 .tl-row:last-child{margin-bottom:0}
 .tl-label{flex:none;width:92px;padding:8px 10px 8px 2px;color:var(--muted);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .tl-track{position:relative;flex:none;background:rgba(255,255,255,.025);border-radius:8px}
-.tl-track.visual{height:64px}.tl-track.voice{height:40px}.tl-track.subs{height:40px}
+.tl-track.visual{height:64px}.tl-track.voice{height:40px}.tl-track.subs{height:40px}.tl-track.music{height:40px}.tl-track.sfx{height:34px}
+.tl-block.musicb{background:repeating-linear-gradient(90deg,rgba(139,124,255,.55) 0 3px,rgba(139,124,255,.2) 3px 7px),var(--elevated);color:#E6E1FF}
+.tl-block.sfxb{background:rgba(92,200,255,.3);border-color:rgba(92,200,255,.6);color:#D8F2FF}
+.music-audio{width:100%;margin-top:10px;height:38px}
+.ctl-row input[type=number]{width:84px;padding:9px 11px}
+.sc-sfx{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.sc-sfx audio{width:100%;margin-top:10px;height:34px}
+.sc-sfx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sc-sfx-bar .btn{padding:8px 13px;font-size:.86rem}
+.sc-sfx-bar input[type=range]{flex:1;min-width:100px;accent-color:var(--accent)}
 .tl-block{position:absolute;top:3px;bottom:3px;border-radius:7px;overflow:hidden;border:1px solid rgba(255,255,255,.16);color:#fff;font-size:.74rem;font-weight:700;padding:4px 7px;text-align:left;cursor:pointer;background:linear-gradient(135deg,rgba(139,124,255,.55),rgba(92,200,255,.4));background-size:cover;background-position:center;white-space:nowrap;text-overflow:ellipsis}
 .tl-block small{display:block;font-weight:600;opacity:.85;font-size:.68rem}
 .tl-block.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
@@ -372,6 +381,54 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
               </div>
               <div class="msg err" id="voiceError" role="alert"></div>
               <p class="hint" style="margin-top:10px" data-i18n="aiVoiceNote">Or generate an AI voice for each scene below (English narration only). For Bangla narration, upload your own voice recording here.</p>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="bgMusic">Background music</h3>
+              <p class="hint" style="margin-bottom:13px" data-i18n="bgMusicHint">Upload your own MP3/WAV, or generate ambient music right here in your browser (synthesized chord pads — not an AI provider, no credit used). Music loops or trims to the video length and is mixed into the render.</p>
+              <button type="button" class="drop" id="musicDrop" aria-label="Upload background music file, MP3 or WAV">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <strong style="color:var(--text)" data-i18n="musicDropStrong">Drop your music file here, or click to choose</strong><br>
+                <span class="small" data-i18n="voiceDropSmall">MP3 or WAV · stays on this device</span>
+              </button>
+              <input type="file" id="musicInput" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" class="hidden" aria-label="Background music file">
+              <div class="ctl-row">
+                <label for="musicMood" data-i18n="musicMood">Ambient mood</label>
+                <select id="musicMood">
+                  <option value="calm" data-i18n="moodCalm">Calm</option>
+                  <option value="cinematic" data-i18n="moodCinematic">Cinematic</option>
+                  <option value="tense" data-i18n="moodTense">Tense</option>
+                  <option value="upbeat" data-i18n="moodUpbeat">Upbeat</option>
+                </select>
+                <button type="button" class="btn" id="musicGenBtn" data-i18n="musicGenerate">Generate ambient music</button>
+              </div>
+              <div id="musicFileWrap" class="hidden" style="margin-top:13px">
+                <div class="file-row">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8B7CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  <div class="fi"><b id="musicName"></b><span id="musicMeta"></span></div>
+                  <a class="btn" id="musicDownload" href="#" download="nestmotion-music.wav" data-i18n="musicDownload">Download</a>
+                  <button type="button" class="btn danger" id="musicRemoveBtn" data-i18n="remove">Remove</button>
+                </div>
+                <audio id="musicPreview" class="music-audio" controls preload="metadata" aria-label="Background music preview"></audio>
+                <p class="hint" id="musicSessionNote" style="margin-top:8px"></p>
+              </div>
+              <div class="ctl-row">
+                <label for="musicVolume" data-i18n="musicVolume">Music volume</label>
+                <input type="range" id="musicVolume" min="0" max="100" step="1" value="35">
+                <span class="small muted" id="musicVolumeVal">35%</span>
+              </div>
+              <div class="ctl-row">
+                <label for="musicFadeIn" data-i18n="musicFadeIn">Fade in (seconds)</label>
+                <input type="number" id="musicFadeIn" min="0" max="15" step="0.5" value="2">
+                <label for="musicFadeOut" data-i18n="musicFadeOut">Fade out (seconds)</label>
+                <input type="number" id="musicFadeOut" min="0" max="15" step="0.5" value="3">
+              </div>
+              <div class="ctl-row">
+                <label for="musicDucking" data-i18n="musicDucking">Lower music during narration (ducking)</label>
+                <span class="switch"><input type="checkbox" id="musicDucking" checked><span class="track"></span></span>
+              </div>
+              <div class="msg" id="musicMsg" role="status"></div>
+              <input type="file" id="sfxInput" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" class="hidden" aria-label="Scene sound effect file">
             </div>
 
             <div class="card">
@@ -588,7 +645,8 @@ var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"over
   voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false,
   cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false,
   project:{title:"",language:"en",totalScenes:0,estimatedDuration:0},
-  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false,previewLocal:0,activeSubtitleScene:-1,activeSubtitleId:null,transition:"cut",tlZoom:46,renderedUrl:null};
+  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false,previewLocal:0,activeSubtitleScene:-1,activeSubtitleId:null,transition:"cut",tlZoom:46,renderedUrl:null,
+  music:{name:"",source:null,mood:"calm",dataUrl:null,duration:0,size:0,volume:0.35,fadeIn:2,fadeOut:3,ducking:true,sessionOnly:false,busy:false}};
 
 /* ---------- Routing ---------- */
 var VIEWS=["overview","create","projects","settings"];
@@ -805,6 +863,29 @@ formatMp4Note:"This browser renders MP4.",formatWebmNote:"This browser cannot re
 downloadMp4:"Download MP4",
 renderVoiceMissing:"{n} scene(s) have no voice yet — they will be silent in the video. Generate all voices first if you want narration everywhere.",
 renderVoiceFailed:"Voice for scene {n} could not be decoded and was left silent.",
+bgMusic:"Background music",
+bgMusicHint:"Upload your own MP3/WAV, or generate ambient music right here in your browser (synthesized chord pads — not an AI provider, no credit used). Music loops or trims to the video length and is mixed into the render.",
+musicDropStrong:"Drop your music file here, or click to choose",
+musicMood:"Ambient mood",moodCalm:"Calm",moodCinematic:"Cinematic",moodTense:"Tense",moodUpbeat:"Upbeat",
+musicGenerate:"Generate ambient music",musicGenerating:"Generating ambient music…",
+musicDownload:"Download",musicVolume:"Music volume",
+musicFadeIn:"Fade in (seconds)",musicFadeOut:"Fade out (seconds)",
+musicDucking:"Lower music during narration (ducking)",
+musicNotAudio:"That file is not MP3 or WAV. Choose an MP3 or WAV music file.",
+musicUploaded:"Background music added",musicRemoved:"Background music removed",
+musicGenerated:"Generated ambient music ({mood}) — synthesized in your browser, not an AI provider.",
+musicGeneratedName:"Generated ambient — {mood}",
+musicMeta:"{size} · {t} long · {src}",musicSrcUpload:"your upload",musicSrcGenerated:"generated in browser",
+musicSessionOnly:"This music file is large, so it stays in this session only — a saved draft will keep the settings but not the music file. Re-add it after loading the draft.",
+musicDraftNote:"Music settings were restored from the draft, but the music file was session-only. Upload or generate it again.",
+musicGenFailed:"Ambient music could not be generated: {msg}",
+musicDecodeFailed:"Background music could not be decoded and was left out of the render.",
+trackMusic:"Music",trackSfx:"Sound FX",tlNoMusic:"No background music",tlNoSfx:"No sound effect",
+tlMusicLoops:"loops to fill the video",
+sceneSfx:"Scene sound effect",sfxUpload:"Upload sound effect",sfxReplace:"Replace sound effect",
+sfxVolume:"Effect volume",sfxRemove:"Remove effect",sfxRemoved:"Sound effect removed",
+sfxAdded:"Sound effect added to scene {n}",sfxNotAudio:"That file is not MP3 or WAV. Choose an MP3 or WAV sound effect.",
+sfxDecodeFailed:"Sound effect for scene {n} could not be decoded and was left out of the render.",
 },
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
@@ -1015,6 +1096,29 @@ formatMp4Note:"এই browser MP4 render করে।",formatWebmNote:"এই br
 downloadMp4:"MP4 download",
 renderVoiceMissing:"{n}টি scene-এ এখনো voice নেই — ভিডিওতে সেগুলো নীরব থাকবে। সব জায়গায় বর্ণনা চাইলে আগে Generate all voices চাপুন।",
 renderVoiceFailed:"Scene {n}-এর voice পড়া যায়নি, তাই সেটি নীরব রাখা হয়েছে।",
+bgMusic:"Background music",
+bgMusicHint:"নিজের MP3/WAV upload করুন, অথবা এই browser-এই ambient music তৈরি করুন (synthesized chord pad — কোনো AI provider নয়, credit লাগে না)। Music ভিডিওর দৈর্ঘ্য অনুযায়ী loop বা trim হয়ে render-এ মিশে যাবে।",
+musicDropStrong:"music file এখানে ছাড়ুন, অথবা click করে বাছুন",
+musicMood:"Ambient mood",moodCalm:"শান্ত (Calm)",moodCinematic:"সিনেমাটিক (Cinematic)",moodTense:"উত্তেজনাপূর্ণ (Tense)",moodUpbeat:"প্রাণবন্ত (Upbeat)",
+musicGenerate:"Ambient music তৈরি করুন",musicGenerating:"Ambient music তৈরি হচ্ছে…",
+musicDownload:"Download",musicVolume:"Music-এর volume",
+musicFadeIn:"Fade in (সেকেন্ড)",musicFadeOut:"Fade out (সেকেন্ড)",
+musicDucking:"বর্ণনার সময় music কমানো (ducking)",
+musicNotAudio:"এই file MP3 বা WAV নয়। MP3 বা WAV music file বাছুন।",
+musicUploaded:"Background music যোগ হয়েছে",musicRemoved:"Background music সরানো হয়েছে",
+musicGenerated:"Generated ambient music ({mood}) — আপনার browser-এ synthesized, কোনো AI provider নয়।",
+musicGeneratedName:"Generated ambient — {mood}",
+musicMeta:"{size} · {t} লম্বা · {src}",musicSrcUpload:"আপনার upload",musicSrcGenerated:"browser-এ তৈরি",
+musicSessionOnly:"এই music file বড়, তাই শুধু এই session-এ থাকবে — save করা draft-এ settings থাকবে কিন্তু music file থাকবে না। Draft খোলার পর আবার যোগ করুন।",
+musicDraftNote:"Draft থেকে music settings ফিরেছে, কিন্তু music file session-only ছিল। আবার upload বা তৈরি করুন।",
+musicGenFailed:"Ambient music তৈরি হয়নি: {msg}",
+musicDecodeFailed:"Background music পড়া যায়নি, তাই render-এ রাখা হয়নি।",
+trackMusic:"Music",trackSfx:"Sound FX",tlNoMusic:"Background music নেই",tlNoSfx:"Sound effect নেই",
+tlMusicLoops:"ভিডিও ভরতে loop হবে",
+sceneSfx:"Scene-এর sound effect",sfxUpload:"Sound effect upload করুন",sfxReplace:"Sound effect বদলান",
+sfxVolume:"Effect-এর volume",sfxRemove:"Effect সরান",sfxRemoved:"Sound effect সরানো হয়েছে",
+sfxAdded:"Scene {n}-এ sound effect যোগ হয়েছে",sfxNotAudio:"এই file MP3 বা WAV নয়। MP3 বা WAV sound effect বাছুন।",
+sfxDecodeFailed:"Scene {n}-এর sound effect পড়া যায়নি, তাই render-এ রাখা হয়নি।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -1040,6 +1144,7 @@ function applyLang(full){
     if(typeof updateScriptCount==="function")updateScriptCount();
     if(typeof sizePreview==="function")sizePreview();
     if(typeof renderCfStatus==="function")renderCfStatus();
+    if(typeof renderMusic==="function")renderMusic();
   }
 }
 document.querySelectorAll("[data-lang-select]").forEach(function(sel){
@@ -1288,6 +1393,326 @@ function clearVoice(){
 }
 $("voiceRemoveBtn").addEventListener("click",function(){clearVoice();if(state.scenes.length)retimeScenes();toast(t("voiceRemoved"))});
 
+/* ---------- Phase 09: background music + scene sound effects ----------
+   Music is either the user's own MP3/WAV upload, or ambient music
+   synthesized locally with WebAudio chord pads (OfflineAudioContext
+   rendered to a WAV). It is NOT from an AI provider and uses no
+   Cloudflare credit. Volume / fade in / fade out / ducking are
+   applied in the render mix; per-scene sound effects are mixed at
+   their scene's timeline offset. */
+var MUSIC_DRAFT_MAX=3*1024*1024; /* data-URL chars kept in a draft */
+var SFX_DRAFT_MAX=1024*1024;
+function isAudioFile(file){
+  return /\.(mp3|wav)$/i.test(file.name||"")||/^audio\/(mpeg|wav|x-wav|wave)$/.test(file.type||"");
+}
+function fileToDataUrl(file){
+  return new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(){resolve(String(r.result||""))};
+    r.onerror=function(){reject(r.error||new Error("read failed"))};
+    r.readAsDataURL(file);
+  });
+}
+function probeAudioDuration(dataUrl,cb){
+  try{
+    var a=new Audio();a.preload="metadata";
+    a.onloadedmetadata=function(){cb(isFinite(a.duration)&&a.duration>0?a.duration:0)};
+    a.onerror=function(){cb(0)};
+    a.src=dataUrl;
+  }catch(e){cb(0)}
+}
+function musicExt(){
+  if(state.music.source==="generated")return "wav";
+  var m=/\.([a-z0-9]+)$/i.exec(state.music.name||"");
+  return m?m[1].toLowerCase():"mp3";
+}
+function renderMusic(){
+  var m=state.music,wrap=$("musicFileWrap");if(!wrap)return;
+  var has=!!m.dataUrl;
+  wrap.classList.toggle("hidden",!has);
+  if(has){
+    $("musicName").textContent=m.name;
+    $("musicMeta").textContent=t("musicMeta",{size:fmtSize(m.size||0),
+      t:fmtTime(m.duration||0),
+      src:t(m.source==="generated"?"musicSrcGenerated":"musicSrcUpload")});
+    var prev=$("musicPreview");
+    if(prev.getAttribute("src")!==m.dataUrl)prev.src=m.dataUrl;
+    prev.volume=Math.min(1,Math.max(0,m.volume));
+    var dl=$("musicDownload");dl.href=m.dataUrl;
+    dl.download=(m.name||"nestmotion-music").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").toLowerCase()+"."+musicExt();
+    $("musicSessionNote").textContent=m.sessionOnly?t("musicSessionOnly"):"";
+  }
+  $("musicMood").value=m.mood||"calm";
+  $("musicVolume").value=Math.round((m.volume==null?0.35:m.volume)*100);
+  $("musicVolumeVal").textContent=Math.round((m.volume==null?0.35:m.volume)*100)+"%";
+  $("musicFadeIn").value=m.fadeIn==null?2:m.fadeIn;
+  $("musicFadeOut").value=m.fadeOut==null?3:m.fadeOut;
+  $("musicDucking").checked=m.ducking!==false;
+  var gen=$("musicGenBtn");
+  gen.disabled=!!m.busy;
+  gen.textContent=t(m.busy?"musicGenerating":"musicGenerate");
+}
+function setMusic(patch){
+  Object.keys(patch).forEach(function(k){state.music[k]=patch[k]});
+  state.music.sessionOnly=!!state.music.dataUrl&&state.music.dataUrl.length>=MUSIC_DRAFT_MAX;
+  renderMusic();renderTimeline();
+}
+function clearMusic(){
+  var keep={volume:state.music.volume,fadeIn:state.music.fadeIn,
+    fadeOut:state.music.fadeOut,ducking:state.music.ducking,mood:state.music.mood};
+  state.music={name:"",source:null,mood:keep.mood,dataUrl:null,duration:0,size:0,
+    volume:keep.volume,fadeIn:keep.fadeIn,fadeOut:keep.fadeOut,
+    ducking:keep.ducking,sessionOnly:false,busy:false};
+  var prev=$("musicPreview");if(prev){prev.pause();prev.removeAttribute("src");prev.load()}
+  renderMusic();renderTimeline();
+}
+async function setMusicFile(file){
+  showMsg("musicMsg","");
+  if(!isAudioFile(file)){showMsg("musicMsg",t("musicNotAudio"),"err");return}
+  try{
+    var dataUrl=await fileToDataUrl(file);
+    setMusic({name:file.name,source:"upload",dataUrl:dataUrl,size:file.size,duration:0});
+    probeAudioDuration(dataUrl,function(d){
+      if(state.music.dataUrl===dataUrl){state.music.duration=d;renderMusic();renderTimeline()}
+    });
+    toast(t("musicUploaded"));
+  }catch(e){showMsg("musicMsg",String(e&&e.message?e.message:e),"err")}
+}
+var musicDropEl=$("musicDrop"),musicInputEl=$("musicInput");
+musicDropEl.addEventListener("click",function(){musicInputEl.click()});
+["dragenter","dragover"].forEach(function(ev){musicDropEl.addEventListener(ev,function(e){e.preventDefault();musicDropEl.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){musicDropEl.addEventListener(ev,function(e){e.preventDefault();musicDropEl.classList.remove("over")})});
+musicDropEl.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)setMusicFile(f)});
+musicInputEl.addEventListener("change",function(){
+  if(this.files&&this.files[0])setMusicFile(this.files[0]);this.value=""});
+$("musicRemoveBtn").addEventListener("click",function(){clearMusic();toast(t("musicRemoved"))});
+$("musicMood").addEventListener("change",function(){state.music.mood=this.value});
+$("musicVolume").addEventListener("input",function(){
+  state.music.volume=Math.min(1,Math.max(0,parseInt(this.value,10)/100||0));
+  $("musicVolumeVal").textContent=this.value+"%";
+  var prev=$("musicPreview");if(prev)prev.volume=state.music.volume;
+});
+$("musicFadeIn").addEventListener("input",function(){
+  var v=parseFloat(this.value);state.music.fadeIn=isFinite(v)?Math.min(15,Math.max(0,v)):0});
+$("musicFadeOut").addEventListener("input",function(){
+  var v=parseFloat(this.value);state.music.fadeOut=isFinite(v)?Math.min(15,Math.max(0,v)):0});
+$("musicDucking").addEventListener("change",function(){state.music.ducking=this.checked});
+
+/* Ambient synthesis: chord-pad progressions per mood, rendered
+   offline to a mono WAV. Deterministic (seeded) arpeggio so the
+   same mood + duration always produces the same track. */
+var AMBIENT_MOODS={
+  calm:{chordDur:4,wave:"sine",filter:1400,padGain:0.16,arpGain:0.05,arpStep:0.5,arpChance:0.45,bassGain:0.10,
+    chords:[[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,52]]},
+  cinematic:{chordDur:4,wave:"sawtooth",filter:900,padGain:0.07,arpGain:0.03,arpStep:1,arpChance:0.3,bassGain:0.16,
+    chords:[[38,50,53,57],[34,46,50,53],[41,53,57,60],[36,48,52,55]]},
+  tense:{chordDur:4,wave:"triangle",filter:700,padGain:0.12,arpGain:0.035,arpStep:0.5,arpChance:0.25,bassGain:0.18,pulse:true,
+    chords:[[38,50,53,56],[38,50,53,57],[39,51,55,58],[37,49,53,56]]},
+  upbeat:{chordDur:2,wave:"triangle",filter:2200,padGain:0.09,arpGain:0.07,arpStep:0.25,arpChance:0.8,bassGain:0.13,
+    chords:[[48,52,55,59],[43,47,50,55],[45,48,52,57],[41,45,48,53]]}
+};
+function midiHz(m){return 440*Math.pow(2,(m-69)/12)}
+function seededRandom(seed){
+  var x=seed>>>0||1;
+  return function(){x=(x*1664525+1013904223)>>>0;return x/4294967296};
+}
+function encodeWavMono(samples,sampleRate){
+  var buf=new ArrayBuffer(44+samples.length*2),v=new DataView(buf);
+  function wstr(off,str){for(var i=0;i<str.length;i++)v.setUint8(off+i,str.charCodeAt(i))}
+  wstr(0,"RIFF");v.setUint32(4,36+samples.length*2,true);wstr(8,"WAVE");
+  wstr(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);
+  wstr(36,"data");v.setUint32(40,samples.length*2,true);
+  for(var i=0;i<samples.length;i++){
+    var s=Math.max(-1,Math.min(1,samples[i]));
+    v.setInt16(44+i*2,Math.round(s*32767),true);
+  }
+  return new Blob([buf],{type:"audio/wav"});
+}
+async function generateAmbientMusic(mood,duration){
+  var cfg=AMBIENT_MOODS[mood]||AMBIENT_MOODS.calm;
+  duration=Math.max(4,Math.min(180,duration||30));
+  var sr=22050;
+  var ctx=new OfflineAudioContext(1,Math.ceil(sr*duration),sr);
+  var master=ctx.createGain();master.gain.value=0.9;
+  var comp=ctx.createDynamicsCompressor();
+  master.connect(comp);comp.connect(ctx.destination);
+  var rand=seededRandom(mood.length*7919+Math.round(duration)*104729);
+  var nChords=Math.ceil(duration/cfg.chordDur);
+  for(var c=0;c<nChords;c++){
+    var chord=cfg.chords[c%cfg.chords.length];
+    var t0=c*cfg.chordDur,t1=Math.min(duration,t0+cfg.chordDur+0.6);
+    if(t0>=duration)break;
+    /* pad: one oscillator per chord tone, slow attack/release */
+    chord.forEach(function(note,ni){
+      [0,4].forEach(function(detune){
+        var osc=ctx.createOscillator();osc.type=cfg.wave;
+        osc.frequency.value=midiHz(note+12);osc.detune.value=detune-2;
+        var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=cfg.filter;
+        var g=ctx.createGain();g.gain.value=0;
+        var peak=cfg.padGain/Math.max(1,chord.length-1);
+        g.gain.setValueAtTime(0,t0);
+        g.gain.linearRampToValueAtTime(peak,Math.min(t1,t0+cfg.chordDur*0.35));
+        g.gain.setValueAtTime(peak,Math.max(t0,t1-cfg.chordDur*0.3));
+        g.gain.linearRampToValueAtTime(0,t1);
+        osc.connect(f);f.connect(g);g.connect(master);
+        osc.start(t0);osc.stop(t1+0.05);
+      });
+    });
+    /* bass root */
+    var bass=ctx.createOscillator();bass.type="sine";
+    bass.frequency.value=midiHz(chord[0]);
+    var bg=ctx.createGain();bg.gain.value=0;
+    bg.gain.setValueAtTime(0,t0);
+    bg.gain.linearRampToValueAtTime(cfg.bassGain,Math.min(t1,t0+0.4));
+    bg.gain.setValueAtTime(cfg.bassGain,Math.max(t0,t1-0.4));
+    bg.gain.linearRampToValueAtTime(0,t1);
+    bass.connect(bg);bg.connect(master);
+    bass.start(t0);bass.stop(t1+0.05);
+    /* sparse arpeggio plucks from the chord tones */
+    for(var at=t0;at<Math.min(duration,t0+cfg.chordDur);at+=cfg.arpStep){
+      if(rand()>cfg.arpChance)continue;
+      var note2=chord[1+Math.floor(rand()*(chord.length-1))]+24;
+      var pluck=ctx.createOscillator();pluck.type="sine";
+      pluck.frequency.value=midiHz(note2);
+      var pg=ctx.createGain();pg.gain.value=0;
+      pg.gain.setValueAtTime(0,at);
+      pg.gain.linearRampToValueAtTime(cfg.arpGain,at+0.02);
+      pg.gain.exponentialRampToValueAtTime(0.0001,at+Math.min(1.2,cfg.arpStep*2.4));
+      pluck.connect(pg);pg.connect(master);
+      pluck.start(at);pluck.stop(at+1.3);
+    }
+    /* tense mood: soft low pulse once a second */
+    if(cfg.pulse){
+      for(var pt=t0;pt<Math.min(duration,t0+cfg.chordDur);pt+=1){
+        var pulse=ctx.createOscillator();pulse.type="sine";
+        pulse.frequency.value=midiHz(chord[0]-12);
+        var pug=ctx.createGain();pug.gain.value=0;
+        pug.gain.setValueAtTime(0,pt);
+        pug.gain.linearRampToValueAtTime(0.14,pt+0.03);
+        pug.gain.exponentialRampToValueAtTime(0.0001,pt+0.45);
+        pulse.connect(pug);pug.connect(master);
+        pulse.start(pt);pulse.stop(pt+0.5);
+      }
+    }
+  }
+  var rendered=await ctx.startRendering();
+  var data=rendered.getChannelData(0);
+  /* tiny edge fades so looping/trimming never clicks */
+  var edge=Math.min(Math.floor(sr*0.05),Math.floor(data.length/2));
+  for(var i=0;i<edge;i++){data[i]*=i/edge;data[data.length-1-i]*=i/edge}
+  return{blob:encodeWavMono(data,sr),duration:duration};
+}
+$("musicGenBtn").addEventListener("click",async function(){
+  if(state.music.busy)return;
+  var mood=$("musicMood").value;
+  if(!AMBIENT_MOODS[mood])mood="calm";
+  var total=totalDuration();
+  var duration=total>0?Math.ceil(total):30;
+  state.music.busy=true;state.music.mood=mood;renderMusic();
+  showMsg("musicMsg",t("musicGenerating"),"warn");
+  try{
+    var out=await generateAmbientMusic(mood,duration);
+    var dataUrl=await fileToDataUrl(out.blob);
+    setMusic({name:t("musicGeneratedName",{mood:t("mood"+mood.charAt(0).toUpperCase()+mood.slice(1))}),
+      source:"generated",mood:mood,dataUrl:dataUrl,size:out.blob.size,
+      duration:out.duration,busy:false});
+    showMsg("musicMsg",t("musicGenerated",{mood:t("mood"+mood.charAt(0).toUpperCase()+mood.slice(1))}),"ok");
+  }catch(e){
+    state.music.busy=false;renderMusic();
+    showMsg("musicMsg",t("musicGenFailed",{msg:(e&&e.message?e.message:e)}),"err");
+  }
+});
+/* Draft (de)serialization: settings always; the music data URL only
+   when small enough (<3MB). Generated music that is too large is
+   stored as its mood+duration recipe and re-synthesized on load;
+   a large upload is session-only and the user is told. */
+function serializeMusic(){
+  var m=state.music;
+  var out={name:m.name||"",source:m.source,mood:m.mood||"calm",
+    duration:m.duration||0,size:m.size||0,volume:m.volume,
+    fadeIn:m.fadeIn,fadeOut:m.fadeOut,ducking:m.ducking!==false,
+    dataUrl:null,sessionOnly:false};
+  if(m.dataUrl){
+    if(m.dataUrl.length<MUSIC_DRAFT_MAX)out.dataUrl=m.dataUrl;
+    else if(m.source!=="generated")out.sessionOnly=true;
+    /* generated + too large: recipe (mood+duration) is enough */
+  }
+  return out;
+}
+async function restoreMusic(raw){
+  clearMusic();
+  if(!raw||typeof raw!=="object")return;
+  var m=state.music;
+  m.mood=AMBIENT_MOODS[raw.mood]?raw.mood:"calm";
+  m.volume=isFinite(parseFloat(raw.volume))?Math.min(1,Math.max(0,parseFloat(raw.volume))):0.35;
+  m.fadeIn=isFinite(parseFloat(raw.fadeIn))?Math.min(15,Math.max(0,parseFloat(raw.fadeIn))):2;
+  m.fadeOut=isFinite(parseFloat(raw.fadeOut))?Math.min(15,Math.max(0,parseFloat(raw.fadeOut))):3;
+  m.ducking=raw.ducking!==false;
+  if(typeof raw.dataUrl==="string"&&raw.dataUrl.indexOf("data:audio")===0){
+    setMusic({name:String(raw.name||""),source:raw.source==="generated"?"generated":"upload",
+      dataUrl:raw.dataUrl,size:parseFloat(raw.size)||0,duration:parseFloat(raw.duration)||0});
+    if(!state.music.duration)
+      probeAudioDuration(raw.dataUrl,function(d){state.music.duration=d;renderMusic();renderTimeline()});
+  }else if(raw.source==="generated"&&parseFloat(raw.duration)>0){
+    /* re-synthesize the same ambient track from its recipe */
+    state.music.busy=true;renderMusic();
+    try{
+      var out=await generateAmbientMusic(m.mood,parseFloat(raw.duration));
+      var dataUrl=await fileToDataUrl(out.blob);
+      setMusic({name:String(raw.name||t("musicGeneratedName",{mood:t("mood"+m.mood.charAt(0).toUpperCase()+m.mood.slice(1))})),
+        source:"generated",dataUrl:dataUrl,size:out.blob.size,
+        duration:out.duration,busy:false});
+    }catch(e){state.music.busy=false;renderMusic()}
+  }else if(raw.sessionOnly){
+    renderMusic();
+    showMsg("musicMsg",t("musicDraftNote"),"warn");
+  }else{
+    renderMusic();
+  }
+}
+/* Per-scene sound effect upload (one shared file input). */
+var sfxTargetIdx=-1;
+function sfxSectionHtml(s,i){
+  var fx=s.sfx;
+  return '<div class="sc-sfx">'
+    +'<div class="sc-voice-head"><strong>'+esc(t("sceneSfx"))+'</strong>'
+    +(fx?'<span class="img-status generated" role="status">'+esc(fx.name)
+      +(fx.duration>0?" · "+fx.duration.toFixed(1)+"s":"")+"</span>":"")
+    +'</div>'
+    +(fx&&fx.dataUrl?'<audio controls preload="metadata" src="'+fx.dataUrl+'" aria-label="'
+      +esc(t("sceneSfx"))+' '+(i+1)+'"></audio>':"")
+    +'<div class="sc-sfx-bar">'
+    +'<button type="button" class="btn" data-sfxact="upload" data-idx="'+i+'">'
+    +esc(t(fx?"sfxReplace":"sfxUpload"))+'</button>'
+    +(fx?'<label class="small muted" for="sfxVol-'+i+'">'+esc(t("sfxVolume"))+'</label>'
+      +'<input type="range" id="sfxVol-'+i+'" min="0" max="100" step="1" data-sfxvol data-idx="'+i+'" value="'
+      +Math.round((fx.volume==null?0.8:fx.volume)*100)+'">'
+      +'<span class="small muted" data-sfxvolval="'+i+'">'
+      +Math.round((fx.volume==null?0.8:fx.volume)*100)+'%</span>'
+      +'<button type="button" class="btn danger" data-sfxact="remove" data-idx="'+i+'">'
+      +esc(t("sfxRemove"))+'</button>':"")
+    +'</div></div>';
+}
+$("sfxInput").addEventListener("change",async function(){
+  var file=this.files&&this.files[0];this.value="";
+  var i=sfxTargetIdx;sfxTargetIdx=-1;
+  var sc=state.scenes[i];
+  if(!file||!sc)return;
+  if(!isAudioFile(file)){showMsg("sceneMsg",t("sfxNotAudio"),"err");return}
+  try{
+    var dataUrl=await fileToDataUrl(file);
+    sc.sfx={name:file.name,dataUrl:dataUrl,size:file.size,duration:0,volume:0.8};
+    probeAudioDuration(dataUrl,function(d){
+      if(sc.sfx&&sc.sfx.dataUrl===dataUrl){sc.sfx.duration=d;renderSceneCards()}
+    });
+    renderSceneCards();
+    toast(t("sfxAdded",{n:i+1}));
+  }catch(e){showMsg("sceneMsg",String(e&&e.message?e.message:e),"err")}
+});
+
 /* ---------- Scenes (Phase 04: AI semantic breakdown) ---------- */
 var sceneIdSeq=0;
 function newSceneId(){sceneIdSeq++;return "scene-"+Date.now().toString(36)+"-"+sceneIdSeq}
@@ -1372,7 +1797,15 @@ function normalizeClientScene(raw,i){
     subtitles:normalizeSubtitles(raw.subtitles),
     subtitleNarration:typeof raw.subtitleNarration==="string"?raw.subtitleNarration:null,
     subtitleTimingSource:raw.subtitleTimingSource==="audio"?"audio":(raw.subtitleTimingSource==="scene"?"scene":null),
-    subtitleTimingDuration:parseFloat(raw.subtitleTimingDuration)>0?parseFloat(raw.subtitleTimingDuration):0
+    subtitleTimingDuration:parseFloat(raw.subtitleTimingDuration)>0?parseFloat(raw.subtitleTimingDuration):0,
+    sfx:(raw.sfx&&typeof raw.sfx==="object"&&typeof raw.sfx.dataUrl==="string"
+      &&raw.sfx.dataUrl.indexOf("data:audio")===0)
+      ?{name:String(raw.sfx.name||"sound-effect"),dataUrl:raw.sfx.dataUrl,
+        size:parseFloat(raw.sfx.size)||0,
+        duration:parseFloat(raw.sfx.duration)>0?parseFloat(raw.sfx.duration):0,
+        volume:isFinite(parseFloat(raw.sfx.volume))
+          ?Math.min(1,Math.max(0,parseFloat(raw.sfx.volume))):0.8}
+      :null
   };
 }
 function serializeScene(s){
@@ -1387,7 +1820,11 @@ function serializeScene(s){
     subtitles:(s.subtitles||[]).map(function(seg){return{id:seg.id,text:seg.text,start:seg.start,end:seg.end}}),
     subtitleNarration:s.subtitleNarration,
     subtitleTimingSource:s.subtitleTimingSource,
-    subtitleTimingDuration:s.subtitleTimingDuration||0};
+    subtitleTimingDuration:s.subtitleTimingDuration||0,
+    sfx:(s.sfx&&s.sfx.dataUrl&&s.sfx.dataUrl.length<SFX_DRAFT_MAX)
+      ?{name:s.sfx.name,dataUrl:s.sfx.dataUrl,size:s.sfx.size||0,
+        duration:s.sfx.duration||0,volume:s.sfx.volume==null?0.8:s.sfx.volume}
+      :null};
 }
 function renumberScenes(){
   state.scenes.forEach(function(s,i){s.sceneNumber=i+1});
@@ -1753,6 +2190,7 @@ function renderSceneCards(){
       +(st==="failed"&&s.imageError?'<div class="sc-img-err" role="alert">'+esc(s.imageError)+'</div>':"")
       +voiceSectionHtml(s,i)
       +subtitleSectionHtml(s,i)
+      +sfxSectionHtml(s,i)
       +'<div class="scene-actions">'
       +'<button type="button" class="btn" data-act="toggle" data-idx="'+i+'" aria-expanded="'+open+'">'
       +esc(t(open?"collapseScene":"expandScene",{n:i+1}))+'</button></div>';
@@ -1836,6 +2274,8 @@ function renderSceneCards(){
         copy.audioType=s.audioType;copy.audioRef=null;
         copy.audioNarration=s.audioNarration;copy.audioVoice=s.audioVoice;
         copy.audioStatus=s.audio?"generated":"none";copy.audioError="";copy.audioDuration=s.audioDuration||0;
+        copy.sfx=s.sfx?{name:s.sfx.name,dataUrl:s.sfx.dataUrl,size:s.sfx.size||0,
+          duration:s.sfx.duration||0,volume:s.sfx.volume==null?0.8:s.sfx.volume}:null;
         state.scenes.splice(i+1,0,copy);
         state.selected=i+1;state.expandedId=copy.sceneId;
         renumberScenes();renderSceneCards();drawPreview();
@@ -1878,6 +2318,23 @@ function renderSceneCards(){
       var s=state.scenes[i];if(!s)return;
       s.voice=TTS_VOICE_IDS.indexOf(sel.value)>-1?sel.value:"asteria";
       renderSceneCards();
+    });
+  });
+  grid.querySelectorAll("[data-sfxact]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=parseInt(b.getAttribute("data-idx"),10),act=b.getAttribute("data-sfxact");
+      var sc=state.scenes[i];if(!sc)return;
+      if(act==="upload"){sfxTargetIdx=i;$("sfxInput").click()}
+      else if(act==="remove"){sc.sfx=null;renderSceneCards();toast(t("sfxRemoved"))}
+    });
+  });
+  grid.querySelectorAll("[data-sfxvol]").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var i=parseInt(inp.getAttribute("data-idx"),10);
+      var sc=state.scenes[i];if(!sc||!sc.sfx)return;
+      sc.sfx.volume=Math.min(1,Math.max(0,parseInt(inp.value,10)/100||0));
+      var val=grid.querySelector('[data-sfxvolval="'+i+'"]');
+      if(val)val.textContent=inp.value+"%";
     });
   });
   grid.querySelectorAll("[data-sub-field]").forEach(function(inp){
@@ -1991,7 +2448,7 @@ function renderTimeline(){
     return '<button type="button" class="tl-block '+cls+(i===state.selected?" selected":"")+'" data-tl="'+i+'" '
       +(extra||"")+' style="left:'+left+'px;width:'+w+'px" title="'+esc(sc.title)+'">'+innerHtml+'</button>';
   }
-  var visual="",voice="",subs="";
+  var visual="",voice="",subs="",sfxBlocks="";
   state.scenes.forEach(function(sc,i){
     var eff=sceneEffDur(sc);
     var extendsVoice=sc.audio&&sc.audioDuration>0&&sc.audioDuration>(sc.duration||0)+0.05;
@@ -2018,7 +2475,27 @@ function renderTimeline(){
     }else{
       subs+=block(i,"emptyb",(i+1)+". "+esc(t("tlNoSubtitles")));
     }
+    if(sc.sfx){
+      var fxDur=sc.sfx.duration>0?Math.min(sc.sfx.duration,eff):eff;
+      sfxBlocks+='<button type="button" class="tl-block sfxb" data-tl="'+i+'" style="left:'
+        +(info.offs[i]*zoom)+'px;width:'+Math.max(26,fxDur*zoom-3)+'px" title="'
+        +esc(sc.sfx.name)+'">'+(i+1)+". "+esc(sc.sfx.name)
+        +"<small>"+Math.round((sc.sfx.volume==null?0.8:sc.sfx.volume)*100)+"%</small></button>";
+    }else{
+      sfxBlocks+=block(i,"emptyb",(i+1)+". "+esc(t("tlNoSfx")));
+    }
   });
+  var musicBlock;
+  if(state.music.dataUrl){
+    var loops=state.music.duration>0&&state.music.duration<info.total-0.05;
+    musicBlock='<button type="button" class="tl-block musicb" data-tl="0" style="left:0;width:'
+      +Math.max(26,info.total*zoom-3)+'px" title="'+esc(state.music.name)+'">'
+      +esc(state.music.name)+"<small>"+Math.round(state.music.volume*100)+"%"
+      +(loops?" · "+esc(t("tlMusicLoops")):"")+"</small></button>";
+  }else{
+    musicBlock='<button type="button" class="tl-block emptyb" data-tl="0" style="left:0;width:'
+      +Math.max(26,info.total*zoom-3)+'px">'+esc(t("tlNoMusic"))+"</button>";
+  }
   inner.innerHTML=
     '<div class="tl-playhead" id="tlPlayhead" style="left:'+(92+(state.playOffset||0)*zoom)+'px"></div>'
     +'<div class="tl-row"><div class="tl-label">'+esc(t("trackVisual"))+'</div>'
@@ -2026,7 +2503,11 @@ function renderTimeline(){
     +'<div class="tl-row"><div class="tl-label">'+esc(t("trackVoice"))+'</div>'
     +'<div class="tl-track voice" style="width:'+trackW+'px">'+voice+"</div></div>"
     +'<div class="tl-row"><div class="tl-label">'+esc(t("trackSubtitles"))+'</div>'
-    +'<div class="tl-track subs" style="width:'+trackW+'px">'+subs+"</div></div>";
+    +'<div class="tl-track subs" style="width:'+trackW+'px">'+subs+"</div></div>"
+    +'<div class="tl-row"><div class="tl-label">'+esc(t("trackMusic"))+'</div>'
+    +'<div class="tl-track music" style="width:'+trackW+'px">'+musicBlock+"</div></div>"
+    +'<div class="tl-row"><div class="tl-label">'+esc(t("trackSfx"))+'</div>'
+    +'<div class="tl-track sfx" style="width:'+trackW+'px">'+sfxBlocks+"</div></div>";
   inner.querySelectorAll("[data-tl]").forEach(function(b){
     b.addEventListener("click",function(){selectScene(parseInt(b.getAttribute("data-tl"),10))});
   });
@@ -2103,6 +2584,7 @@ async function regenerateScene(i){
     fresh.voice=s.voice;fresh.audio=null;fresh.audioB64=null;fresh.audioRef=null;
     fresh.audioNarration=null;fresh.audioVoice=null;
     fresh.audioStatus="none";fresh.audioError="";
+    fresh.sfx=s.sfx||null;
     deleteStoredSceneImage(s);deleteStoredSceneAudio(s);
     state.scenes[i]=fresh;state.expandedId=fresh.sceneId;state.selected=i;
     renumberScenes();
@@ -2602,7 +3084,7 @@ function updatePreviewBar(t){
 }
 
 /* ---------- Playback ---------- */
-var previewAudio=null;
+var previewAudio=null,previewMusic=null;
 $("playBtn").addEventListener("click",function(){
   if(!state.scenes.length)return;
   if(state.playing){pausePlayback();return}
@@ -2619,6 +3101,14 @@ function startPlayback(){
     previewAudio.src=state.voiceUrl;
     previewAudio.currentTime=Math.min(state.playOffset,Math.max(0,state.voiceDuration-0.1));
     previewAudio.play().catch(function(){});
+  }
+  if(state.music.dataUrl){
+    if(!previewMusic)previewMusic=new Audio();
+    if(previewMusic.getAttribute("src")!==state.music.dataUrl)previewMusic.src=state.music.dataUrl;
+    previewMusic.loop=true;previewMusic.volume=state.music.volume;
+    var md=state.music.duration>0?state.music.duration:0;
+    try{previewMusic.currentTime=md>0?state.playOffset%md:state.playOffset}catch(e){}
+    previewMusic.play().catch(function(){});
   }
   cancelAnimationFrame(state.raf);
   var tick=function(){
@@ -2643,6 +3133,7 @@ function stopPlayback(keepOffset){
   state.playing=false;cancelAnimationFrame(state.raf);
   if(!keepOffset&&state.playOffset>=totalDuration())state.playOffset=0;
   if(previewAudio){previewAudio.pause()}
+  if(previewMusic){previewMusic.pause()}
   $("playLabel").textContent=t("play");
   $("playIcon").innerHTML='<path d="M7 4.5v15l13-7.5z"/>';
   drawPreview();
@@ -2682,6 +3173,58 @@ function base64ToArrayBuffer(b64){
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   return bytes.buffer;
 }
+function dataUrlArrayBuffer(dataUrl){
+  var m=/^data:[^;,]*;base64,(.*)$/.exec(dataUrl||"");
+  if(m)return base64ToArrayBuffer(m[1]);
+  throw new Error("unsupported audio data");
+}
+/* Music gain envelope: base volume x fade-in/out x ducking.
+   Ducking lowers music to 35% while narration plays, with 0.25s
+   ramps in and out. Built from breakpoints so fades and ducking
+   combine correctly. */
+function scheduleMusicGain(gainNode,startAt,total,narrationRanges){
+  var m=state.music,vol=Math.min(1,Math.max(0,m.volume==null?0.35:m.volume));
+  var fadeIn=Math.min(total,Math.max(0,m.fadeIn||0));
+  var fadeOut=Math.min(total,Math.max(0,m.fadeOut||0));
+  var ranges=[];
+  if(m.ducking!==false&&narrationRanges&&narrationRanges.length){
+    var sorted=narrationRanges.slice().sort(function(a,b){return a[0]-b[0]});
+    sorted.forEach(function(r){
+      var a=Math.max(0,r[0]),b=Math.min(total,r[1]);
+      if(b<=a)return;
+      if(ranges.length&&a<=ranges[ranges.length-1][1]+0.5)
+        ranges[ranges.length-1][1]=Math.max(ranges[ranges.length-1][1],b);
+      else ranges.push([a,b]);
+    });
+  }
+  function gainAt(time){
+    var f=1;
+    if(fadeIn>0&&time<fadeIn)f*=time/fadeIn;
+    if(fadeOut>0&&time>total-fadeOut)f*=Math.max(0,(total-time)/fadeOut);
+    for(var i=0;i<ranges.length;i++){
+      var a=ranges[i][0],b=ranges[i][1];
+      if(time>=a&&time<=b){f*=0.35;break}
+      if(time>a-0.25&&time<a){f*=1-0.65*((time-(a-0.25))/0.25);break}
+      if(time>b&&time<b+0.25){f*=0.35+0.65*((time-b)/0.25);break}
+    }
+    return Math.max(0,vol*f);
+  }
+  var points=[0,total];
+  if(fadeIn>0)points.push(fadeIn);
+  if(fadeOut>0)points.push(Math.max(0,total-fadeOut));
+  ranges.forEach(function(r){
+    points.push(Math.max(0,r[0]-0.25),r[0],r[1],Math.min(total,r[1]+0.25));
+  });
+  points=points.filter(function(x){return x>=0&&x<=total})
+    .sort(function(a,b){return a-b});
+  var last=-1;
+  points.forEach(function(time){
+    if(time-last<0.01&&time!==total)return;
+    last=time;
+    if(time===0)gainNode.gain.setValueAtTime(gainAt(0),startAt);
+    else gainNode.gain.linearRampToValueAtTime(gainAt(time),startAt+time);
+  });
+}
 async function sceneAudioArrayBuffer(sc){
   if(sc.audioB64)return base64ToArrayBuffer(sc.audioB64);
   var m=/^data:[^;,]*;base64,(.*)$/.exec(sc.audio||"");
@@ -2709,6 +3252,8 @@ async function renderVideo(){
   /* Decode audio first so scene durations can grow to fit narration. */
   var audioCtx=null,scheduled=[],warnings=[];
   var sceneBuffers=state.scenes.map(function(){return null});
+  var musicBuffer=null;
+  var sfxBuffers=state.scenes.map(function(){return null});
   var anySceneAudio=state.scenes.some(function(sc){return !!sc.audio});
   try{
     audioCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -2730,24 +3275,61 @@ async function renderVideo(){
       var vbuf=await state.voiceFile.arrayBuffer();
       scheduled.push({buffer:await audioCtx.decodeAudioData(vbuf),at:0});
     }
+    if(state.music.dataUrl){
+      try{musicBuffer=await audioCtx.decodeAudioData(dataUrlArrayBuffer(state.music.dataUrl))}
+      catch(e){warnings.push(t("musicDecodeFailed"))}
+    }
+    for(var fi=0;fi<state.scenes.length;fi++){
+      var fx=state.scenes[fi].sfx;
+      if(!fx||!fx.dataUrl)continue;
+      try{
+        sfxBuffers[fi]=await audioCtx.decodeAudioData(dataUrlArrayBuffer(fx.dataUrl));
+        if(sfxBuffers[fi].duration>0)fx.duration=Math.round(sfxBuffers[fi].duration*100)/100;
+      }catch(e){warnings.push(t("sfxDecodeFailed",{n:fi+1}))}
+    }
   }catch(e){
     warnings.push(t("voiceMixFailed",{msg:(e&&e.message?e.message:e)}));
     sceneBuffers=state.scenes.map(function(){return null});scheduled=[];
+    musicBuffer=null;sfxBuffers=state.scenes.map(function(){return null});
   }
   renderTimeline();
   var info=sceneOffsets(),total=info.total;
-  if(audioCtx&&(anySceneAudio||scheduled.length)){
+  var narrationRanges=[];
+  if(audioCtx&&(anySceneAudio||scheduled.length||musicBuffer
+      ||sfxBuffers.some(function(b){return !!b}))){
     var dest=audioCtx.createMediaStreamDestination();
     dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
     if(anySceneAudio){
       sceneBuffers.forEach(function(buffer,idx){
-        if(buffer)scheduled.push({buffer:buffer,at:info.offs[idx]});
+        if(buffer){
+          scheduled.push({buffer:buffer,at:info.offs[idx]});
+          narrationRanges.push([info.offs[idx],
+            info.offs[idx]+Math.min(buffer.duration,sceneEffDur(state.scenes[idx]))]);
+        }
       });
+    }else if(scheduled.length){
+      narrationRanges.push([0,Math.min(scheduled[0].buffer.duration,total)]);
     }
+    sfxBuffers.forEach(function(buffer,idx){
+      if(buffer)scheduled.push({buffer:buffer,at:info.offs[idx],
+        gain:state.scenes[idx].sfx.volume==null?0.8:state.scenes[idx].sfx.volume,
+        stopAt:total});
+    });
     scheduled.forEach(function(item){
       var src=audioCtx.createBufferSource();src.buffer=item.buffer;
-      src.connect(dest);item.src=src;
+      if(item.gain!=null&&item.gain!==1){
+        var g=audioCtx.createGain();g.gain.value=item.gain;
+        src.connect(g);g.connect(dest);
+      }else src.connect(dest);
+      item.src=src;
     });
+    if(musicBuffer){
+      var musicSrc=audioCtx.createBufferSource();musicSrc.buffer=musicBuffer;
+      musicSrc.loop=true;
+      var musicGain=audioCtx.createGain();
+      musicSrc.connect(musicGain);musicGain.connect(dest);
+      scheduled.push({buffer:musicBuffer,at:0,src:musicSrc,musicGain:musicGain,stopAt:total});
+    }
   }
   if(warnings.length)showMsg("renderMsg",warnings.join(" "),"warn");
 
@@ -2769,7 +3351,13 @@ async function renderVideo(){
   var startDelay=0.12;
   if(audioCtx&&scheduled.length){
     var startAt=audioCtx.currentTime+startDelay;
-    scheduled.forEach(function(item){try{item.src.start(startAt+item.at)}catch(e){}});
+    scheduled.forEach(function(item){
+      try{
+        if(item.musicGain)scheduleMusicGain(item.musicGain,startAt,total,narrationRanges);
+        item.src.start(startAt+item.at);
+        if(item.stopAt!=null)item.src.stop(startAt+item.stopAt+0.05);
+      }catch(e){}
+    });
   }
   var t0=performance.now()+startDelay*1000;
   drawFrame(ctx,d.w,d.h,{index:0,local:0});
@@ -2829,7 +3417,8 @@ document.getElementById("saveDraftBtn").addEventListener("click",async function(
     scenes:state.scenes.map(serializeScene),
     project:{title:state.project.title,language:state.project.language,
       totalScenes:state.scenes.length,estimatedDuration:Math.round(totalDuration()*10)/10},
-    scriptSnapshot:state.scriptSnapshot,subtitleSettings:subSettings(),transition:state.transition});
+    scriptSnapshot:state.scriptSnapshot,subtitleSettings:subSettings(),transition:state.transition,
+    music:serializeMusic()});
   if(saveDrafts(list))toast(t("draftSaved"));
   else toast(t("draftSaveFail"));
 });
@@ -2875,6 +3464,7 @@ function renderProjects(){
       if(d.subtitleSettings)setSubtitleSettings(d.subtitleSettings);
       if(d.transition==="fade"||d.transition==="cut"){state.transition=d.transition;
         document.getElementById("transitionSel").value=d.transition;}
+      restoreMusic(d.music);
       state.expandedId=state.scenes.length?state.scenes[0].sceneId:null;
       renumberScenes();
       renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
@@ -2959,7 +3549,7 @@ document.getElementById("yearNow").textContent=year;
 document.querySelectorAll(".yearNow").forEach(function(el){el.textContent=year});
 applyLang(true);
 renderUser();
-sizePreview();updateScriptCount();renderSceneCards();drawPreview();updatePreviewBar(0);applySubtitle();
+sizePreview();updateScriptCount();renderSceneCards();drawPreview();updatePreviewBar(0);applySubtitle();renderMusic();
 if(!cookieChoice())showCookieBanner();
 applyRoute();
 </script>
