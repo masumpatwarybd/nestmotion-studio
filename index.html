@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NestMotion Studio — Script থেকে Scene-সহ ভিডিও</title>
+<title>NestMotion Studio — Script to scene-by-scene video</title>
 <meta name="description" content="NestMotion Studio: turn your script and voice into a video with scenes and subtitles, right in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='none' stroke='%238B7CFF' stroke-width='4'/%3E%3Cpath d='M20 16 L34 24 L20 32 Z' fill='%235CC8FF'/%3E%3C/svg%3E">
 <style>
@@ -84,6 +84,8 @@ body.sidebar-collapsed #sidebar{margin-left:-250px}
 #mainWrap{flex:1;min-width:0;display:flex;flex-direction:column}
 #topbar{height:72px;flex:none;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid var(--border);background:rgba(14,17,24,.88);position:sticky;top:0;z-index:30}
 #topbar h1{font-size:1.18rem}#topbar .spacer{flex:1}
+.lang-select{width:auto;padding:8px 10px;font-size:.88rem;font-weight:600;flex:none}
+.auth-lang-row{display:flex;justify-content:flex-end;margin-bottom:14px}
 .icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--elevated);border:1px solid var(--border);color:var(--text)}
 .icon-btn:hover{border-color:rgba(255,255,255,.2)}
 #hamburger{display:none}
@@ -159,7 +161,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
   <div class="auth-loading-card">
     <svg width="52" height="52" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 30a20 20 0 0 1 36 0" stroke="#8B7CFF" stroke-width="3.4" stroke-linecap="round"/><path d="M12 33a14.5 14.5 0 0 1 24 0" stroke="#5CC8FF" stroke-width="3.4" stroke-linecap="round"/><path d="M18 36a8.5 8.5 0 0 1 12 0" stroke="#F5F6FA" stroke-width="3.2" stroke-linecap="round"/><path d="M21.5 13.5 L33 20 L21.5 26.5 Z" fill="#8B7CFF"/></svg>
     <div class="spinner" aria-hidden="true"></div>
-    <p><b style="color:var(--text)">Checking your sign-in…</b><br><span class="bn">sign-in check হচ্ছে, একটু অপেক্ষা করুন।</span></p>
+    <p><b style="color:var(--text)" data-i18n="checkingSignIn">Checking your sign-in…</b></p>
   </div>
 </div>
 <!-- ============ AUTH VIEW ============ -->
@@ -170,26 +172,27 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
       <span class="word">NestMotion<small>Studio</small></span>
     </a>
     <div class="hero">
-      <h1>Your script becomes a <span class="grad">scene-by-scene video.</span></h1>
-      <p class="lead">Write a script, add your voice, and NestMotion Studio builds scenes with subtitles you can preview and download — right in your browser. <span class="bn">script আর voice থেকে scene-সহ ভিডিও, সরাসরি browser-এ।</span></p>
+      <h1 data-i18n-html="heroTitle">Your script becomes a <span class="grad">scene-by-scene video.</span></h1>
+      <p class="lead" data-i18n="heroLead">Write a script, add your voice, and NestMotion Studio builds scenes with subtitles you can preview and download — right in your browser.</p>
       <ul class="auth-feats">
-        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span><span><b>Script to scenes</b><span>Each sentence becomes its own scene card. <span class="bn">প্রতি বাক্যে আলাদা scene।</span></span></span></li>
-        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></span><span><b>Your own voice</b><span>Upload an MP3 or WAV and scenes follow its timing.</span></span></li>
-        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h4M13 15h4"/></svg></span><span><b>Subtitles you control</b><span>Size, colour and background — applied live in the preview.</span></span></li>
-        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><span><b>Download as WebM</b><span>Rendered on your device. Nothing is uploaded to make it.</span></span></li>
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span><span><b data-i18n="feat1t">Script to scenes</b><span data-i18n="feat1d">Each sentence becomes its own scene card.</span></span></li>
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></span><span><b data-i18n="feat2t">Your own voice</b><span data-i18n="feat2d">Upload an MP3 or WAV and scenes follow its timing.</span></span></li>
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h4M13 15h4"/></svg></span><span><b data-i18n="feat3t">Subtitles you control</b><span data-i18n="feat3d">Size, colour and background — applied live in the preview.</span></span></li>
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><span><b data-i18n="feat4t">Download as WebM</b><span data-i18n="feat4d">Rendered on your device. Nothing is uploaded to make it.</span></span></li>
       </ul>
     </div>
   </section>
   <section class="auth-right" aria-label="Sign in">
     <div class="auth-card">
-      <h2>Welcome to NestMotion</h2>
-      <p class="hint">Sign in with Google to open your studio. <span class="bn">studio খুলতে Google দিয়ে sign in করুন।</span></p>
+      <div class="auth-lang-row"><select class="lang-select" data-lang-select aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+      <h2 data-i18n="welcome">Welcome to NestMotion</h2>
+      <p class="hint" data-i18n="signInHint">Sign in with Google to open your studio.</p>
       <button type="button" class="btn google-btn" id="googleSignInBtn">
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-        <span id="googleSignInLabel">Continue with Google</span>
+        <span id="googleSignInLabel" data-i18n="continueGoogle">Continue with Google</span>
       </button>
       <div class="msg err" id="authError" role="alert"></div>
-      <p class="auth-note">Your Google account is only used to sign you in. Drafts and settings stay in this browser. <span class="bn">Google account শুধু sign-in-এর জন্য; draft থাকবে এই browser-এই।</span></p>
+      <p class="auth-note" data-i18n="authNote">Your Google account is only used to sign you in. Drafts stay in this browser; Cloudflare credentials you save are encrypted on the NestMotion backend.</p>
     </div>
   </section>
 </div>
@@ -205,10 +208,10 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
       </a>
     </div>
     <nav aria-label="Studio sections">
-      <button type="button" class="nav-item" data-nav="overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
-      <button type="button" class="nav-item" data-nav="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create Video</button>
-      <button type="button" class="nav-item" data-nav="projects"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2z"/><path d="M2 7v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/></svg>My Projects</button>
-      <button type="button" class="nav-item" data-nav="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+      <button type="button" class="nav-item" data-nav="overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i18n="navOverview">Overview</span></button>
+      <button type="button" class="nav-item" data-nav="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="navCreate">Create Video</span></button>
+      <button type="button" class="nav-item" data-nav="projects"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2z"/><path d="M2 7v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/></svg><span data-i18n="navProjects">My Projects</span></button>
+      <button type="button" class="nav-item" data-nav="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="navSettings">Settings</span></button>
     </nav>
     <div class="side-user" id="sideUser"></div>
   </aside>
@@ -219,44 +222,45 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
       <button type="button" class="icon-btn" id="collapseBtn" aria-label="Toggle sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></button>
       <h1 id="topbarTitle">Overview</h1>
       <div class="spacer"></div>
-      <button type="button" class="btn primary" id="topbarCreateBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create Video</button>
+      <select class="lang-select" data-lang-select aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option></select>
+      <button type="button" class="btn primary" id="topbarCreateBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="navCreate">Create Video</span></button>
     </header>
 
     <main>
       <!-- OVERVIEW -->
       <section class="view" id="view-overview" aria-label="Overview">
         <div class="page-head"><h2 id="welcomeTitle">Welcome to NestMotion Studio</h2>
-        <p>Turn a script and your voice into a scene-by-scene video with subtitles. <span class="bn">নতুন ভিডিও বানাতে Create Video-তে যান।</span></p></div>
+        <p data-i18n="overviewLead">Turn a script and your voice into a scene-by-scene video with subtitles.</p></div>
         <div class="empty" id="overviewEmpty">
           <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
-          <strong>No projects yet</strong>
-          Your saved drafts will appear under My Projects. Start your first video now.
+          <strong data-i18n="noProjects">No projects yet</strong>
+          <span data-i18n="noProjectsText">Your saved drafts will appear under My Projects. Start your first video now.</span>
           <div class="quick" style="justify-content:center">
-            <button type="button" class="btn primary" data-goto="create">Create your first video</button>
-            <button type="button" class="btn" data-goto="projects">My Projects</button>
+            <button type="button" class="btn primary" data-goto="create" data-i18n="createFirst">Create your first video</button>
+            <button type="button" class="btn" data-goto="projects" data-i18n="navProjects">My Projects</button>
           </div>
         </div>
         <div class="grid2" style="margin-top:18px">
-          <div class="card"><h3>How it works</h3><p class="hint">1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Scene বানাও</b> to split it into scenes.<br>4. Preview, adjust subtitles, then render and download a WebM.</p></div>
-          <div class="card"><h3>Honest note</h3><p class="hint">Everything runs in your browser on this device. Drafts and settings are saved only in this browser, and rendering happens in real time — a 60-second video takes about 60 seconds to render. <span class="bn">সব কাজ এই browser-এই হয়।</span></p></div>
+          <div class="card"><h3 data-i18n="howItWorks">How it works</h3><p class="hint" data-i18n-html="howSteps">1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Make scenes</b> to split it into scenes.<br>4. Preview, adjust subtitles, then render and download a WebM.</p></div>
+          <div class="card"><h3 data-i18n="honestNote">Honest note</h3><p class="hint" data-i18n="honestText">Video making and rendering run in your browser on this device, in real time — a 60-second video takes about 60 seconds to render. Drafts stay in this browser. Only Cloudflare credentials you save in Settings go to the NestMotion backend, encrypted.</p></div>
         </div>
       </section>
 
       <!-- CREATE -->
       <section class="view" id="view-create" aria-label="Create video">
-        <div class="page-head"><h2>Create Video</h2><p>Script, voice, scenes, subtitles — then render. <span class="bn">ধাপে ধাপে ভিডিও বানান।</span></p></div>
+        <div class="page-head"><h2 data-i18n="navCreate">Create Video</h2><p data-i18n="createLead">Script, voice, scenes, subtitles — then render.</p></div>
         <div class="workspace">
           <div class="stack">
             <div class="card">
-              <label class="fl" for="projectTitle">Project title</label>
-              <input type="text" id="projectTitle" placeholder="e.g. My first NestMotion video" autocomplete="off">
-              <label class="fl" id="aspectLabel">Aspect ratio <span class="bn">(ভিডিওর আকার)</span></label>
+              <label class="fl" for="projectTitle" data-i18n="projectTitle">Project title</label>
+              <input type="text" id="projectTitle" placeholder="e.g. My first NestMotion video" data-i18n-ph="projectTitlePh" autocomplete="off">
+              <label class="fl" id="aspectLabel" data-i18n="aspectRatio">Aspect ratio</label>
               <div class="seg" role="group" aria-labelledby="aspectLabel" id="aspectSeg">
-                <button type="button" data-aspect="16:9" aria-pressed="true">16:9 Wide</button>
-                <button type="button" data-aspect="9:16" aria-pressed="false">9:16 Vertical</button>
-                <button type="button" data-aspect="1:1" aria-pressed="false">1:1 Square</button>
+                <button type="button" data-aspect="16:9" aria-pressed="true"><span data-i18n="aspectWide">16:9 Wide</span></button>
+                <button type="button" data-aspect="9:16" aria-pressed="false"><span data-i18n="aspectVertical">9:16 Vertical</span></button>
+                <button type="button" data-aspect="1:1" aria-pressed="false"><span data-i18n="aspectSquare">1:1 Square</span></button>
               </div>
-              <label class="fl" id="resLabel">Resolution</label>
+              <label class="fl" id="resLabel" data-i18n="resolution">Resolution</label>
               <div class="seg" role="group" aria-labelledby="resLabel" id="resSeg">
                 <button type="button" data-res="720" aria-pressed="true">720p</button>
                 <button type="button" data-res="1080" aria-pressed="false">1080p</button>
@@ -264,28 +268,28 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
             </div>
 
             <div class="card">
-              <label class="fl" for="scriptInput">Script <span class="bn">(আপনার লেখা)</span></label>
-              <textarea id="scriptInput" placeholder="Write your script here. Each sentence becomes one scene. Example: Welcome to my channel. Today we will learn something new. Let us begin!"></textarea>
+              <label class="fl" for="scriptInput" data-i18n="script">Script</label>
+              <textarea id="scriptInput" placeholder="Write your script here. Each sentence becomes one scene. Example: Welcome to my channel. Today we will learn something new. Let us begin!" data-i18n-ph="scriptPh"></textarea>
               <div class="script-meta">
                 <span id="scriptCount">0 characters · 0 words</span>
-                <button type="button" class="btn ghost" id="clearScriptBtn">Clear</button>
+                <button type="button" class="btn ghost" id="clearScriptBtn" data-i18n="clear">Clear</button>
               </div>
             </div>
 
             <div class="card">
-              <h3>Voice <span class="bn">(আপনার voice, optional)</span></h3>
-              <p class="hint" style="margin-bottom:13px">Upload an MP3 or WAV. Scene timing will follow the voice length, and the voice is mixed into the rendered video.</p>
+              <h3 data-i18n="voice">Voice (optional)</h3>
+              <p class="hint" style="margin-bottom:13px" data-i18n="voiceHint">Upload an MP3 or WAV. Scene timing will follow the voice length, and the voice is mixed into the rendered video.</p>
               <button type="button" class="drop" id="voiceDrop" aria-label="Upload voice file, MP3 or WAV">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                <strong style="color:var(--text)">Drop your voice file here, or click to choose</strong><br>
-                <span class="small">MP3 or WAV · stays on this device</span>
+                <strong style="color:var(--text)" data-i18n="voiceDropStrong">Drop your voice file here, or click to choose</strong><br>
+                <span class="small" data-i18n="voiceDropSmall">MP3 or WAV · stays on this device</span>
               </button>
               <input type="file" id="voiceInput" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" class="hidden" aria-label="Voice file">
               <div id="voiceFileWrap" class="hidden" style="margin-top:13px">
                 <div class="file-row">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5CC8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                   <div class="fi"><b id="voiceName"></b><span id="voiceMeta"></span></div>
-                  <button type="button" class="btn danger" id="voiceRemoveBtn">Remove</button>
+                  <button type="button" class="btn danger" id="voiceRemoveBtn" data-i18n="remove">Remove</button>
                 </div>
               </div>
               <div class="msg err" id="voiceError" role="alert"></div>
@@ -293,40 +297,40 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 
             <div class="card">
               <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-                <h3 style="margin:0">Scenes <span class="bn">(scene গুলো)</span></h3>
+                <h3 style="margin:0" data-i18n="scenes">Scenes</h3>
                 <button type="button" class="btn primary" id="makeScenesBtn">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
-                  Scene বানাও
+                  <span data-i18n="makeScenes">Make scenes</span>
                 </button>
               </div>
-              <p class="hint" style="margin:8px 0 14px">Splits your script by sentences. Click a scene to preview it. <span class="bn">বাক্য অনুযায়ী scene ভাগ হবে।</span></p>
+              <p class="hint" style="margin:8px 0 14px" data-i18n="scenesHint">Splits your script by sentences. Click a scene to preview it.</p>
               <div class="empty" id="scenesEmpty">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M7 4v5M17 4v5"/></svg>
-                <strong>No scenes yet</strong>Write a script above, then press Scene বানাও.
+                <strong data-i18n="noScenes">No scenes yet</strong><span data-i18n="noScenesText">Write a script above, then press Make scenes.</span>
               </div>
               <div class="scene-grid hidden" id="sceneGrid"></div>
               <div class="msg" id="sceneMsg" role="status"></div>
             </div>
 
             <div class="card">
-              <h3>Subtitle settings <span class="bn">(subtitle-এর style)</span></h3>
-              <p class="hint">These apply live to the preview subtitle.</p>
+              <h3 data-i18n="subtitleSettings">Subtitle settings</h3>
+              <p class="hint" data-i18n="subtitleHint">These apply live to the preview subtitle.</p>
               <div class="ctl-row">
-                <label for="subOn">Subtitles on/off</label>
+                <label for="subOn" data-i18n="subOnOff">Subtitles on/off</label>
                 <span class="switch"><input type="checkbox" id="subOn" checked><span class="track"></span></span>
               </div>
               <div class="ctl-row">
-                <label for="subSize">Subtitle size</label>
+                <label for="subSize" data-i18n="subSize">Subtitle size</label>
                 <input type="range" id="subSize" min="14" max="40" step="1" value="22">
                 <span class="small muted" id="subSizeVal">22px</span>
               </div>
               <div class="ctl-row">
-                <label for="subColor">Subtitle colour</label>
+                <label for="subColor" data-i18n="subColour">Subtitle colour</label>
                 <input type="color" id="subColor" value="#ffffff">
                 <span class="small muted" id="subColorVal">#FFFFFF</span>
               </div>
               <div class="ctl-row">
-                <label for="subBg">Background opacity</label>
+                <label for="subBg" data-i18n="subBg">Background opacity</label>
                 <input type="range" id="subBg" min="0" max="100" step="5" value="55">
                 <span class="small muted" id="subBgVal">55%</span>
               </div>
@@ -335,11 +339,11 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 
           <div class="stack">
             <div class="card">
-              <h3>Preview <span class="bn">(দেখে নিন)</span></h3>
+              <h3 data-i18n="preview">Preview</h3>
               <p class="hint" style="margin-bottom:14px" id="previewMeta">16:9 · 720p</p>
               <div class="preview-box" id="previewBox">
                 <canvas id="previewCanvas" width="960" height="540" aria-label="Video preview canvas"></canvas>
-                <div class="preview-empty" id="previewEmpty"><div><strong>Your preview will appear here</strong>Make scenes from your script to see them play.</div></div>
+                <div class="preview-empty" id="previewEmpty"><div><strong data-i18n="previewEmptyStrong">Your preview will appear here</strong><span data-i18n="previewEmptyText">Make scenes from your script to see them play.</span></div></div>
                 <div id="subtitleOverlay" class="hidden"></div>
               </div>
               <div class="preview-bar">
@@ -353,20 +357,18 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
               <div class="render-row">
                 <button type="button" class="btn primary" id="renderBtn" disabled>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
-                  Render video
-                </button>
-                <button type="button" class="btn" id="saveDraftBtn">Save draft</button>
+                  <span data-i18n="renderVideo">Render video</span></button>
+                <button type="button" class="btn" id="saveDraftBtn" data-i18n="saveDraft">Save draft</button>
                 <a class="btn" id="downloadLink" href="#" download="nestmotion-video.webm">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                  Download WebM
-                </a>
+                  <span data-i18n="downloadWebm">Download WebM</span></a>
               </div>
               <div id="renderProgressWrap" class="hidden">
                 <div class="progress" role="progressbar" aria-label="Render progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="renderProgress"><div id="renderProgressFill"></div></div>
-                <p class="small muted" id="renderStatus" style="margin-top:8px">Rendering…</p>
+                <p class="small muted" id="renderStatus" style="margin-top:8px" data-i18n="rendering">Rendering…</p>
               </div>
               <div class="msg" id="renderMsg" role="status"></div>
-              <p class="hint" style="margin-top:13px">Rendering is real-time in your browser and produces a WebM file, with your voice mixed in if uploaded. Keep this tab open while it renders.</p>
+              <p class="hint" style="margin-top:13px" data-i18n="renderHint">Rendering is real-time in your browser and produces a WebM file, with your voice mixed in if uploaded. Keep this tab open while it renders.</p>
             </div>
           </div>
         </div>
@@ -374,34 +376,35 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 
       <!-- PROJECTS -->
       <section class="view" id="view-projects" aria-label="My projects">
-        <div class="page-head"><h2>My Projects</h2><p>Drafts saved in this browser. <span class="bn">এই browser-এ save করা draft।</span></p></div>
-        <label class="fl" for="projectSearch">Search drafts</label>
-        <input type="search" id="projectSearch" placeholder="Search by title…" autocomplete="off">
+        <div class="page-head"><h2 data-i18n="navProjects">My Projects</h2><p data-i18n="projectsLead">Drafts saved in this browser.</p></div>
+        <label class="fl" for="projectSearch" data-i18n="searchDrafts">Search drafts</label>
+        <input type="search" id="projectSearch" placeholder="Search by title…" data-i18n-ph="searchPh" autocomplete="off">
         <div class="empty" id="projectsEmpty" style="margin-top:18px">
           <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2z"/><path d="M2 7v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/></svg>
           <strong id="projectsEmptyTitle">No saved drafts yet</strong>
           <span id="projectsEmptyText">Create a video and press Save draft — it will be listed here.</span>
-          <div class="quick" style="justify-content:center"><button type="button" class="btn primary" data-goto="create">Create Video</button></div>
+          <div class="quick" style="justify-content:center"><button type="button" class="btn primary" data-goto="create" data-i18n="navCreate">Create Video</button></div>
         </div>
         <div class="proj-list" id="projectList"></div>
       </section>
 
       <!-- SETTINGS -->
       <section class="view" id="view-settings" aria-label="Settings">
-        <div class="page-head"><h2>Settings</h2><p>Your account and optional AI scene images. <span class="bn">account আর AI ছবির setting।</span></p></div>
+        <div class="page-head"><h2 data-i18n="navSettings">Settings</h2><p data-i18n="settingsLead">Your account and optional AI scene images.</p></div>
         <div class="grid2">
           <div class="card" id="accountCard"></div>
           <div class="card">
-            <h3>Cloudflare AI scene images <span class="bn">(optional)</span></h3>
-            <p class="hint">Add your own Cloudflare Account ID and API token and Scene বানাও will try to generate an AI image for each scene (flux-1-schnell). If that fails, the exact error is shown and colourful scene art is used instead. Keys are saved only in this browser — never sent anywhere except Cloudflare when you make scenes.</p>
-            <label class="fl" for="cfAccount">Cloudflare Account ID</label>
-            <input type="text" id="cfAccount" placeholder="Your Cloudflare Account ID" autocomplete="off">
-            <label class="fl" for="cfToken">Cloudflare API token</label>
-            <input type="password" id="cfToken" placeholder="Your API token" autocomplete="off">
-            <p class="small muted" id="cfSavedNote" style="margin-top:10px"></p>
+            <h3 data-i18n="cfTitle">Cloudflare AI scene images (optional)</h3>
+            <p class="hint" data-i18n="cfHint">Add your own Cloudflare Account ID and API token and Make scenes will generate an AI image for each scene (flux-1-schnell) using your own Cloudflare credit. Your credentials are sent over HTTPS to the NestMotion backend and stored encrypted — never in this browser, and the token is never shown again. If generation fails, the exact error is shown and colourful scene art is used instead.</p>
+            <label class="fl" for="cfAccount" data-i18n="cfAccount">Cloudflare Account ID</label>
+            <input type="text" id="cfAccount" placeholder="Your Cloudflare Account ID" data-i18n-ph="cfAccountPh" autocomplete="off">
+            <label class="fl" for="cfToken" data-i18n="cfToken">Cloudflare API token</label>
+            <input type="password" id="cfToken" placeholder="Your API token" data-i18n-ph="cfTokenPh" autocomplete="off">
+            <p class="small muted" id="cfSavedNote" style="margin-top:10px" role="status"></p>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
-              <button type="button" class="btn primary" id="cfSaveBtn">Save in this browser</button>
-              <button type="button" class="btn danger" id="cfRemoveBtn">Remove</button>
+              <button type="button" class="btn primary" id="cfSaveBtn" data-i18n="cfSave">Save securely</button>
+              <button type="button" class="btn" id="cfTestBtn" data-i18n="cfTest">Test connection</button>
+              <button type="button" class="btn danger" id="cfRemoveBtn" data-i18n="cfRemove">Remove</button>
             </div>
             <div class="msg" id="cfMsg" role="status"></div>
           </div>
@@ -412,8 +415,8 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
     <footer class="site-footer">
       <span>© <span id="yearNow"></span> NestMotion Studio</span>
       <nav aria-label="Footer">
-        <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="about.html">About</a><a href="contact.html">Contact</a>
-        <button type="button" class="linklike" id="cookieReopenBtn">Cookie settings</button>
+        <a href="privacy.html" data-i18n="privacy">Privacy</a><a href="terms.html" data-i18n="terms">Terms</a><a href="about.html" data-i18n="about">About</a><a href="contact.html" data-i18n="contact">Contact</a>
+        <button type="button" class="linklike" id="cookieReopenBtn" data-i18n="cookieSettings">Cookie settings</button>
       </nav>
     </footer>
   </div>
@@ -422,16 +425,16 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 <footer class="site-footer hidden" id="authFooter">
   <span>© <span class="yearNow"></span> NestMotion Studio</span>
   <nav aria-label="Footer">
-    <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="about.html">About</a><a href="contact.html">Contact</a>
-    <button type="button" class="linklike cookieReopen">Cookie settings</button>
+    <a href="privacy.html" data-i18n="privacy">Privacy</a><a href="terms.html" data-i18n="terms">Terms</a><a href="about.html" data-i18n="about">About</a><a href="contact.html" data-i18n="contact">Contact</a>
+    <button type="button" class="linklike cookieReopen" data-i18n="cookieSettings">Cookie settings</button>
   </nav>
 </footer>
 
 <div id="cookieBanner" role="dialog" aria-label="Cookie consent">
-  <p>We use a small amount of browser storage to remember your drafts, settings and this choice. Nothing is sold or shared. See our <a href="privacy.html">Privacy</a> page.</p>
+  <p><span data-i18n="cookieText">We use a small amount of browser storage to remember your drafts, language and this choice. Nothing is sold or shared. See our</span> <a href="privacy.html" data-i18n="privacy">Privacy</a> <span data-i18n="cookiePage">page.</span></p>
   <div class="row">
-    <button type="button" class="btn" id="cookieDeclineBtn">Decline</button>
-    <button type="button" class="btn primary" id="cookieAcceptBtn">Accept</button>
+    <button type="button" class="btn" id="cookieDeclineBtn" data-i18n="decline">Decline</button>
+    <button type="button" class="btn primary" id="cookieAcceptBtn" data-i18n="accept">Accept</button>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -449,11 +452,282 @@ function toast(t){var el=$("toast");el.textContent=t;el.classList.add("show");cl
 function showMsg(id,text,kind){var el=$(id);if(!text){el.className="msg";el.textContent="";return}el.className="msg show "+(kind||"");el.textContent=text}
 
 var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"overview",aspect:"16:9",res:720,scenes:[],selected:0,
-  voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false};
+  voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false,
+  cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false};
 
 /* ---------- Routing ---------- */
 var VIEWS=["overview","create","projects","settings"];
-var TITLES={overview:"Overview",create:"Create Video",projects:"My Projects",settings:"Settings"};
+var TITLES={overview:"navOverview",create:"navCreate",projects:"navProjects",settings:"navSettings"};
+/* ---------- Language (default English; selector in topbar + auth page) ---------- */
+var LANG_KEY="nestmotion-lang";
+var I18N={
+en:{
+docTitle:"NestMotion Studio — Script to scene-by-scene video",language:"Language",
+checkingSignIn:"Checking your sign-in…",
+heroTitle:'Your script becomes a <span class="grad">scene-by-scene video.</span>',
+heroLead:"Write a script, add your voice, and NestMotion Studio builds scenes with subtitles you can preview and download — right in your browser.",
+feat1t:"Script to scenes",feat1d:"Each sentence becomes its own scene card.",
+feat2t:"Your own voice",feat2d:"Upload an MP3 or WAV and scenes follow its timing.",
+feat3t:"Subtitles you control",feat3d:"Size, colour and background — applied live in the preview.",
+feat4t:"Download as WebM",feat4d:"Rendered on your device. Nothing is uploaded to make it.",
+welcome:"Welcome to NestMotion",signInHint:"Sign in with Google to open your studio.",
+continueGoogle:"Continue with Google",signingIn:"Signing in…",redirecting:"Redirecting to Google…",
+authNote:"Your Google account is only used to sign you in. Drafts stay in this browser; Cloudflare credentials you save are encrypted on the NestMotion backend.",
+navOverview:"Overview",navCreate:"Create Video",navProjects:"My Projects",navSettings:"Settings",
+overviewLead:"Turn a script and your voice into a scene-by-scene video with subtitles.",
+noProjects:"No projects yet",noProjectsText:"Your saved drafts will appear under My Projects. Start your first video now.",
+createFirst:"Create your first video",howItWorks:"How it works",
+howSteps:"1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Make scenes</b> to split it into scenes.<br>4. Preview, adjust subtitles, then render and download a WebM.",
+honestNote:"Honest note",
+honestText:"Video making and rendering run in your browser on this device, in real time — a 60-second video takes about 60 seconds to render. Drafts stay in this browser. Only Cloudflare credentials you save in Settings go to the NestMotion backend, encrypted.",
+createLead:"Script, voice, scenes, subtitles — then render.",
+projectTitle:"Project title",projectTitlePh:"e.g. My first NestMotion video",
+aspectRatio:"Aspect ratio",aspectWide:"16:9 Wide",aspectVertical:"9:16 Vertical",aspectSquare:"1:1 Square",
+resolution:"Resolution",script:"Script",
+scriptPh:"Write your script here. Each sentence becomes one scene. Example: Welcome to my channel. Today we will learn something new. Let us begin!",
+clear:"Clear",voice:"Voice (optional)",
+voiceHint:"Upload an MP3 or WAV. Scene timing will follow the voice length, and the voice is mixed into the rendered video.",
+voiceDropStrong:"Drop your voice file here, or click to choose",voiceDropSmall:"MP3 or WAV · stays on this device",
+remove:"Remove",scenes:"Scenes",makeScenes:"Make scenes",
+scenesHint:"Splits your script by sentences. Click a scene to preview it.",
+noScenes:"No scenes yet",noScenesText:"Write a script above, then press Make scenes.",
+subtitleSettings:"Subtitle settings",subtitleHint:"These apply live to the preview subtitle.",
+subOnOff:"Subtitles on/off",subSize:"Subtitle size",subColour:"Subtitle colour",subBg:"Background opacity",
+preview:"Preview",previewEmptyStrong:"Your preview will appear here",
+previewEmptyText:"Make scenes from your script to see them play.",
+play:"Play",pause:"Pause",renderVideo:"Render video",saveDraft:"Save draft",
+downloadWebm:"Download WebM",rendering:"Rendering…",
+renderHint:"Rendering is real-time in your browser and produces a WebM file, with your voice mixed in if uploaded. Keep this tab open while it renders.",
+projectsLead:"Drafts saved in this browser.",searchDrafts:"Search drafts",searchPh:"Search by title…",
+settingsLead:"Your account and optional AI scene images.",
+cfTitle:"Cloudflare AI scene images (optional)",
+cfHint:"Add your own Cloudflare Account ID and API token and Make scenes will generate an AI image for each scene (flux-1-schnell) using your own Cloudflare credit. Your credentials are sent over HTTPS to the NestMotion backend and stored encrypted — never in this browser, and the token is never shown again. If generation fails, the exact error is shown and colourful scene art is used instead.",
+cfAccount:"Cloudflare Account ID",cfAccountPh:"Your Cloudflare Account ID",
+cfToken:"Cloudflare API token",cfTokenPh:"Your API token",
+cfSave:"Save securely",cfTest:"Test connection",cfRemove:"Remove",
+privacy:"Privacy",terms:"Terms",about:"About",contact:"Contact",cookieSettings:"Cookie settings",
+cookieText:"We use a small amount of browser storage to remember your drafts, language and this choice. Nothing is sold or shared. See our",
+cookiePage:"page.",decline:"Decline",accept:"Accept",
+signedOut:"Signed out",signOut:"Sign out",account:"Account",nestmotionUser:"NestMotion user",
+welcomeBack:"Welcome back, {name}",welcomeStudio:"Welcome to NestMotion Studio",
+signedInHint:"Signed in with Google. Drafts stay in this browser; saved Cloudflare credentials are encrypted on the backend.",
+notSignedIn:"You are not signed in. Sign in with Google to open Settings.",signInGoogle:"Sign in with Google",
+charsWords:"{c} characters · {w} words",rendersAt:"renders at",
+voiceNotAudio:"That file is not an MP3 or WAV. Please choose an MP3 or WAV voice file.",
+readingDuration:"reading duration…",longWord:"long",durationUnreadable:"duration could not be read",
+voiceRemoved:"Voice removed",
+scriptFirst:"Write your script first, then press Make scenes.",
+noSentences:"No sentences found in the script. Add a full stop between sentences.",
+scenesReady:"{n} scene(s) ready",sceneWord:"Scene",previewScene:"Preview scene {n}",
+aiGenerating:"Generating AI scene images with your Cloudflare credit…",
+aiFailed:"AI image failed on scene {n}: {msg} — colourful scene art is used instead, and no more AI calls were made.",
+aiReady:"AI scene images are ready.",
+aiOff:"AI scene images are off — no Cloudflare credentials saved in Settings, so colourful scene art is used.",
+aiBackendOff:"AI scene images are off — the NestMotion backend is not connected yet, so colourful scene art is used.",
+renderUnsupported:"This browser cannot record video (MediaRecorder is unavailable). Please try a recent Chrome or Edge.",
+voiceMixFailed:"Voice could not be mixed in ({msg}). Rendering without voice.",
+recordingFailed:"Recording could not start: {msg}",
+renderingPct:"Rendering… {pct}% ({t} / {total}) — keep this tab open.",
+renderDone:"Done — {size} WebM ready to download.",
+videoReady:"Your video is ready. Press Download WebM to save it.",
+draftNeedTitle:"Add a title or script first, then save the draft",untitled:"Untitled project",
+draftSaved:"Draft saved in this browser",
+draftSaveFail:"Draft could not be saved (browser storage is full or blocked)",
+noDraftMatch:"No drafts match your search",noDrafts:"No saved drafts yet",
+trySearch:"Try a different search word.",
+noDraftsText:"Create a video and press Save draft — it will be listed here.",
+savedMeta:"Saved {when} · {w} words",load:"Load",delete:"Delete",
+draftLoaded:"Draft loaded — press Make scenes to rebuild scenes",draftDeleted:"Draft deleted",
+authErr_popupClosed:"Sign-in window was closed before finishing. Please try again.",
+authErr_cancelled:"Another sign-in window was already open. Please try again.",
+authErr_popupBlocked:"Your browser blocked the sign-in popup, so we are trying the redirect method instead.",
+authErr_unsupported:"Popup sign-in is not supported here, so we are trying the redirect method instead.",
+authErr_network:"Network problem during sign-in. Check your internet connection and try again.",
+authErr_unauthorizedDomain:"This website address is not authorized for Google sign-in yet. Please contact the site owner.",
+authErr_tooMany:"Too many sign-in attempts. Please wait a little and try again.",
+authErr_internal:"Google sign-in hit an internal error. Please try again.",
+authErr_disabled:"This account has been disabled.",
+authErr_credential:"This email is already registered with a different sign-in method.",
+authErr_generic:"Google sign-in failed. Please try again.",
+authSlow:"Sign-in check is taking too long. You can try signing in, or reload.",
+authNoFirebase:"Sign-in could not start because Firebase did not load. Check your connection and reload.",
+authUnavailable:"Sign-in is unavailable right now because Firebase did not load. Check your connection and reload.",
+cfChecking:"Checking saved Cloudflare settings…",
+cfBackendNotConnected:"Backend not connected yet — AI scene images are off until the NestMotion API is deployed and its URL is set.",
+cfNotConfigured:"Not configured — AI scene images are off. Save your own Cloudflare credentials to turn them on.",
+cfSavedNotTested:"Saved securely (Account ID {mask}) — not tested yet. Press Test connection.",
+cfConnected:"Connected (Account ID {mask}) — Cloudflare AI is ready.",
+cfTestFailedStatus:"Saved securely (Account ID {mask}) — last test failed. Press Test connection to retry.",
+cfEnterBoth:"Enter both the Account ID and the API token, then save.",
+cfInvalidAccount:"Cloudflare Account ID must be 32 hexadecimal characters.",
+cfSaving:"Saving securely…",cfSavedMsg:"Saved securely. Press Test connection to verify it.",
+cfTesting:"Testing connection…",cfConnectedMsg:"Connected — Cloudflare AI is ready.",
+cfRemoving:"Removing…",cfRemovedMsg:"Removed. AI scene images are off; scene art will be used.",
+cfSignInFirst:"Sign in with Google first, then save your Cloudflare credentials.",
+cfBackendUnreachable:"Could not reach the NestMotion backend: {msg}",
+err_unauthorized:"Sign in with Google again, then retry.",
+err_rate_limited:"Too many requests. Wait a minute and try again.",
+err_not_configured:"No Cloudflare credentials saved yet.",
+err_invalid_account_id:"Cloudflare Account ID must be 32 hexadecimal characters.",
+err_invalid_token:"That does not look like a Cloudflare API token. Paste the full token with no spaces.",
+err_cloudflare_test_failed:"Test failed. {msg}",
+err_cloudflare_generate_failed:"{msg}",
+err_cloudflare_no_image:"Cloudflare replied without a usable image.",
+err_decrypt_failed:"Saved credentials could not be read. Remove them and save again.",
+err_server_error:"Something went wrong on the NestMotion API. Try again shortly.",
+err_server_not_configured:"The NestMotion API is not fully configured yet.",
+err_auth_unavailable:"Sign-in verification is temporarily unavailable. Try again shortly."
+},
+bn:{
+docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
+checkingSignIn:"sign-in check হচ্ছে…",
+heroTitle:'আপনার script হবে <span class="grad">scene-সহ ভিডিও।</span>',
+heroLead:"script লিখুন, voice যোগ করুন — NestMotion Studio subtitle-সহ scene বানিয়ে দেবে, preview দেখে download করতে পারবেন, সরাসরি browser-এ।",
+feat1t:"Script থেকে scene",feat1d:"প্রতি বাক্যে আলাদা scene card হবে।",
+feat2t:"আপনার নিজের voice",feat2d:"MP3 বা WAV upload করুন, scene-এর সময় voice অনুযায়ী হবে।",
+feat3t:"Subtitle আপনার নিয়ন্ত্রণে",feat3d:"আকার, রং আর background — preview-তে সরাসরি বদলাবে।",
+feat4t:"WebM download",feat4d:"আপনার device-এই তৈরি হয়। বানাতে কিছু upload হয় না।",
+welcome:"NestMotion-এ স্বাগতম",signInHint:"studio খুলতে Google দিয়ে sign in করুন।",
+continueGoogle:"Google দিয়ে চালিয়ে যান",signingIn:"sign in হচ্ছে…",redirecting:"Google-এ নিয়ে যাচ্ছে…",
+authNote:"Google account শুধু sign-in-এর জন্য। Draft এই browser-এ থাকে; save করা Cloudflare তথ্য NestMotion backend-এ encrypted থাকে।",
+navOverview:"সারসংক্ষেপ",navCreate:"ভিডিও তৈরি",navProjects:"আমার প্রজেক্ট",navSettings:"সেটিংস",
+overviewLead:"script আর voice থেকে subtitle-সহ scene-ভিত্তিক ভিডিও বানান।",
+noProjects:"এখনো কোনো প্রজেক্ট নেই",noProjectsText:"Save করা draft My Projects-এ দেখা যাবে। এখনই প্রথম ভিডিও শুরু করুন।",
+createFirst:"প্রথম ভিডিও বানান",howItWorks:"কীভাবে কাজ করে",
+howSteps:"১. script লিখুন বা paste করুন।<br>২. voice upload করুন (MP3/WAV) — ঐচ্ছিক।<br>৩. <b>Scene বানাও</b> চাপলে scene ভাগ হবে।<br>৪. preview দেখে subtitle ঠিক করে render করে WebM download করুন।",
+honestNote:"সৎ কথা",
+honestText:"ভিডিও তৈরি আর render এই device-এর browser-এ real time-এ হয় — ৬০ সেকেন্ডের ভিডিও render হতে প্রায় ৬০ সেকেন্ড লাগে। Draft এই browser-এ থাকে। শুধু Settings-এ save করা Cloudflare তথ্য encrypted অবস্থায় NestMotion backend-এ যায়।",
+createLead:"script, voice, scene, subtitle — তারপর render।",
+projectTitle:"প্রজেক্টের নাম",projectTitlePh:"যেমন: আমার প্রথম NestMotion ভিডিও",
+aspectRatio:"ভিডিওর আকার",aspectWide:"16:9 চওড়া",aspectVertical:"9:16 লম্বা",aspectSquare:"1:1 বর্গ",
+resolution:"Resolution",script:"Script",
+scriptPh:"এখানে script লিখুন। প্রতি বাক্যে একটা scene হবে। উদাহরণ: আমার channel-এ স্বাগতম। আজ নতুন কিছু শিখব। চলুন শুরু করি!",
+clear:"মুছুন",voice:"Voice (ঐচ্ছিক)",
+voiceHint:"MP3 বা WAV upload করুন। Scene-এর সময় voice-এর দৈর্ঘ্য অনুযায়ী হবে, আর voice render করা ভিডিওতে মিশে যাবে।",
+voiceDropStrong:"voice file এখানে ছাড়ুন, অথবা click করে বাছুন",voiceDropSmall:"MP3 বা WAV · এই device-এই থাকে",
+remove:"সরান",scenes:"Scene গুলো",makeScenes:"Scene বানাও",
+scenesHint:"বাক্য অনুযায়ী script ভাগ হবে। Scene-এ click করলে preview দেখা যাবে।",
+noScenes:"এখনো scene নেই",noScenesText:"উপরে script লিখে Scene বানাও চাপুন।",
+subtitleSettings:"Subtitle-এর style",subtitleHint:"এগুলো preview subtitle-এ সরাসরি কাজ করবে।",
+subOnOff:"Subtitle চালু/বন্ধ",subSize:"Subtitle-এর আকার",subColour:"Subtitle-এর রং",subBg:"Background-এর ঘনত্ব",
+preview:"Preview",previewEmptyStrong:"preview এখানে দেখা যাবে",
+previewEmptyText:"script থেকে scene বানালে এখানে চলতে দেখা যাবে।",
+play:"চালান",pause:"থামান",renderVideo:"ভিডিও render করুন",saveDraft:"Draft save করুন",
+downloadWebm:"WebM download",rendering:"Render হচ্ছে…",
+renderHint:"Render browser-এ real time-এ হয় আর WebM file তৈরি হয়, voice upload থাকলে মিশে যায়। Render চলার সময় এই tab খোলা রাখুন।",
+projectsLead:"এই browser-এ save করা draft।",searchDrafts:"Draft খুঁজুন",searchPh:"নাম দিয়ে খুঁজুন…",
+settingsLead:"আপনার account আর ঐচ্ছিক AI scene ছবি।",
+cfTitle:"Cloudflare AI scene ছবি (ঐচ্ছিক)",
+cfHint:"নিজের Cloudflare Account ID আর API token দিলে Scene বানাও আপনার নিজের Cloudflare credit দিয়ে প্রতি scene-এর AI ছবি বানাবে (flux-1-schnell)। আপনার তথ্য HTTPS দিয়ে NestMotion backend-এ গিয়ে encrypted অবস্থায় থাকে — এই browser-এ কখনো নয়, আর token আর দেখানো হয় না। ছবি বানাতে ব্যর্থ হলে আসল error দেখানো হবে আর রঙিন scene art ব্যবহার হবে।",
+cfAccount:"Cloudflare Account ID",cfAccountPh:"আপনার Cloudflare Account ID",
+cfToken:"Cloudflare API token",cfTokenPh:"আপনার API token",
+cfSave:"নিরাপদে save করুন",cfTest:"Connection test করুন",cfRemove:"সরান",
+privacy:"Privacy",terms:"শর্তাবলি",about:"সম্পর্কে",contact:"যোগাযোগ",cookieSettings:"Cookie সেটিংস",
+cookieText:"Draft, ভাষা আর এই পছন্দ মনে রাখতে অল্প browser storage ব্যবহার করি। কিছু বিক্রি বা share করা হয় না। আমাদের",
+cookiePage:"page দেখুন।",decline:"না",accept:"ঠিক আছে",
+signedOut:"sign out হয়ে গেছে",signOut:"Sign out",account:"Account",nestmotionUser:"NestMotion ব্যবহারকারী",
+welcomeBack:"আবার স্বাগতম, {name}",welcomeStudio:"NestMotion Studio-তে স্বাগতম",
+signedInHint:"Google দিয়ে sign in করা। Draft এই browser-এ থাকে; save করা Cloudflare তথ্য backend-এ encrypted থাকে।",
+notSignedIn:"আপনি sign in করেননি। Settings খুলতে Google দিয়ে sign in করুন।",signInGoogle:"Google দিয়ে sign in করুন",
+charsWords:"{c} অক্ষর · {w} শব্দ",rendersAt:"render হবে",
+voiceNotAudio:"এই file MP3 বা WAV নয়। MP3 বা WAV voice file বাছুন।",
+readingDuration:"দৈর্ঘ্য পড়া হচ্ছে…",longWord:"লম্বা",durationUnreadable:"দৈর্ঘ্য পড়া যায়নি",
+voiceRemoved:"voice সরানো হয়েছে",
+scriptFirst:"আগে script লিখুন, তারপর Scene বানাও চাপুন।",
+noSentences:"script-এ বাক্য পাওয়া যায়নি। বাক্যের মাঝে দাঁড়ি/ফুলস্টপ দিন।",
+scenesReady:"{n}টি scene তৈরি",sceneWord:"Scene",previewScene:"Scene {n} preview",
+aiGenerating:"আপনার Cloudflare credit দিয়ে AI scene ছবি বানানো হচ্ছে…",
+aiFailed:"Scene {n}-এ AI ছবি হয়নি: {msg} — রঙিন scene art ব্যবহার হচ্ছে, আর AI call করা হয়নি।",
+aiReady:"AI scene ছবি তৈরি।",
+aiOff:"AI scene ছবি বন্ধ — Settings-এ Cloudflare তথ্য save করা নেই, তাই রঙিন scene art ব্যবহার হচ্ছে।",
+aiBackendOff:"AI scene ছবি বন্ধ — NestMotion backend এখনো চালু হয়নি, তাই রঙিন scene art ব্যবহার হচ্ছে।",
+renderUnsupported:"এই browser ভিডিও record করতে পারে না (MediaRecorder নেই)। নতুন Chrome বা Edge ব্যবহার করুন।",
+voiceMixFailed:"voice মেশানো যায়নি ({msg})। voice ছাড়া render হচ্ছে।",
+recordingFailed:"Recording শুরু হয়নি: {msg}",
+renderingPct:"Render হচ্ছে… {pct}% ({t} / {total}) — এই tab খোলা রাখুন।",
+renderDone:"শেষ — {size} WebM download-এর জন্য তৈরি।",
+videoReady:"ভিডিও তৈরি। Download WebM চেপে save করুন।",
+draftNeedTitle:"আগে নাম বা script দিন, তারপর draft save করুন",untitled:"নাম ছাড়া প্রজেক্ট",
+draftSaved:"Draft এই browser-এ save হয়েছে",
+draftSaveFail:"Draft save হয়নি (browser storage ভরা বা বন্ধ)",
+noDraftMatch:"খোঁজার সঙ্গে মেলে এমন draft নেই",noDrafts:"এখনো save করা draft নেই",
+trySearch:"অন্য শব্দ দিয়ে খুঁজুন।",
+noDraftsText:"ভিডিও বানিয়ে Draft save করুন চাপুন — এখানে দেখা যাবে।",
+savedMeta:"Save: {when} · {w} শব্দ",load:"খুলুন",delete:"মুছুন",
+draftLoaded:"Draft খোলা হয়েছে — scene আবার বানাতে Scene বানাও চাপুন",draftDeleted:"Draft মোছা হয়েছে",
+authErr_popupClosed:"sign-in window শেষ হওয়ার আগেই বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।",
+authErr_cancelled:"আরেকটা sign-in window খোলা ছিল। আবার চেষ্টা করুন।",
+authErr_popupBlocked:"browser sign-in popup আটকে দিয়েছে, তাই redirect দিয়ে চেষ্টা হচ্ছে।",
+authErr_unsupported:"এখানে popup sign-in চলবে না, তাই redirect দিয়ে চেষ্টা হচ্ছে।",
+authErr_network:"sign-in-এর সময় internet সমস্যা। connection check করে আবার চেষ্টা করুন।",
+authErr_unauthorizedDomain:"এই website-এর ঠিকানা এখনো Google sign-in-এর জন্য অনুমোদিত নয়। site-এর মালিককে জানান।",
+authErr_tooMany:"অনেকবার sign-in চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।",
+authErr_internal:"Google sign-in-এ ভেতরের error হয়েছে। আবার চেষ্টা করুন।",
+authErr_disabled:"এই account বন্ধ করা হয়েছে।",
+authErr_credential:"এই email অন্য sign-in পদ্ধতিতে registered।",
+authErr_generic:"Google sign-in হয়নি। আবার চেষ্টা করুন।",
+authSlow:"sign-in check-এ দেরি হচ্ছে। sign in চেষ্টা করুন অথবা reload করুন।",
+authNoFirebase:"Firebase load না হওয়ায় sign-in শুরু হয়নি। connection check করে reload করুন।",
+authUnavailable:"Firebase load না হওয়ায় এখন sign-in পাওয়া যাচ্ছে না। connection check করে reload করুন।",
+cfChecking:"save করা Cloudflare সেটিংস check হচ্ছে…",
+cfBackendNotConnected:"Backend এখনো চালু হয়নি — NestMotion API deploy করে তার URL বসালে AI scene ছবি চালু হবে।",
+cfNotConfigured:"সেট করা নেই — AI scene ছবি বন্ধ। চালু করতে নিজের Cloudflare তথ্য save করুন।",
+cfSavedNotTested:"নিরাপদে save হয়েছে (Account ID {mask}) — এখনো test হয়নি। Connection test করুন চাপুন।",
+cfConnected:"Connected (Account ID {mask}) — Cloudflare AI তৈরি।",
+cfTestFailedStatus:"নিরাপদে save হয়েছে (Account ID {mask}) — শেষ test ব্যর্থ হয়েছে। আবার Connection test করুন চাপুন।",
+cfEnterBoth:"Account ID আর API token দুটোই দিয়ে save করুন।",
+cfInvalidAccount:"Cloudflare Account ID ৩২ অক্ষরের hexadecimal হতে হবে।",
+cfSaving:"নিরাপদে save হচ্ছে…",cfSavedMsg:"নিরাপদে save হয়েছে। যাচাই করতে Connection test করুন চাপুন।",
+cfTesting:"Connection test হচ্ছে…",cfConnectedMsg:"Connected — Cloudflare AI তৈরি।",
+cfRemoving:"সরানো হচ্ছে…",cfRemovedMsg:"সরানো হয়েছে। AI scene ছবি বন্ধ; scene art ব্যবহার হবে।",
+cfSignInFirst:"আগে Google দিয়ে sign in করুন, তারপর Cloudflare তথ্য save করুন।",
+cfBackendUnreachable:"NestMotion backend-এ পৌঁছানো যায়নি: {msg}",
+err_unauthorized:"Google দিয়ে আবার sign in করে চেষ্টা করুন।",
+err_rate_limited:"অনেক request হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন।",
+err_not_configured:"এখনো Cloudflare তথ্য save করা নেই।",
+err_invalid_account_id:"Cloudflare Account ID ৩২ অক্ষরের hexadecimal হতে হবে।",
+err_invalid_token:"এটা Cloudflare API token মনে হচ্ছে না। পুরো token ফাঁক ছাড়া paste করুন।",
+err_cloudflare_test_failed:"Test ব্যর্থ হয়েছে। {msg}",
+err_cloudflare_generate_failed:"{msg}",
+err_cloudflare_no_image:"Cloudflare ব্যবহারযোগ্য ছবি পাঠায়নি।",
+err_decrypt_failed:"save করা তথ্য পড়া যায়নি। সরিয়ে আবার save করুন।",
+err_server_error:"NestMotion API-তে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।",
+err_server_not_configured:"NestMotion API এখনো পুরোপুরি সেট করা হয়নি।",
+err_auth_unavailable:"sign-in যাচাই এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।"
+}};
+var LANG="en";
+try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
+function t(key,vars){
+  var str=(I18N[LANG]&&I18N[LANG][key])||I18N.en[key]||key;
+  if(vars)Object.keys(vars).forEach(function(k){str=str.split("{"+k+"}").join(String(vars[k]))});
+  return str;
+}
+function applyLang(full){
+  document.documentElement.lang=LANG;
+  document.title=t("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"))});
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){el.innerHTML=t(el.getAttribute("data-i18n-html"))});
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){el.placeholder=t(el.getAttribute("data-i18n-ph"))});
+  document.querySelectorAll("[data-lang-select]").forEach(function(el){el.value=LANG;el.setAttribute("aria-label",t("language"))});
+  var tt=$("topbarTitle");if(tt&&typeof TITLES!=="undefined")tt.textContent=t(TITLES[state.view]||"navOverview");
+  var pl=$("playLabel");if(pl)pl.textContent=t(state.playing?"pause":"play");
+  if(full){
+    if(typeof renderUser==="function")renderUser();
+    if(typeof renderProjects==="function")renderProjects();
+    if(typeof renderSceneCards==="function")renderSceneCards();
+    if(typeof updateScriptCount==="function")updateScriptCount();
+    if(typeof sizePreview==="function")sizePreview();
+    if(typeof renderCfStatus==="function")renderCfStatus();
+  }
+}
+document.querySelectorAll("[data-lang-select]").forEach(function(sel){
+  sel.addEventListener("change",function(){
+    LANG=sel.value==="bn"?"bn":"en";
+    try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}
+    applyLang(true);
+  });
+});
+applyLang(false);
 var RETURN_KEY="nestmotion-return-route";
 function storedReturn(){try{var v=sessionStorage.getItem(RETURN_KEY);return VIEWS.indexOf(v)>=0?v:null}catch(e){return null}}
 function setPending(view){state.pendingRoute=VIEWS.indexOf(view)>=0?view:null;try{if(state.pendingRoute)sessionStorage.setItem(RETURN_KEY,state.pendingRoute);else sessionStorage.removeItem(RETURN_KEY)}catch(e){}}
@@ -481,7 +755,7 @@ function showApp(view){
   $("authView").classList.add("hidden");$("authFooter").classList.add("hidden");$("appView").classList.remove("hidden");
   VIEWS.forEach(function(v){$("view-"+v).classList.toggle("active",v===view)});
   document.querySelectorAll("[data-nav]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-nav")===view)});
-  $("topbarTitle").textContent=TITLES[view];
+  $("topbarTitle").textContent=t(TITLES[view]);
   document.body.classList.remove("drawer-open");
   if(view==="projects")renderProjects();
   if(view==="settings")renderSettings();
@@ -502,26 +776,26 @@ var auth=null;
 function authErrorMessage(e){
   var code=(e&&e.code)||"";
   var map={
-    "auth/popup-closed-by-user":"Sign-in window was closed before finishing. Please try again. (sign-in window বন্ধ হয়ে গেছে, আবার চেষ্টা করুন।)",
-    "auth/cancelled-popup-request":"Another sign-in window was already open. Please try again. (আরেকটা sign-in window খোলা ছিল, আবার চেষ্টা করুন।)",
-    "auth/popup-blocked":"Your browser blocked the sign-in popup, so we are trying the redirect method instead. (browser popup আটকে দিয়েছে, redirect দিয়ে চেষ্টা হচ্ছে।)",
-    "auth/operation-not-supported-in-this-environment":"Popup sign-in is not supported here, so we are trying the redirect method instead. (এখানে popup চলবে না, redirect দিয়ে চেষ্টা হচ্ছে।)",
-    "auth/network-request-failed":"Network problem during sign-in. Check your internet connection and try again. (internet সমস্যা, connection check করে আবার চেষ্টা করুন।)",
-    "auth/unauthorized-domain":"This website address is not authorized for Google sign-in yet. Please contact the site owner. (এই ঠিকানা sign-in-এর জন্য অনুমোদিত নয়।)",
-    "auth/too-many-requests":"Too many sign-in attempts. Please wait a little and try again. (অনেকবার চেষ্টা হয়েছে, একটু পরে আবার চেষ্টা করুন।)",
-    "auth/internal-error":"Google sign-in hit an internal error. Please try again. (sign-in-এ ভেতরের error হয়েছে, আবার চেষ্টা করুন।)",
-    "auth/user-disabled":"This account has been disabled. (এই account বন্ধ করা হয়েছে।)",
-    "auth/account-exists-with-different-credential":"This email is already registered with a different sign-in method. (এই email অন্য পদ্ধতিতে registered।)"
+    "auth/popup-closed-by-user":"authErr_popupClosed",
+    "auth/cancelled-popup-request":"authErr_cancelled",
+    "auth/popup-blocked":"authErr_popupBlocked",
+    "auth/operation-not-supported-in-this-environment":"authErr_unsupported",
+    "auth/network-request-failed":"authErr_network",
+    "auth/unauthorized-domain":"authErr_unauthorizedDomain",
+    "auth/too-many-requests":"authErr_tooMany",
+    "auth/internal-error":"authErr_internal",
+    "auth/user-disabled":"authErr_disabled",
+    "auth/account-exists-with-different-credential":"authErr_credential"
   };
-  if(map[code])return map[code];
-  return "Google sign-in failed. Please try again. (sign-in হয়নি, আবার চেষ্টা করুন।)"+(code?" ["+code+"]":"");
+  if(map[code])return t(map[code]);
+  return t("authErr_generic")+(code?" ["+code+"]":"");
 }
 function setAuthBusy(busy,label){
   state.authBusy=busy;
   var btn=$("googleSignInBtn");
   if(btn){btn.disabled=busy;btn.setAttribute("aria-busy",busy?"true":"false")}
   var lab=$("googleSignInLabel");
-  if(lab)lab.textContent=busy?(label||"Signing in…"):"Continue with Google";
+  if(lab)lab.textContent=busy?t(label||"signingIn"):t("continueGoogle");
   document.querySelectorAll("#sideSignOutBtn,#settingsSignOutBtn").forEach(function(b){b.disabled=busy});
 }
 function finishAuthReady(){
@@ -554,14 +828,14 @@ if(auth){
   });
   setTimeout(function(){
     if(!state.authReady){
-      showMsg("authError","Sign-in check is taking too long. You can try signing in, or reload. (sign-in check-এ দেরি হচ্ছে, sign in চেষ্টা করুন অথবা reload করুন।)","warn");
+      showMsg("authError",t("authSlow"),"warn");
       finishAuthReady();
     }
   },12000);
 }else{
   state.authReady=true;
   hideLoading();
-  showMsg("authError","Sign-in could not start because Firebase did not load. Check your connection and reload. (Firebase load হয়নি, connection check করে reload করুন।)","err");
+  showMsg("authError",t("authNoFirebase"),"err");
 }
 function googleProvider(){
   var provider=new firebase.auth.GoogleAuthProvider();
@@ -571,8 +845,8 @@ function googleProvider(){
 $("googleSignInBtn").addEventListener("click",function(){
   if(state.authBusy)return;
   showMsg("authError","");
-  if(!auth){showMsg("authError","Sign-in is unavailable right now because Firebase did not load. Check your connection and reload. (Firebase load হয়নি, reload করুন।)","err");return}
-  setAuthBusy(true,"Signing in…");
+  if(!auth){showMsg("authError",t("authUnavailable"),"err");return}
+  setAuthBusy(true,"signingIn");
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){}).then(function(){
     return auth.signInWithPopup(googleProvider());
   }).then(function(result){
@@ -586,7 +860,7 @@ $("googleSignInBtn").addEventListener("click",function(){
     var code=(e&&e.code)||"";
     if(code==="auth/popup-blocked"||code==="auth/operation-not-supported-in-this-environment"){
       showMsg("authError",authErrorMessage(e),"warn");
-      setAuthBusy(true,"Redirecting to Google…");
+      setAuthBusy(true,"redirecting");
       auth.signInWithRedirect(googleProvider()).catch(function(e2){
         setAuthBusy(false);
         showMsg("authError",authErrorMessage(e2),"err");
@@ -602,7 +876,7 @@ function signOut(){
   setAuthBusy(true);
   function done(){
     state.user=null;setPending(null);renderUser();setAuthBusy(false);
-    replaceRoute("auth");showAuth();toast("Signed out (sign out হয়ে গেছে)");
+    replaceRoute("auth");showAuth();toast(t("signedOut"));
   }
   if(auth&&auth.currentUser){
     auth.signOut().then(done).catch(function(e){
@@ -614,13 +888,13 @@ function signOut(){
 function renderUser(){
   var u=state.user,side=$("sideUser");
   if(u){
-    var name=u.displayName||"NestMotion user",email=u.email||"";
+    var name=u.displayName||t("nestmotionUser"),email=u.email||"";
     var photo=u.photoURL?'<img src="'+esc(u.photoURL)+'" alt="" referrerpolicy="no-referrer">':'<img alt="" src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 40 40\'%3E%3Crect width=\'40\' height=\'40\' fill=\'%23171E2B\'/%3E%3Ccircle cx=\'20\' cy=\'15\' r=\'7\' fill=\'%238B7CFF\'/%3E%3Cpath d=\'M6 38a14 14 0 0 1 28 0z\' fill=\'%235CC8FF\'/%3E%3C/svg%3E">';
-    side.innerHTML='<div class="user-row">'+photo+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div><button type="button" class="btn" id="sideSignOutBtn">Sign out</button>';
-    $("welcomeTitle").textContent="Welcome back, "+name.split(" ")[0];
+    side.innerHTML='<div class="user-row">'+photo+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div><button type="button" class="btn" id="sideSignOutBtn">'+t("signOut")+'</button>';
+    $("welcomeTitle").textContent=t("welcomeBack",{name:name.split(" ")[0]});
   }else{
     side.innerHTML="";
-    $("welcomeTitle").textContent="Welcome to NestMotion Studio";
+    $("welcomeTitle").textContent=t("welcomeStudio");
   }
   var so=$("sideSignOutBtn");if(so)so.addEventListener("click",signOut);
   renderSettings();
@@ -648,14 +922,14 @@ function sizePreview(){
   var d=dimsFor(state.aspect,720),cv=$("previewCanvas");
   cv.width=d.w;cv.height=d.h;
   $("previewBox").style.maxWidth=state.aspect==="9:16"?"340px":(state.aspect==="1:1"?"460px":"100%");
-  $("previewMeta").textContent=state.aspect+" · "+state.res+"p · renders at "+dimsFor(state.aspect,state.res).w+"×"+dimsFor(state.aspect,state.res).h;
+  $("previewMeta").textContent=state.aspect+" · "+state.res+"p · "+t("rendersAt")+" "+dimsFor(state.aspect,state.res).w+"×"+dimsFor(state.aspect,state.res).h;
 }
 
 /* ---------- Script ---------- */
 function updateScriptCount(){
-  var t=$("scriptInput").value;
-  var words=t.trim()?t.trim().split(/\s+/).length:0;
-  $("scriptCount").textContent=t.length+" characters · "+words+" words";
+  var txt=$("scriptInput").value;
+  var words=txt.trim()?txt.trim().split(/\s+/).length:0;
+  $("scriptCount").textContent=t("charsWords",{c:txt.length,w:words});
 }
 $("scriptInput").addEventListener("input",updateScriptCount);
 $("clearScriptBtn").addEventListener("click",function(){$("scriptInput").value="";updateScriptCount();$("scriptInput").focus()});
@@ -670,19 +944,19 @@ voiceInput.addEventListener("change",function(){if(this.files&&this.files[0])set
 function setVoice(file){
   showMsg("voiceError","");
   var okType=/\.(mp3|wav)$/i.test(file.name)||/^audio\/(mpeg|wav|x-wav|wave)$/.test(file.type||"");
-  if(!okType){showMsg("voiceError","That file is not an MP3 or WAV. Please choose an MP3 or WAV voice file.","err");return}
+  if(!okType){showMsg("voiceError",t("voiceNotAudio"),"err");return}
   clearVoice();
   state.voiceFile=file;state.voiceUrl=URL.createObjectURL(file);state.voiceDuration=0;
   $("voiceName").textContent=file.name;
-  $("voiceMeta").textContent=fmtSize(file.size)+" · reading duration…";
+  $("voiceMeta").textContent=fmtSize(file.size)+" · "+t("readingDuration");
   $("voiceFileWrap").classList.remove("hidden");
   var a=new Audio();a.preload="metadata";
   a.onloadedmetadata=function(){
     state.voiceDuration=isFinite(a.duration)?a.duration:0;
-    $("voiceMeta").textContent=fmtSize(file.size)+" · "+fmtTime(state.voiceDuration)+" long";
+    $("voiceMeta").textContent=fmtSize(file.size)+" · "+fmtTime(state.voiceDuration)+" "+t("longWord");
     if(state.scenes.length)retimeScenes();
   };
-  a.onerror=function(){$("voiceMeta").textContent=fmtSize(file.size)+" · duration could not be read"};
+  a.onerror=function(){$("voiceMeta").textContent=fmtSize(file.size)+" · "+t("durationUnreadable")};
   a.src=state.voiceUrl;
 }
 function clearVoice(){
@@ -690,7 +964,7 @@ function clearVoice(){
   state.voiceFile=null;state.voiceUrl=null;state.voiceDuration=0;
   $("voiceFileWrap").classList.add("hidden");
 }
-$("voiceRemoveBtn").addEventListener("click",function(){clearVoice();if(state.scenes.length)retimeScenes();toast("Voice removed")});
+$("voiceRemoveBtn").addEventListener("click",function(){clearVoice();if(state.scenes.length)retimeScenes();toast(t("voiceRemoved"))});
 
 /* ---------- Scenes ---------- */
 function splitSentences(text){
@@ -707,14 +981,14 @@ function retimeScenes(){
 $("makeScenesBtn").addEventListener("click",function(){
   var text=$("scriptInput").value.trim();
   showMsg("sceneMsg","");
-  if(!text){showMsg("sceneMsg","Write your script first, then press Scene বানাও. (আগে script লিখুন।)","warn");$("scriptInput").focus();return}
+  if(!text){showMsg("sceneMsg",t("scriptFirst"),"warn");$("scriptInput").focus();return}
   var sentences=splitSentences(text);
-  if(!sentences.length){showMsg("sceneMsg","No sentences found in the script. Add a full stop between sentences.","warn");return}
+  if(!sentences.length){showMsg("sceneMsg",t("noSentences"),"warn");return}
   stopPlayback();
   state.scenes=sentences.map(function(t){return{text:t,duration:4,image:null,imgEl:null}});
   state.selected=0;state.playOffset=0;
   retimeScenes();
-  toast(sentences.length+" scene"+(sentences.length===1?"":"s")+" ready");
+  toast(t("scenesReady",{n:sentences.length}));
   maybeGenerateAiImages();
 });
 function totalDuration(){return state.scenes.reduce(function(n,s){return n+s.duration},0)}
@@ -725,9 +999,9 @@ function renderSceneCards(){
   $("previewEmpty").classList.toggle("hidden",has);
   $("playBtn").disabled=!has;$("renderBtn").disabled=!has||state.rendering;
   grid.innerHTML=state.scenes.map(function(s,i){
-    return '<button type="button" class="scene-card'+(i===state.selected?" selected":"")+'" data-scene="'+i+'" aria-label="Preview scene '+(i+1)+'">'
+    return '<button type="button" class="scene-card'+(i===state.selected?" selected":"")+'" data-scene="'+i+'" aria-label="'+esc(t("previewScene",{n:i+1}))+'">'
       +(s.image?'<img class="sc-img" src="'+s.image+'" alt="">':"")
-      +'<span class="sc-top"><span class="scene-num">Scene '+(i+1)+'</span><span class="scene-dur">'+s.duration.toFixed(1)+'s</span></span>'
+      +'<span class="sc-top"><span class="scene-num">'+t("sceneWord")+' '+(i+1)+'</span><span class="scene-dur">'+s.duration.toFixed(1)+'s</span></span>'
       +'<p>'+esc(s.text)+'</p></button>';
   }).join("");
   grid.querySelectorAll("[data-scene]").forEach(function(b){
@@ -739,44 +1013,87 @@ function renderSceneCards(){
   });
 }
 
-/* Cloudflare AI images (optional, user's own key) */
-var CF_ACC="nestmotion-cf-account",CF_TOK="nestmotion-cf-token";
-function cfCreds(){try{return{acc:localStorage.getItem(CF_ACC)||"",tok:localStorage.getItem(CF_TOK)||""}}catch(e){return{acc:"",tok:""}}}
+/* Cloudflare AI images via NestMotion backend (Phase 03).
+   Credentials live encrypted on the backend, never in this browser. */
+var API_BASE="https://nestmotion-api.nestmotion.workers.dev";
+var API_CONFIGURED=API_BASE.indexOf("PLACEHOLDER")<0;
+try{localStorage.removeItem("nestmotion-cf-account");localStorage.removeItem("nestmotion-cf-token")}catch(e){}
+async function apiFetch(path,opts){
+  opts=opts||{};
+  if(!API_CONFIGURED)throw new Error(t("cfBackendNotConnected"));
+  var user=state.user||(auth&&auth.currentUser);
+  if(!user)throw new Error(t("cfSignInFirst"));
+  var idToken=await user.getIdToken();
+  var res;
+  try{
+    res=await fetch(API_BASE+path,{
+      method:opts.method||"GET",
+      headers:{"Authorization":"Bearer "+idToken,"Content-Type":"application/json"},
+      body:opts.body?JSON.stringify(opts.body):undefined
+    });
+  }catch(e){throw new Error(t("cfBackendUnreachable",{msg:(e&&e.message?e.message:e)}))}
+  var data=null;
+  try{data=await res.json()}catch(e){}
+  if(!res.ok){
+    var code=data&&data.error;
+    var key=code?"err_"+code:null;
+    if(key&&(I18N[LANG][key]||I18N.en[key]))
+      throw new Error(t(key,{msg:(data&&data.message)||""}));
+    throw new Error((data&&data.message)||("HTTP "+res.status));
+  }
+  return data||{};
+}
+function setCfStatus(data){
+  state.cf={configured:!!(data&&data.configured),
+    accountMasked:(data&&data.accountMasked)||null,
+    tested:data&&data.tested!==undefined?data.tested:null,
+    testedAt:(data&&data.testedAt)||null,checked:true};
+  renderCfStatus();
+}
+function renderCfStatus(){
+  var note=document.getElementById("cfSavedNote");if(!note)return;
+  var cf=state.cf;
+  if(!API_CONFIGURED)note.textContent=t("cfBackendNotConnected");
+  else if(!cf.checked)note.textContent=t("cfChecking");
+  else if(!cf.configured)note.textContent=t("cfNotConfigured");
+  else if(cf.tested===true)note.textContent=t("cfConnected",{mask:cf.accountMasked||""});
+  else if(cf.tested===false)note.textContent=t("cfTestFailedStatus",{mask:cf.accountMasked||""});
+  else note.textContent=t("cfSavedNotTested",{mask:cf.accountMasked||""});
+  var save=document.getElementById("cfSaveBtn"),test=document.getElementById("cfTestBtn"),rem=document.getElementById("cfRemoveBtn");
+  if(save)save.disabled=state.cfBusy;
+  if(test)test.disabled=state.cfBusy||!API_CONFIGURED||!cf.configured;
+  if(rem)rem.disabled=state.cfBusy||!API_CONFIGURED||!cf.configured;
+}
+async function refreshCfStatus(){
+  if(!API_CONFIGURED||!state.user){renderCfStatus();return}
+  try{setCfStatus(await apiFetch("/config/status"))}
+  catch(e){state.cf.checked=true;renderCfStatus();showMsg("cfMsg",e.message,"err")}
+}
 async function maybeGenerateAiImages(){
-  var c=cfCreds();
-  if(!c.acc||!c.tok||!state.scenes.length)return;
-  showMsg("sceneMsg","Generating AI scene images with your Cloudflare key…","warn");
+  if(!state.scenes.length)return;
+  if(!API_CONFIGURED){showMsg("sceneMsg",t("aiBackendOff"),"warn");return}
+  var status;
+  try{status=await apiFetch("/config/status");setCfStatus(status)}
+  catch(e){showMsg("sceneMsg",t("aiFailed",{n:1,msg:e.message}),"err");return}
+  if(!status.configured){showMsg("sceneMsg",t("aiOff"),"warn");return}
+  showMsg("sceneMsg",t("aiGenerating"),"warn");
   for(var i=0;i<state.scenes.length;i++){
     try{
-      var res=await fetch("https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(c.acc)+"/ai/run/@cf/black-forest-labs/flux-1-schnell",{
-        method:"POST",
-        headers:{"Authorization":"Bearer "+c.tok,"Content-Type":"application/json"},
-        body:JSON.stringify({prompt:"Cinematic illustration, no text: "+state.scenes[i].text.slice(0,300),steps:4})
-      });
-      if(!res.ok){
-        var body="";try{body=await res.text()}catch(e){}
-        throw new Error("Cloudflare returned HTTP "+res.status+(body?": "+body.slice(0,300):""));
-      }
-      var ct=res.headers.get("content-type")||"";
-      var dataUrl=null;
-      if(ct.indexOf("application/json")>-1){
-        var j=await res.json();
-        var b64=j&&j.result&&j.result.image;
-        if(!b64)throw new Error("Cloudflare reply had no image: "+JSON.stringify(j).slice(0,300));
-        dataUrl="data:image/jpeg;base64,"+b64;
-      }else{
-        var blob=await res.blob();
-        dataUrl=await new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=reject;r.readAsDataURL(blob)});
-      }
+      var data=await apiFetch("/generate",{method:"POST",body:{
+        prompt:"Cinematic illustration, no text: "+state.scenes[i].text.slice(0,300)}});
+      var b64=data&&data.image;
+      if(!b64||!/^[A-Za-z0-9+/]+={0,2}$/.test(b64))
+        throw new Error(t("err_cloudflare_no_image"));
+      var dataUrl="data:"+((data.contentType&&data.contentType.indexOf("image/")===0)?data.contentType:"image/jpeg")+";base64,"+b64;
       state.scenes[i].image=dataUrl;
       var img=new Image();img.onload=function(){drawPreview()};img.src=dataUrl;state.scenes[i].imgEl=img;
       renderSceneCards();drawPreview();
     }catch(err){
-      showMsg("sceneMsg","AI image failed on scene "+(i+1)+": "+(err&&err.message?err.message:err)+" — colourful scene art is used instead, and no more AI calls were made.","err");
+      showMsg("sceneMsg",t("aiFailed",{n:i+1,msg:(err&&err.message?err.message:err)}),"err");
       return;
     }
   }
-  showMsg("sceneMsg","AI scene images are ready.","ok");
+  showMsg("sceneMsg",t("aiReady"),"ok");
 }
 
 /* ---------- Subtitle settings ---------- */
@@ -834,7 +1151,7 @@ function drawScene(ctx,w,h,index,progress){
     ctx.fillStyle="rgba(245,246,250,0.75)";
     ctx.font="600 "+Math.max(13,Math.min(w,h)*0.026)+"px Inter, sans-serif";
     ctx.textAlign="left";
-    ctx.fillText("SCENE "+(index+1)+" / "+state.scenes.length,w*0.045,h*0.075);
+    ctx.fillText(t("sceneWord").toUpperCase()+" "+(index+1)+" / "+state.scenes.length,w*0.045,h*0.075);
   }
 }
 function drawSubtitleOnCanvas(ctx,w,h,text){
@@ -888,7 +1205,7 @@ function startPlayback(){
   var total=totalDuration();
   if(state.playOffset>=total-0.05)state.playOffset=0;
   state.playing=true;state.playStart=performance.now()-state.playOffset*1000;
-  $("playLabel").textContent="Pause";
+  $("playLabel").textContent=t("pause");
   $("playIcon").innerHTML='<rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/>';
   if(state.voiceUrl){
     if(!previewAudio)previewAudio=new Audio();
@@ -918,7 +1235,7 @@ function stopPlayback(keepOffset){
   state.playing=false;cancelAnimationFrame(state.raf);
   if(!keepOffset&&state.playOffset>=totalDuration())state.playOffset=0;
   if(previewAudio){previewAudio.pause()}
-  $("playLabel").textContent="Play";
+  $("playLabel").textContent=t("play");
   $("playIcon").innerHTML='<path d="M7 4.5v15l13-7.5z"/>';
   drawPreview();
 }
@@ -928,7 +1245,7 @@ $("renderBtn").addEventListener("click",renderVideo);
 async function renderVideo(){
   if(!state.scenes.length||state.rendering)return;
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
-    showMsg("renderMsg","This browser cannot record video (MediaRecorder is unavailable). Please try a recent Chrome or Edge.","err");return;
+    showMsg("renderMsg",t("renderUnsupported"),"err");return;
   }
   stopPlayback();showMsg("renderMsg","");
   state.rendering=true;$("renderBtn").disabled=true;$("playBtn").disabled=true;
@@ -951,14 +1268,14 @@ async function renderVideo(){
       src.start();
     }
   }catch(e){
-    showMsg("renderMsg","Voice could not be mixed in ("+(e&&e.message?e.message:e)+"). Rendering without voice.","warn");
+    showMsg("renderMsg",t("voiceMixFailed",{msg:(e&&e.message?e.message:e)}),"warn");
   }
   var mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(function(m){return MediaRecorder.isTypeSupported(m)})||"";
   var rec;
   try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined)}
   catch(e){
     state.rendering=false;$("renderBtn").disabled=false;$("playBtn").disabled=false;
-    showMsg("renderMsg","Recording could not start: "+e.message,"err");return;
+    showMsg("renderMsg",t("recordingFailed",{msg:e.message}),"err");return;
   }
   var chunks=[];
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
@@ -971,7 +1288,7 @@ async function renderVideo(){
       var pct=Math.min(100,t/total*100);
       $("renderProgressFill").style.width=pct+"%";
       $("renderProgress").setAttribute("aria-valuenow",Math.round(pct));
-      $("renderStatus").textContent="Rendering… "+Math.round(pct)+"% ("+fmtTime(t)+" / "+fmtTime(total)+") — keep this tab open.";
+      $("renderStatus").textContent=t("renderingPct",{pct:Math.round(pct),t:fmtTime(t),total:fmtTime(total)});
       if(t>=total){resolve();return}
       var at=sceneAtTime(t);
       drawScene(ctx,d.w,d.h,at.index,t);
@@ -986,8 +1303,8 @@ async function renderVideo(){
   var url=URL.createObjectURL(blob);
   var title=($("projectTitle").value.trim()||"nestmotion-video").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").toLowerCase()||"nestmotion-video";
   var link=$("downloadLink");link.href=url;link.download=title+".webm";link.classList.add("show");
-  $("renderStatus").textContent="Done — "+fmtSize(blob.size)+" WebM ready to download.";
-  showMsg("renderMsg","Your video is ready. Press Download WebM to save it.","ok");
+  $("renderStatus").textContent=t("renderDone",{size:fmtSize(blob.size)});
+  showMsg("renderMsg",t("videoReady"),"ok");
   state.rendering=false;$("renderBtn").disabled=false;$("playBtn").disabled=false;
   drawPreview();
 }
@@ -1001,11 +1318,11 @@ function saveDrafts(list){try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(lis
 document.getElementById("saveDraftBtn").addEventListener("click",function(){
   var title=document.getElementById("projectTitle").value.trim();
   var script=document.getElementById("scriptInput").value;
-  if(!title&&!script.trim()){toast("Add a title or script first, then save the draft");return}
+  if(!title&&!script.trim()){toast(t("draftNeedTitle"));return}
   var list=loadDrafts();
-  list.unshift({id:Date.now().toString(36),title:title||"Untitled project",script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString()});
-  if(saveDrafts(list))toast("Draft saved in this browser");
-  else toast("Draft could not be saved (browser storage is full or blocked)");
+  list.unshift({id:Date.now().toString(36),title:title||t("untitled"),script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString()});
+  if(saveDrafts(list))toast(t("draftSaved"));
+  else toast(t("draftSaveFail"));
 });
 function renderProjects(){
   var q=(document.getElementById("projectSearch").value||"").trim().toLowerCase();
@@ -1014,16 +1331,16 @@ function renderProjects(){
   var empty=document.getElementById("projectsEmpty"),wrap=document.getElementById("projectList");
   empty.classList.toggle("hidden",list.length>0);
   if(!list.length){
-    document.getElementById("projectsEmptyTitle").textContent=all.length?"No drafts match your search":"No saved drafts yet";
-    document.getElementById("projectsEmptyText").textContent=all.length?"Try a different search word.":"Create a video and press Save draft — it will be listed here.";
+    document.getElementById("projectsEmptyTitle").textContent=all.length?t("noDraftMatch"):t("noDrafts");
+    document.getElementById("projectsEmptyText").textContent=all.length?t("trySearch"):t("noDraftsText");
   }
   wrap.innerHTML=list.map(function(d){
     var when="";try{when=new Date(d.date).toLocaleString()}catch(e){}
     var words=d.script&&d.script.trim()?d.script.trim().split(/\s+/).length:0;
-    return '<div class="proj-row"><div class="pi"><b>'+esc(d.title)+'</b><span>Saved '+esc(when)+' · '+words+' words</span></div>'
+    return '<div class="proj-row"><div class="pi"><b>'+esc(d.title)+'</b><span>'+esc(t("savedMeta",{when:when,w:words}))+'</span></div>'
       +'<span class="badge">'+esc(d.aspect||"16:9")+'</span>'
-      +'<button type="button" class="btn" data-load="'+esc(d.id)+'">Load</button>'
-      +'<button type="button" class="btn danger" data-del="'+esc(d.id)+'">Delete</button></div>';
+      +'<button type="button" class="btn" data-load="'+esc(d.id)+'">'+t("load")+'</button>'
+      +'<button type="button" class="btn danger" data-del="'+esc(d.id)+'">'+t("delete")+'</button></div>';
   }).join("");
   wrap.querySelectorAll("[data-load]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -1038,61 +1355,69 @@ function renderProjects(){
         document.querySelectorAll("#resSeg button").forEach(function(x){x.setAttribute("aria-pressed",parseInt(x.getAttribute("data-res"),10)===d.res?"true":"false")});}
       state.scenes=[];state.selected=0;state.playOffset=0;
       renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
-      go("create");toast("Draft loaded — press Scene বানাও to rebuild scenes");
+      go("create");toast(t("draftLoaded"));
     });
   });
   wrap.querySelectorAll("[data-del]").forEach(function(b){
     b.addEventListener("click",function(){
       saveDrafts(loadDrafts().filter(function(x){return x.id!==b.getAttribute("data-del")}));
-      renderProjects();toast("Draft deleted");
+      renderProjects();toast(t("draftDeleted"));
     });
   });
 }
 document.getElementById("projectSearch").addEventListener("input",renderProjects);
 
 /* ---------- Settings ---------- */
-function maskLast4(v){return v.length<=4?"••••":"••••"+v.slice(-4)}
 function renderSettings(){
   var card=document.getElementById("accountCard");if(!card)return;
   var u=state.user;
   if(u){
-    var name=u.displayName||"NestMotion user",email=u.email||"";
+    var name=u.displayName||t("nestmotionUser"),email=u.email||"";
     var photo=u.photoURL?'<img src="'+esc(u.photoURL)+'" alt="" referrerpolicy="no-referrer" style="width:52px;height:52px;border-radius:50%;object-fit:cover">':"";
-    card.innerHTML='<h3>Account</h3><div class="user-row" style="margin:12px 0">'+photo+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div>'
-      +'<p class="hint">Signed in with Google. Your drafts and settings still live only in this browser.</p>'
-      +'<button type="button" class="btn" id="settingsSignOutBtn" style="margin-top:15px">Sign out</button>';
+    card.innerHTML='<h3>'+t("account")+'</h3><div class="user-row" style="margin:12px 0">'+photo+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div>'
+      +'<p class="hint">'+t("signedInHint")+'</p>'
+      +'<button type="button" class="btn" id="settingsSignOutBtn" style="margin-top:15px">'+t("signOut")+'</button>';
     document.getElementById("settingsSignOutBtn").addEventListener("click",signOut);
   }else{
-    card.innerHTML='<h3>Account</h3><p class="hint" style="margin:8px 0 15px">You are not signed in. Sign in with Google to open Settings.</p>'
-      +'<button type="button" class="btn primary" id="settingsSignInBtn">Sign in with Google</button>';
+    card.innerHTML='<h3>'+t("account")+'</h3><p class="hint" style="margin:8px 0 15px">'+t("notSignedIn")+'</p>'
+      +'<button type="button" class="btn primary" id="settingsSignInBtn">'+t("signInGoogle")+'</button>';
     document.getElementById("settingsSignInBtn").addEventListener("click",function(){go("auth")});
   }
-  var c=cfCreds(),note=document.getElementById("cfSavedNote");
-  if(c.acc||c.tok){
-    note.textContent="Saved in this browser — Account ID "+maskLast4(c.acc)+", token "+maskLast4(c.tok)+". Leave the fields blank to keep them, or type new values and save.";
-  }else{
-    note.textContent="Nothing saved yet. AI scene images stay off until you save your own key.";
+  renderCfStatus();
+  if(API_CONFIGURED&&u&&!state.cf.checked)refreshCfStatus();
+}
+async function cfAction(action){
+  if(state.cfBusy)return;
+  showMsg("cfMsg","");
+  if(!API_CONFIGURED){showMsg("cfMsg",t("cfBackendNotConnected"),"warn");renderCfStatus();return}
+  var accEl=document.getElementById("cfAccount"),tokEl=document.getElementById("cfToken");
+  var body=null;
+  if(action==="save"){
+    var acc=accEl.value.trim(),tok=tokEl.value.trim();
+    if(!acc||!tok){showMsg("cfMsg",t("cfEnterBoth"),"warn");return}
+    if(!/^[a-f0-9]{32}$/i.test(acc)){showMsg("cfMsg",t("cfInvalidAccount"),"warn");return}
+    body={accountId:acc,token:tok};
+  }
+  state.cfBusy=true;renderCfStatus();
+  showMsg("cfMsg",t(action==="save"?"cfSaving":action==="test"?"cfTesting":"cfRemoving"),"warn");
+  try{
+    var data;
+    if(action==="save")data=await apiFetch("/config",{method:"POST",body:body});
+    else if(action==="test")data=await apiFetch("/test",{method:"POST"});
+    else data=await apiFetch("/config",{method:"DELETE"});
+    if(action==="save"||action==="remove"){accEl.value="";tokEl.value=""}
+    setCfStatus(data);
+    showMsg("cfMsg",t(action==="save"?"cfSavedMsg":action==="test"?"cfConnectedMsg":"cfRemovedMsg"),"ok");
+  }catch(e){
+    showMsg("cfMsg",e.message,"err");
+    if(action==="test"){state.cf.tested=false;renderCfStatus()}
+  }finally{
+    state.cfBusy=false;renderCfStatus();
   }
 }
-document.getElementById("cfSaveBtn").addEventListener("click",function(){
-  var acc=document.getElementById("cfAccount").value.trim();
-  var tok=document.getElementById("cfToken").value.trim();
-  var cur=cfCreds();
-  if(!acc)acc=cur.acc;if(!tok)tok=cur.tok;
-  if(!acc||!tok){showMsg("cfMsg","Enter both the Account ID and the API token, then save.","warn");return}
-  try{
-    localStorage.setItem(CF_ACC,acc);localStorage.setItem(CF_TOK,tok);
-  }catch(e){showMsg("cfMsg","Could not save in this browser: "+e.message,"err");return}
-  document.getElementById("cfAccount").value="";document.getElementById("cfToken").value="";
-  showMsg("cfMsg","Saved in this browser. Scene বানাও will now try AI scene images.","ok");
-  renderSettings();
-});
-document.getElementById("cfRemoveBtn").addEventListener("click",function(){
-  try{localStorage.removeItem(CF_ACC);localStorage.removeItem(CF_TOK)}catch(e){}
-  document.getElementById("cfAccount").value="";document.getElementById("cfToken").value="";
-  showMsg("cfMsg","Removed from this browser. Scene art will be used for scenes.","ok");
-  renderSettings();
-});
+document.getElementById("cfSaveBtn").addEventListener("click",function(){cfAction("save")});
+document.getElementById("cfTestBtn").addEventListener("click",function(){cfAction("test")});
+document.getElementById("cfRemoveBtn").addEventListener("click",function(){cfAction("remove")});
 
 /* ---------- Cookie consent ---------- */
 var COOKIE_KEY="nestmotion-cookie-consent";
@@ -1108,6 +1433,7 @@ document.querySelectorAll(".cookieReopen").forEach(function(b){b.addEventListene
 var year=new Date().getFullYear();
 document.getElementById("yearNow").textContent=year;
 document.querySelectorAll(".yearNow").forEach(function(el){el.textContent=year});
+applyLang(true);
 renderUser();
 sizePreview();updateScriptCount();renderSceneCards();drawPreview();updatePreviewBar(0);applySubtitle();
 if(!cookieChoice())showCookieBanner();
