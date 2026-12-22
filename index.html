@@ -22,10 +22,12 @@
 <!--
   NestMotion Studio (sample build)
   Hosting: Firebase Hosting only. Code repo: GitHub.
-  NEXT STEP (not in this sample): Cloudflare Workers AI hookup for real AI scene
-  images. The Cloudflare token must live in a Cloudflare Worker (server-side),
-  never in this page. The "10,000 credits" pill below is display-only.
-  Scene art in this sample is generated locally with canvas gradients.
+  Cloudflare Workers AI: user may add own Account ID + API token in the
+  "নিজের AI চালু করো" section. Token is stored ONLY in this browser's
+  localStorage and sent ONLY to api.cloudflare.com. Never hard-code a token
+  in this file. Without a key, scene art is local canvas gradients.
+  NOTE: direct browser calls to api.cloudflare.com may be blocked by CORS;
+  the UI surfaces the exact error and falls back to canvas art.
 -->
 <style>
 :root{
@@ -262,6 +264,26 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
 .settings-note{border:1px solid rgba(242,193,78,.3);border-radius:13px;padding:12px 14px;
   font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px;background:rgba(242,193,78,.05)}
 .settings-note b{color:#ffe1a1}
+.api-box{border:1px solid rgba(46,230,168,.35);border-radius:14px;padding:14px;margin-top:16px;
+  background:linear-gradient(160deg,rgba(46,230,168,.07),rgba(242,193,78,.04))}
+.api-box h3{font-size:15px;display:flex;align-items:center;gap:8px}
+.api-box h3 .state{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line2);border-radius:999px;padding:3px 10px}
+.api-box h3 .state.on{color:#a9f4d6;border-color:rgba(46,230,168,.5)}
+.api-box p{font-size:12px;color:var(--muted);line-height:1.55;margin:8px 0 11px}
+.api-box label{display:block;font-size:12px;font-weight:700;color:#cfe6de;margin:10px 0 5px}
+.api-box input{width:100%;padding:11px 12px;border-radius:11px;background:rgba(255,255,255,.04);
+  border:1px solid var(--line2);color:var(--text);font-size:13.5px;outline:none;font-family:inherit}
+.api-box input:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,230,168,.12)}
+.api-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
+.btn-save{padding:11px;border:none;border-radius:11px;font-weight:800;font-size:13.5px;color:#04150d;
+  background:linear-gradient(90deg,var(--emerald),var(--gold))}
+.btn-remove{padding:11px;border-radius:11px;font-weight:700;font-size:13.5px;color:#ffb4b4;
+  border:1px solid rgba(255,120,120,.4);background:rgba(255,80,80,.06)}
+.api-status{display:none;margin-top:11px;font-size:12.5px;line-height:1.55;border-radius:11px;padding:10px 12px;word-break:break-word}
+.api-status.ok{display:block;color:#a9f4d6;border:1px solid rgba(46,230,168,.4);background:rgba(46,230,168,.07)}
+.api-status.err{display:block;color:#ffc9c9;border:1px solid rgba(255,120,120,.45);background:rgba(255,80,80,.07)}
+.api-status.info{display:block;color:#ffe1a1;border:1px solid rgba(242,193,78,.4);background:rgba(242,193,78,.06)}
 
 /* ---------- Responsive ---------- */
 @media(max-width:1180px){
@@ -301,7 +323,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
     <a class="nav-item" href="#"><span class="ico">◆</span>Brand Kit</a>
     <div class="side-spacer"></div>
     <a class="nav-item" href="contact.html"><span class="ico">?</span>Help &amp; Support</a>
-    <a class="nav-item" href="#settings-note"><span class="ico">⚙</span>Settings</a>
+    <a class="nav-item" href="#api-box"><span class="ico">⚙</span>Settings</a>
     <a class="nav-item" href="privacy.html"><span class="ico">🔒</span>Privacy</a>
     <a class="nav-item" href="terms.html"><span class="ico">📜</span>Terms</a>
     <div class="pro-card">
@@ -323,8 +345,7 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
     </div>
     <button class="icon-btn" type="button" aria-label="Notifications">🔔<span class="dot"></span></button>
     <button class="icon-btn" type="button" aria-label="Help">?</button>
-    <!-- Display only in this sample; real balance comes with the Cloudflare hookup. -->
-    <div class="credits">◆ 10,000 credits <button class="plus" type="button">+</button></div>
+    <div class="credits"><span id="creditsLabel">◆ 10,000 credits</span> <button class="plus" type="button" id="creditsPlus" title="নিজের AI চালু করো">+</button></div>
     <div class="profile">
       <div class="avatar">M</div>
       <div><b>Masum Patwary</b><span>Pro Plan</span></div>
@@ -397,6 +418,24 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
         <button class="ratio-btn" type="button" data-ratio="1:1">▢ 1:1</button>
       </div>
 
+      <section class="api-box" id="api-box" aria-label="Cloudflare API key settings">
+        <h3>🔑 নিজের AI চালু করো <span class="state" id="apiState">বন্ধ</span></h3>
+        <p>Cloudflare-এর ফ্রি credit দিয়ে আসল AI scene ছবি বানাতে আপনার নিজের
+          Account ID আর API Token বসান। Token শুধু এই browser-এ থাকবে,
+          শুধু <b>api.cloudflare.com</b>-এ পাঠানো হবে — আমাদের কাছে যাবে না।</p>
+        <label for="cfAccount">Cloudflare Account ID</label>
+        <input id="cfAccount" type="text" autocomplete="off" spellcheck="false"
+          placeholder="যেমন: 505ea746f75f9fb8e0b95d7277b12d30">
+        <label for="cfToken">API Token</label>
+        <input id="cfToken" type="password" autocomplete="off" spellcheck="false"
+          placeholder="Token এখানে বসান">
+        <div class="api-row">
+          <button class="btn-save" id="apiSave" type="button">💾 Save করো</button>
+          <button class="btn-remove" id="apiRemove" type="button">🗑 Remove</button>
+        </div>
+        <div class="api-status" id="apiStatus" role="status" aria-live="polite"></div>
+      </section>
+
       <div class="meta-row">
         <div class="meta-box"><span>Duration</span><b id="metaDur">00:00</b></div>
         <div class="meta-box"><span>Resolution</span><b id="metaRes">1280×720</b></div>
@@ -421,11 +460,12 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
         <button type="button" id="clearBtn">↺ Advanced</button>
       </div>
       <div class="settings-note" id="settings-note"><b>⚙ Settings / নিরাপত্তা:</b>
-        কোনো token বা secret এই site-এর code-এ রাখা হয় না। ভবিষ্যতে আপনি নিজের
-        Cloudflare token যোগ করলে সেটি শুধু আপনার browser-এর localStorage-এ থাকবে,
-        আমাদের server-এ পাঠানো হবে না। Token কখনো কারো সাথে share করবেন না।</div>
-      <p class="note">Sample build: scene-এর ছবি এখন browser-এই তৈরি হয়।
-        আসল AI scene আসবে Cloudflare Workers AI যুক্ত হলে। Credits pill এখন শুধু display।</p>
+        কোনো token এই site-এর code-এ রাখা হয় না। আপনি উপরে token বসালে সেটি শুধু
+        আপনার browser-এর localStorage-এ থাকে এবং শুধু api.cloudflare.com-এ পাঠানো হয়।
+        Token কখনো কারো সাথে share করবেন না।</div>
+      <p class="note">Key না বসালে scene-এর ছবি browser-এর canvas art হবে।
+        Key বসালে Cloudflare Workers AI (Flux) দিয়ে আসল AI ছবি বানানোর চেষ্টা হবে;
+        browser থেকে সরাসরি call CORS-এ আটকালে exact error দেখিয়ে canvas art-এ ফিরে যাবে।</p>
     </section>
   </aside>
 </div>
@@ -459,8 +499,9 @@ textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,23
    Flow: script -> scenes (one per sentence) -> canvas scene art ->
    preview timed to voice -> render WebM (canvas.captureStream +
    MediaRecorder, voice mixed via WebAudio).
-   Next step: replace drawSceneArt() art source with Cloudflare Workers AI
-   images fetched through a Worker (token stays server-side).          */
+   Optional: user's own Cloudflare Workers AI key (localStorage only,
+   sent only to api.cloudflare.com) generates Flux scene images.
+   Direct browser calls may hit CORS -> exact error shown, canvas fallback. */
 
 const $ = id => document.getElementById(id);
 const preview = $("preview"), pctx = preview.getContext("2d");
@@ -571,6 +612,16 @@ function drawSceneArt(ctx, w, h, index, style, zoom){
   ctx.fillStyle = vg; ctx.fillRect(0,0,w,h);
 }
 
+function drawCoverImage(ctx, w, h, img, zoom){
+  const scale = Math.max(w/img.naturalWidth, h/img.naturalHeight) * (zoom||1);
+  const dw = img.naturalWidth*scale, dh = img.naturalHeight*scale;
+  ctx.fillStyle = "#000"; ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img, (w-dw)/2, (h-dh)/2, dw, dh);
+  const vg = ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.4,w/2,h/2,Math.max(w,h)*.78);
+  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.45)");
+  ctx.fillStyle = vg; ctx.fillRect(0,0,w,h);
+}
+
 function wrapText(ctx, text, maxW){
   const words = text.split(/\s+/), lines = []; let line = "";
   for (const word of words){
@@ -589,7 +640,11 @@ function drawFrame(ctx, w, h, t){
   const sc = scenes[idx];
   const local = sc ? Math.min(1, Math.max(0,(t-sc.start)/Math.max(.01,sc.end-sc.start))) : 0;
   const zoom = 1.02 + local*0.10;                  // Ken Burns
-  drawSceneArt(ctx, w, h, idx, styleKey, zoom);
+  if (sc && sc.img && sc.img.complete && sc.img.naturalWidth){
+    drawCoverImage(ctx, w, h, sc.img, zoom);
+  } else {
+    drawSceneArt(ctx, w, h, idx, styleKey, zoom);
+  }
 
   // brand mark
   ctx.font = `700 ${Math.round(h*.028)}px sans-serif`;
@@ -626,9 +681,12 @@ function buildScenes(){
   const weights = parts.map(p => Math.max(8, p.length));
   const sum = weights.reduce((a,b)=>a+b,0);
   let t = 0;
+  const old = scenes;
   scenes = parts.map((text,i)=>{
     const len = dur * weights[i]/sum;
-    const sc = {text, start:t, end:t+len}; t += len; return sc;
+    const keep = old.find(o => o.text === text && o.img);
+    const sc = {text, start:t, end:t+len, img: keep ? keep.img : null};
+    t += len; return sc;
   });
   renderSceneCards(); updateMeta(); drawFrame(pctx, preview.width, preview.height, 0);
   $("sceneCount").textContent = scenes.length + "টা scene তৈরি • মোট " + fmt(dur);
@@ -641,7 +699,10 @@ function renderSceneCards(){
     const card = document.createElement("div");
     card.className = "scene-card" + (i===0 ? " active" : "");
     const c = document.createElement("canvas"); c.width = 320; c.height = 180;
-    drawSceneArt(c.getContext("2d"), 320, 180, i, styleKey, 1.05);
+    if (sc.img && sc.img.complete && sc.img.naturalWidth)
+      drawCoverImage(c.getContext("2d"), 320, 180, sc.img, 1.02);
+    else
+      drawSceneArt(c.getContext("2d"), 320, 180, i, styleKey, 1.05);
     const meta = document.createElement("div"); meta.className = "meta";
     meta.innerHTML = "<b>" + fmt(sc.start) + "</b> · Scene " + (i+1) + " — ";
     meta.appendChild(document.createTextNode(sc.text));
@@ -759,7 +820,10 @@ function updateMeta(){
   $("timeLabel").textContent = fmt(currentTime()) + " / " + fmt(totalDuration());
 }
 
-$("scenesBtn").onclick = buildScenes;
+$("scenesBtn").onclick = async () => {
+  if (!buildScenes()) return;
+  if (cfCreds()) await generateAIScenes();
+};
 $("saveBtn").onclick = () => {
   localStorage.setItem("nestmotion-draft", JSON.stringify(
     {script:$("script").value, style:styleKey, ratio:ratioKey}));
@@ -769,10 +833,155 @@ $("clearBtn").onclick = () => { stopPlayback(); seekTo(0);
   $("downloadBox").style.display = "none"; };
 $("exportBtn").onclick = () => $("createBtn").click();
 
+
+/* ---------- নিজের AI: Cloudflare Workers AI key ----------
+   Token stored ONLY in localStorage; sent ONLY to api.cloudflare.com.
+   Direct browser fetch may be blocked by CORS: error is shown exactly
+   and scenes fall back to canvas art. */
+const CF_ACCOUNT_KEY = "nestmotion-cf-account";
+const CF_TOKEN_KEY   = "nestmotion-cf-token";
+const CF_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const STYLE_PROMPT = {
+  cinematic:"cinematic film still, dramatic lighting, photorealistic, deep colors",
+  mystery:"mysterious foggy atmosphere, cinematic, moody green light, photorealistic",
+  news:"television news graphic background, dramatic red and dark studio lighting",
+  kids:"bright cheerful 3D cartoon for children, colorful, cute, friendly"
+};
+function cfCreds(){
+  try{
+    const id = (localStorage.getItem(CF_ACCOUNT_KEY)||"").trim();
+    const tok = (localStorage.getItem(CF_TOKEN_KEY)||"").trim();
+    return (id && tok) ? {id, tok} : null;
+  }catch(e){ return null; }
+}
+function apiStatus(msg, kind){
+  const el = $("apiStatus");
+  el.textContent = msg;
+  el.className = "api-status" + (kind ? " " + kind : "");
+  el.style.display = msg ? "block" : "none";
+}
+function refreshApiUI(){
+  const c = cfCreds();
+  const state = $("apiState");
+  if (c){
+    state.textContent = "চালু ✓ ••••" + c.tok.slice(-4);
+    state.classList.add("on");
+    $("cfAccount").value = c.id;
+    $("cfToken").value = "";
+    $("cfToken").placeholder = "সেভ করা আছে (••••" + c.tok.slice(-4) + ") — বদলাতে নতুন token বসান";
+    $("creditsLabel").textContent = "◆ নিজের AI চালু ✓";
+    $("costNote").textContent = "নিজের Cloudflare credit দিয়ে AI scene বানানো হবে";
+  } else {
+    state.textContent = "বন্ধ";
+    state.classList.remove("on");
+    $("cfToken").placeholder = "Token এখানে বসান";
+    $("creditsLabel").textContent = "◆ 10,000 credits";
+    $("costNote").textContent = "আগে scene বানানো হবে, তারপর video render হবে";
+  }
+}
+$("apiSave").onclick = () => {
+  const id = $("cfAccount").value.trim();
+  const tok = $("cfToken").value.trim();
+  const existing = cfCreds();
+  if (!id){ apiStatus("Account ID বসান। Cloudflare dashboard-এর ঠিকানায় (dash.cloudflare.com/…) যে লম্বা ID থাকে, সেটাই।", "err"); return; }
+  if (!tok && !existing){ apiStatus("API Token বসান।", "err"); return; }
+  try{
+    localStorage.setItem(CF_ACCOUNT_KEY, id);
+    if (tok) localStorage.setItem(CF_TOKEN_KEY, tok);
+  }catch(e){ apiStatus("Browser-এ সেভ করা যায়নি: " + e.message, "err"); return; }
+  refreshApiUI();
+  apiStatus("সেভ হয়েছে ✓ Token শুধু এই browser-এ আছে (শেষ ৪ অক্ষর: ••••" +
+    (cfCreds() ? cfCreds().tok.slice(-4) : "") + ")। এখন “Scene বানাও” চাপলেই AI ছবি বানানোর চেষ্টা হবে।", "ok");
+};
+$("apiRemove").onclick = () => {
+  try{ localStorage.removeItem(CF_ACCOUNT_KEY); localStorage.removeItem(CF_TOKEN_KEY); }catch(e){}
+  $("cfAccount").value = ""; $("cfToken").value = "";
+  scenes.forEach(sc => sc.img = null);
+  refreshApiUI(); renderSceneCards(); tick();
+  apiStatus("Token মুছে ফেলা হয়েছে। এখন canvas art দিয়ে scene হবে।", "info");
+};
+$("creditsPlus").onclick = () => {
+  $("api-box").scrollIntoView({behavior:"smooth", block:"center"});
+  $("cfAccount").focus();
+};
+
+async function generateAIScenes(){
+  const c = cfCreds();
+  if (!c || !scenes.length) return {ok:0, failed:0};
+  const url = "https://api.cloudflare.com/client/v4/accounts/" +
+    encodeURIComponent(c.id) + "/ai/run/" + CF_MODEL;
+  let ok = 0, failed = 0;
+  $("progress").style.display = "block";
+  for (let i = 0; i < scenes.length; i++){
+    const sc = scenes[i];
+    if (sc.img){ ok++; continue; }
+    const pct = Math.round(i / scenes.length * 100);
+    $("progressFill").style.width = pct + "%";
+    $("progressText").textContent = "AI scene বানাচ্ছি… " + (i+1) + " / " + scenes.length;
+    apiStatus("AI scene বানাচ্ছি… " + (i+1) + " / " + scenes.length +
+      " (Cloudflare Flux, আপনার credit থেকে খরচ হবে)", "info");
+    const prompt = STYLE_PROMPT[styleKey] + ". Scene: " + sc.text +
+      " No text, no watermark, no logo.";
+    try{
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {"Authorization": "Bearer " + c.tok, "Content-Type": "application/json"},
+        body: JSON.stringify({prompt: prompt, steps: 4})
+      });
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      let imgURL = null;
+      if (res.ok && ct.startsWith("image/")){
+        imgURL = URL.createObjectURL(await res.blob());
+      } else {
+        const bodyText = await res.text();
+        let data = null;
+        try{ data = JSON.parse(bodyText); }catch(e){}
+        if (res.ok && data && data.result && data.result.image){
+          imgURL = "data:image/jpeg;base64," + data.result.image;
+        } else {
+          const detail = (data && data.errors && data.errors.length)
+            ? data.errors.map(e => (e.code ? e.code + ": " : "") + e.message).join("; ")
+            : bodyText.slice(0, 300);
+          throw new Error("Cloudflare HTTP " + res.status + " — " + detail);
+        }
+      }
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve; img.onerror = () => reject(new Error("AI ছবি লোড হয়নি"));
+        img.src = imgURL;
+      });
+      sc.img = img; ok++;
+      renderSceneCards(); tick();
+    }catch(err){
+      failed++;
+      const isNetwork = err instanceof TypeError;
+      const msg = isNetwork
+        ? "Browser থেকে সরাসরি Cloudflare-এ call আটকে গেছে (CORS/network): " + err.message +
+          "। Token ভুল নাও হতে পারে — Cloudflare browser call আটকালে মাঝখানে Worker লাগবে। আপাতত canvas art দিয়ে চলছে।"
+        : "AI scene ব্যর্থ: " + err.message + "। Canvas art দিয়ে চলছে।";
+      apiStatus(msg, "err");
+      console.warn("Cloudflare AI scene failed:", err);
+      break; /* auth/CORS/quota হলে বাকিগুলোতেও একই হবে, credit বাঁচাতে থামো */
+    }
+  }
+  $("progressFill").style.width = "100%";
+  if (ok && !failed){
+    $("progressText").textContent = "AI scene তৈরি ✓ (" + ok + "টা)";
+    apiStatus("হয়ে গেছে ✓ " + ok + "টা AI scene তৈরি। এখন Create Video চাপুন।", "ok");
+  } else if (ok && failed){
+    $("progressText").textContent = ok + "টা AI scene হয়েছে, বাকি canvas art";
+  } else {
+    $("progressText").textContent = "AI scene হয়নি — canvas art ব্যবহার হবে";
+  }
+  renderSceneCards(); tick();
+  return {ok, failed};
+}
+
 /* ---------- render WebM ---------- */
 $("createBtn").onclick = async () => {
   if (rendering) return;
   if (!scenes.length && !buildScenes()) return;
+  if (cfCreds() && scenes.some(sc => !sc.img)) await generateAIScenes();
   if (!window.MediaRecorder || !preview.captureStream){
     alert("এই browser-এ video render সাপোর্ট নেই। Chrome ব্যবহার করুন।"); return;
   }
@@ -837,7 +1046,7 @@ try{
   const draft = JSON.parse(localStorage.getItem("nestmotion-draft") || "null");
   if (draft && draft.script) $("script").value = draft.script;
 }catch(e){}
-updateWordCount(); buildScenes(); updateMeta();
+updateWordCount(); buildScenes(); updateMeta(); refreshApiUI();
 </script>
 
 <script>
