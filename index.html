@@ -795,8 +795,6 @@ noMissingSubtitles:"Every scene already has up-to-date subtitles.",
 subtitleExported:"Subtitle file downloaded",
 noSubtitlesToExport:"Generate subtitles first, then export them.",
 subtitlesExportPartial:"Downloaded subtitles for {ok} scene(s); {missing} scene(s) have no subtitles yet.",
-},
-
 timeline:"Video timeline",tlZoom:"Zoom",
 timelineHint:"Visual, voice and subtitle tracks from your real scenes. Click a block to select that scene; drag visual blocks to reorder. Each scene lasts at least as long as its narration voice, so voice is never cut.",
 tlEmptyText:"Generate scenes and they will appear here as timeline tracks.",
@@ -807,6 +805,7 @@ formatMp4Note:"This browser renders MP4.",formatWebmNote:"This browser cannot re
 downloadMp4:"Download MP4",
 renderVoiceMissing:"{n} scene(s) have no voice yet — they will be silent in the video. Generate all voices first if you want narration everywhere.",
 renderVoiceFailed:"Voice for scene {n} could not be decoded and was left silent.",
+},
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
 checkingSignIn:"sign-in check হচ্ছে…",
@@ -2674,6 +2673,21 @@ function updateFormatNote(){
   if(dl&&!state.renderedUrl)dl.textContent=t(mime.indexOf("video/mp4")===0?"downloadMp4":"downloadWebm");
 }
 updateFormatNote();
+/* Scene audio is a data: URL (media-src allows it, so <audio> plays),
+   but CSP connect-src has no data:, so fetch(sc.audio) is blocked.
+   Decode the stored base64 directly instead — no network, no CSP. */
+function base64ToArrayBuffer(b64){
+  var bin=atob(String(b64).replace(/\s+/g,""));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes.buffer;
+}
+async function sceneAudioArrayBuffer(sc){
+  if(sc.audioB64)return base64ToArrayBuffer(sc.audioB64);
+  var m=/^data:[^;,]*;base64,(.*)$/.exec(sc.audio||"");
+  if(m)return base64ToArrayBuffer(m[1]);
+  return (await fetch(sc.audio)).arrayBuffer();
+}
 
 /* ---------- Render video (MP4 if supported, else WebM) ---------- */
 $("renderBtn").addEventListener("click",renderVideo);
@@ -2704,13 +2718,13 @@ async function renderVideo(){
         var sc=state.scenes[i];
         if(!sc.audio)continue;
         try{
-          var ab=await (await fetch(sc.audio)).arrayBuffer();
+          var ab=await sceneAudioArrayBuffer(sc);
           sceneBuffers[i]=await audioCtx.decodeAudioData(ab);
           if(sceneBuffers[i].duration>0)
             sc.audioDuration=Math.round(sceneBuffers[i].duration*100)/100;
         }catch(e){warnings.push(t("renderVoiceFailed",{n:i+1}))}
       }
-      var missing=state.scenes.filter(function(sc2,idx){return !sceneBuffers[idx]}).length;
+      var missing=state.scenes.filter(function(sc2){return !sc2.audio}).length;
       if(missing>0)warnings.push(t("renderVoiceMissing",{n:missing}));
     }else if(state.voiceFile){
       var vbuf=await state.voiceFile.arrayBuffer();
