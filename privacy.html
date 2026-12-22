@@ -74,9 +74,12 @@ They are not uploaded to our server, and we do not keep a copy.</p>
 <li><strong>Draft:</strong> if you press "Save Draft", your script, style and ratio are saved
 in your browser's localStorage so you can continue later.</li>
 <li><strong>Cookie choice:</strong> your Accept/Decline choice is stored in localStorage.</li>
-<li><strong>Your own API token (optional, future):</strong> if you add your own Cloudflare
-token in Settings, it is stored only in your browser's localStorage. It is never sent to us,
-and no token or secret is included in this site's code.</li>
+<li><strong>Your own API token (optional):</strong> if you add your own Cloudflare
+Account ID and API token in Settings, they are sent over HTTPS to the NestMotion
+backend and stored there encrypted (AES-GCM), tied to your signed-in account.
+They are never stored in your browser, never shown again after saving, and you
+can remove them anytime in Settings. No token or secret is included in this
+site's code.</li>
 </ul>
 <p>You can delete all of this anytime by clearing site data in your browser.</p>
 

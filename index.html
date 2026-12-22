@@ -1953,7 +1953,7 @@ function sfxSectionHtml(s,i){
     +(fx?'<span class="img-status generated" role="status">'+esc(fx.name)
       +(fx.duration>0?" · "+fx.duration.toFixed(1)+"s":"")+"</span>":"")
     +'</div>'
-    +(fx&&fx.dataUrl?'<audio controls preload="metadata" src="'+fx.dataUrl+'" aria-label="'
+    +(fx&&fx.dataUrl?'<audio controls preload="metadata" src="'+esc(fx.dataUrl)+'" aria-label="'
       +esc(t("sceneSfx"))+' '+(i+1)+'"></audio>':"")
     +'<div class="sc-sfx-bar">'
     +'<button type="button" class="btn" data-sfxact="upload" data-idx="'+i+'">'
@@ -2415,7 +2415,7 @@ function voiceSectionHtml(s,i){
   return '<div class="sc-voice">'
     +'<div class="sc-voice-head"><strong>'+esc(t("narrationVoice"))+'</strong>'
     +'<span class="img-status '+ast+'" data-aud-status role="status">'+esc(astLabel)+'</span></div>'
-    +(s.audio?'<audio controls preload="metadata" data-scene-audio="'+i+'" src="'+s.audio+'" aria-label="'
+    +(s.audio?'<audio controls preload="metadata" data-scene-audio="'+i+'" src="'+esc(s.audio)+'" aria-label="'
       +esc(t("narrationVoice"))+' '+(i+1)+'"></audio>':"")
     +'<div class="sc-voice-bar">'
     +'<label class="small muted" for="voiceSel-'+i+'">'+esc(t("voiceSelect"))+'</label>'
@@ -2423,7 +2423,7 @@ function voiceSectionHtml(s,i){
     +'<button type="button" class="btn" data-audact="generate" data-idx="'+i+'"'
     +((busy||bangla)?" disabled":"")+'>'
     +esc(t(ast==="generating"?"audStatusGenerating":s.audio?"regenerateVoice":"generateVoice"))+'</button>'
-    +(s.audio?'<a class="btn" href="'+s.audio+'" download="nestmotion-scene-'+(i+1)+'-voice.mp3">'
+    +(s.audio?'<a class="btn" href="'+esc(s.audio)+'" download="nestmotion-scene-'+(i+1)+'-voice.mp3">'
       +esc(t("downloadVoice"))+'</a>'
       +'<button type="button" class="btn danger" data-audact="remove" data-idx="'+i+'"'
       +(busy?" disabled":"")+'>'+esc(t("removeVoice"))+'</button>':"")
@@ -2462,14 +2462,14 @@ function renderSceneCards(){
       +'<span class="scene-dur" data-dur>'+s.duration.toFixed(1)+'s</span></button>'
       +'<p>'+esc(s.narration)+'</p>'
       +'<div class="sc-imgwrap" style="aspect-ratio:'+state.aspect.replace(":","/")+'">'
-      +(s.image?'<img class="sc-img" src="'+s.image+'" alt="'+esc(t("sceneImage"))+' '+(i+1)+'">'
+      +(s.image?'<img class="sc-img" src="'+esc(s.image)+'" alt="'+esc(t("sceneImage"))+' '+(i+1)+'">'
         :'<div class="sc-img-empty"><strong>'+esc(t("noImageYet"))+'</strong><span>'+esc(t("noImageYetText"))+'</span></div>')
       +'</div>'
       +'<div class="sc-img-bar"><span class="img-status '+st+'" role="status">'+esc(stLabel)+'</span>'
       +'<button type="button" class="btn" data-imgact="generate" data-idx="'+i+'"'+(imgBusy?" disabled":"")+'>'
       +esc(t(st==="generating"?"imgStatusGenerating":s.image?"regenerateImage":"generateImage"))+'</button>'
       +(s.image?'<button type="button" class="btn" data-imgact="view" data-idx="'+i+'">'+esc(t("viewFull"))+'</button>'
-        +'<a class="btn" href="'+s.image+'" download="nestmotion-scene-'+(i+1)+'.'+imageExt(s.imageType)+'">'+esc(t("downloadImage"))+'</a>'
+        +'<a class="btn" href="'+esc(s.image)+'" download="nestmotion-scene-'+(i+1)+'.'+imageExt(s.imageType)+'">'+esc(t("downloadImage"))+'</a>'
         +'<button type="button" class="btn danger" data-imgact="remove" data-idx="'+i+'"'+(imgBusy?" disabled":"")+'>'+esc(t("removeImage"))+'</button>':"")
       +'</div>'
       +(st==="failed"&&s.imageError?'<div class="sc-img-err" role="alert">'+esc(s.imageError)+'</div>':"")

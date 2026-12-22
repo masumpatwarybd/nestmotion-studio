@@ -7,7 +7,9 @@
       "**/node_modules/**",
       "README.md",
       "worker/**",
-      "PROMPT*.md"
+      "PROMPT*.md",
+      "package.json",
+      "package-lock.json"
     ],
     "cleanUrls": true,
     "rewrites": [
