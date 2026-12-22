@@ -6,7 +6,16 @@
 <title>NestMotion Studio — Script to scene-by-scene video</title>
 <meta name="description" content="NestMotion Studio: turn your script and voice into a video with scenes and subtitles, right in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='none' stroke='%238B7CFF' stroke-width='4'/%3E%3Cpath d='M20 16 L34 24 L20 32 Z' fill='%235CC8FF'/%3E%3C/svg%3E">
+<script>try{var _th=localStorage.getItem("nestmotion-theme");if(_th==="light"||(_th==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <style>
+html[data-theme=light]{--bg:#F4F6FB;--secondary:#FFFFFF;--sidebar:#FFFFFF;--card:#FFFFFF;--elevated:#E9EDF6;--text:#141A28;--muted:#5B657A;--border:rgba(20,26,40,.12)}
+html[data-theme=light] #topbar{background:rgba(255,255,255,.92)}
+html[data-theme=light] .btn:hover{background:#DCE3F2;border-color:rgba(20,26,40,.22)}
+html[data-theme=light] .scene-card p{color:#333D52}
+html[data-theme=light] .empty,html[data-theme=light] .drop{border-color:rgba(20,26,40,.22)}
+html[data-theme=light] .msg.err{color:#A11F2B}html[data-theme=light] .msg.ok{color:#0B6B45}html[data-theme=light] .msg.warn{color:#8A5A00}
+html[data-theme=light] .tl-track{background:rgba(20,26,40,.04)}
+html[data-theme=light] .auth-left{background:radial-gradient(900px 520px at 15% 10%,rgba(139,124,255,.22),transparent 60%),radial-gradient(700px 500px at 90% 90%,rgba(92,200,255,.18),transparent 60%),var(--secondary)}
 :root{--bg:#090B10;--secondary:#0E1118;--sidebar:#0B0E14;--card:#121722;--elevated:#171E2B;--accent:#8B7CFF;--accent2:#5CC8FF;--text:#F5F6FA;--muted:#969EAE;--border:rgba(255,255,255,.07);--success:#36C98F;--warning:#F4B860;--error:#F16B75;--radius:14px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55;overflow-x:hidden}
@@ -253,6 +262,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:980px){.workspace{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}#authView{grid-template-columns:1fr}.auth-left{padding:30px 26px 8px}.auth-left h1{font-size:2rem}.auth-feats{margin-top:20px}.auth-right{padding:22px 18px 34px}}
 @media (max-width:760px){#sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);margin-left:0!important;box-shadow:0 0 60px rgba(0,0,0,.6)}body.drawer-open #sidebar{transform:none}body.drawer-open #overlay{display:block}#hamburger{display:inline-grid}#collapseBtn{display:none}main{padding:20px 15px 34px}#topbar{padding:0 15px}.card{padding:17px}.ctl-row label{min-width:0;width:100%}}
+.settings-stack{display:grid;gap:18px;margin-top:18px}.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 14px;font-size:.9rem;margin-top:12px}.kv dt{color:var(--muted);font-weight:600}.kv dd{word-break:break-word}
 </style>
 </head>
 <body>
@@ -649,6 +659,48 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
             <div class="msg" id="cfMsg" role="status"></div>
           </div>
         </div>
+        <div class="settings-stack">
+          <div class="card">
+            <h3 data-i18n="workspaceTitle">Workspace</h3>
+            <p class="hint" data-i18n="workspaceHint">Language and appearance for this browser.</p>
+            <div class="ctl-row"><label for="settingsLangSel" data-i18n="language">Language</label>
+              <select id="settingsLangSel" data-lang-select aria-label="Language"><option value="en">English</option><option value="bn">বাংলা</option></select></div>
+            <div class="ctl-row"><label for="themeSel" data-i18n="theme">Theme</label>
+              <select id="themeSel"><option value="dark" data-i18n="themeDark">Dark</option><option value="light" data-i18n="themeLight">Light</option><option value="system" data-i18n="themeSystem">System</option></select></div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="editorDefaults">Editor defaults</h3>
+            <p class="hint" data-i18n="editorDefaultsHint">Applied to the editor now and remembered for your next visit.</p>
+            <div class="ctl-row"><label for="defaultTlZoom" data-i18n="defaultTlZoom">Timeline zoom</label>
+              <input type="range" id="defaultTlZoom" min="14" max="140" step="2" value="46"><span class="small muted" id="defaultTlZoomVal">46 px/s</span></div>
+            <div class="ctl-row"><label for="defaultSubOn" data-i18n="subOnOff">Subtitles on/off</label>
+              <span class="switch"><input type="checkbox" id="defaultSubOn" checked><span class="track"></span></span></div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="exportDefaults">Export defaults</h3>
+            <p class="hint" data-i18n="exportDefaultsHint">Used for new renders until you change them in the editor.</p>
+            <div class="ctl-row"><label for="defaultExportPresetSel" data-i18n="exportPreset">Export preset</label>
+              <select id="defaultExportPresetSel">
+                <option value="custom" data-i18n="presetCustom">Custom</option>
+                <option value="youtube" data-i18n="presetYoutube">YouTube 16:9 · 1080p</option>
+                <option value="shorts" data-i18n="presetShorts">Shorts 9:16 · 1080p</option>
+                <option value="square" data-i18n="presetSquare">Square 1:1 · 1080p</option>
+                <option value="standard" data-i18n="presetStandard">Standard 16:9 · 720p</option>
+              </select></div>
+            <div class="ctl-row"><label for="defaultFpsSel" data-i18n="fps">Frame rate</label>
+              <select id="defaultFpsSel"><option value="24">24 fps</option><option value="30">30 fps</option></select></div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="securityTitle">Security &amp; your data</h3>
+            <p class="hint" data-i18n="securityHint">Sign-in is handled by Google through Firebase. NestMotion has no separate password, two-factor or session list to manage here.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+              <button type="button" class="btn" id="exportDataBtn" data-i18n="exportData">Export my data (JSON)</button>
+              <button type="button" class="btn danger" id="securitySignOutBtn" data-i18n="signOut">Sign out</button>
+            </div>
+            <p class="hint" style="margin-top:12px" data-i18n="exportDataHint">Downloads your drafts, render history and settings from this browser. Cloudflare tokens and other secrets are never included.</p>
+            <div class="msg" id="securityMsg" role="status"></div>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -761,7 +813,7 @@ play:"Play",pause:"Pause",renderVideo:"Render video",saveDraft:"Save draft",
 downloadWebm:"Download WebM",rendering:"Rendering…",
 renderHint:"Rendering is real-time in your browser. Scene images move with a slow zoom/pan, each scene voice is mixed in at its scene, and subtitles are burned in. Keep this tab open while it renders.",
 projectsLead:"Drafts saved in this browser.",searchDrafts:"Search drafts",searchPh:"Search title or script…",
-settingsLead:"Your account and optional AI scene images.",
+settingsLead:"Profile, workspace, editor and export defaults, API and security.",
 cfTitle:"Cloudflare AI scene images (optional)",
 cfHint:"Add your own Cloudflare Account ID and API token and Generate scenes will plan scenes with AI and generate an AI image for each scene (flux-1-schnell) using your own Cloudflare credit. Your credentials are sent over HTTPS to the NestMotion backend and stored encrypted — never in this browser, and the token is never shown again. If generation fails, the exact error is shown and colourful scene art is used instead.",
 cfAccount:"Cloudflare Account ID",cfAccountPh:"Your Cloudflare Account ID",
@@ -984,6 +1036,13 @@ clearRenderHistory:"Clear render history",confirmClearRenders:"Clear the whole r
 renderHistoryCleared:"Render history cleared",
 renderMeta:"{fmt} · {size} · {t} · {w}×{h} · {preset}",
 noArchived:"No archived projects",noArchivedText:"Archived projects will appear here. Archive one from the active list.",
+profileTitle:"Profile",displayName:"Display name",saveName:"Save name",nameSaved:"Display name saved.",nameEmpty:"Enter a display name first.",nameSaveFailed:"Could not save the name: {msg}",
+emailLabel:"Email",providerLabel:"Sign-in provider",emailVerified:"Email verified",yesWord:"Yes",noWord:"No",userIdLabel:"User ID",
+workspaceTitle:"Workspace",workspaceHint:"Language and appearance for this browser.",theme:"Theme",themeDark:"Dark",themeLight:"Light",themeSystem:"System",
+editorDefaults:"Editor defaults",editorDefaultsHint:"Applied to the editor now and remembered for your next visit.",defaultTlZoom:"Timeline zoom",
+exportDefaults:"Export defaults",exportDefaultsHint:"Used for new renders until you change them in the editor.",
+securityTitle:"Security & your data",securityHint:"Sign-in is handled by Google through Firebase. NestMotion has no separate password, two-factor or session list to manage here.",
+exportData:"Export my data (JSON)",exportDataHint:"Downloads your drafts, render history and settings from this browser. Cloudflare tokens and other secrets are never included.",dataExported:"Your data file has been downloaded.",
 },
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
@@ -1023,7 +1082,7 @@ play:"চালান",pause:"থামান",renderVideo:"ভিডিও rend
 downloadWebm:"WebM download",rendering:"Render হচ্ছে…",
 renderHint:"Render browser-এ real time-এ হয়। Scene-এর ছবি ধীরে zoom/pan করে, প্রতিটি scene-এর voice নিজের scene-এ মেশে, subtitle ভিডিওতে বসে। Render চলার সময় এই tab খোলা রাখুন।",
 projectsLead:"এই browser-এ save করা draft।",searchDrafts:"Draft খুঁজুন",searchPh:"নাম বা script দিয়ে খুঁজুন…",
-settingsLead:"আপনার account আর ঐচ্ছিক AI scene ছবি।",
+settingsLead:"Profile, workspace, editor ও export defaults, API আর security।",
 cfTitle:"Cloudflare AI scene ছবি (ঐচ্ছিক)",
 cfHint:"নিজের Cloudflare Account ID আর API token দিলে Scene তৈরি করুন আপনার নিজের Cloudflare credit দিয়ে প্রতি scene-এর AI ছবি বানাবে (flux-1-schnell)। আপনার তথ্য HTTPS দিয়ে NestMotion backend-এ গিয়ে encrypted অবস্থায় থাকে — এই browser-এ কখনো নয়, আর token আর দেখানো হয় না। ছবি বানাতে ব্যর্থ হলে আসল error দেখানো হবে আর রঙিন scene art ব্যবহার হবে।",
 cfAccount:"Cloudflare Account ID",cfAccountPh:"আপনার Cloudflare Account ID",
@@ -1223,7 +1282,7 @@ cameraMove:"ক্যামেরার নড়াচড়া",camAuto:"Auto 
 camPanLeft:"বামে সরান",camPanRight:"ডানে সরান",camPanUp:"উপরে সরান",camPanDown:"নিচে সরান",camStatic:"স্থির (Static)",
 colorPreset:"রঙের look",colorNatural:"স্বাভাবিক (Natural)",colorWarm:"উষ্ণ (Warm)",colorCool:"ঠান্ডা (Cool)",
 colorDramatic:"নাটকীয় (Dramatic)",colorSoft:"নরম (Soft)",colorVintage:"পুরনো ধাঁচ (Vintage)",colorBw:"সাদা-কালো",
-vignette:"Vignette (কিনারা অন্ধকার)",fps:"Frame rate",
+vignette:"Vignette (কিনারা অন্ধকার)",
 transitionDipBlack:"কালো হয়ে বদল",transitionDipWhite:"সাদা হয়ে বদল",
 sortProjects:"সাজান",sortUpdated:"সম্প্রতি বদলানো",sortCreated:"সম্প্রতি বানানো",sortTitle:"নাম A–Z",
 filterProjects:"দেখান",filterActive:"চলমান প্রজেক্ট",filterArchived:"Archive করা",filterAll:"সব প্রজেক্ট",
@@ -1246,6 +1305,13 @@ clearRenderHistory:"Render history মুছুন",confirmClearRenders:"পু�
 renderHistoryCleared:"Render history মোছা হয়েছে",
 renderMeta:"{fmt} · {size} · {t} · {w}×{h} · {preset}",
 noArchived:"Archive করা প্রজেক্ট নেই",noArchivedText:"Archive করা প্রজেক্ট এখানে দেখা যাবে। চলমান তালিকা থেকে archive করুন।",
+profileTitle:"Profile",displayName:"Display name",saveName:"নাম save করুন",nameSaved:"Display name save হয়েছে।",nameEmpty:"আগে একটি display name লিখুন।",nameSaveFailed:"নাম save হয়নি: {msg}",
+emailLabel:"Email",providerLabel:"Sign-in provider",emailVerified:"Email verified",yesWord:"হ্যাঁ",noWord:"না",userIdLabel:"User ID",
+workspaceTitle:"Workspace",workspaceHint:"এই browser-এর ভাষা আর চেহারা।",theme:"Theme",themeDark:"Dark (কালো)",themeLight:"Light (সাদা)",themeSystem:"System",
+editorDefaults:"Editor defaults",editorDefaultsHint:"Editor-এ এখনই কাজ করবে আর পরের বারও মনে থাকবে।",defaultTlZoom:"Timeline zoom",
+exportDefaults:"Export defaults",exportDefaultsHint:"Editor-এ না বদলানো পর্যন্ত নতুন render-এ এগুলো ব্যবহার হবে।",fps:"Frame rate",
+securityTitle:"Security ও আপনার data",securityHint:"Sign-in Google-এর মাধ্যমে Firebase দিয়ে হয়। NestMotion-এর আলাদা password, two-factor বা session list এখানে নেই।",
+exportData:"আমার data export করুন (JSON)",exportDataHint:"এই browser-এর draft, render history আর settings download হবে। Cloudflare token বা অন্য গোপন তথ্য কখনো থাকবে না।",dataExported:"আপনার data file download হয়েছে।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -1273,6 +1339,7 @@ function applyLang(full){
     if(typeof sizePreview==="function")sizePreview();
     if(typeof renderCfStatus==="function")renderCfStatus();
     if(typeof renderMusic==="function")renderMusic();
+    if(typeof renderSettings==="function"&&state.view==="settings")renderSettings();
   }
 }
 document.querySelectorAll("[data-lang-select]").forEach(function(sel){
@@ -2692,7 +2759,9 @@ function updateTimelinePlayhead(sec){
   ph.style.left=(92+Math.max(0,sec||0)*(state.tlZoom||46))+"px";
 }
 $("tlZoom").addEventListener("input",function(){
-  state.tlZoom=parseInt(this.value,10)||46;renderTimeline();
+  state.tlZoom=parseInt(this.value,10)||46;
+  try{localStorage.setItem("nestmotion-tl-zoom",String(state.tlZoom))}catch(e){}
+  renderTimeline();
   updateTimelinePlayhead(state.playOffset||0);
 });
 $("generateAllSubtitlesBtn").addEventListener("click",generateAllSubtitles);
@@ -3943,19 +4012,109 @@ function renderSettings(){
   var u=state.user;
   if(u){
     var name=u.displayName||t("nestmotionUser"),email=u.email||"";
+    var providers=(u.providerData||[]).map(function(pr){return pr.providerId}).filter(Boolean);
     var photo=u.photoURL?'<img src="'+esc(u.photoURL)+'" alt="" referrerpolicy="no-referrer" style="width:52px;height:52px;border-radius:50%;object-fit:cover">':"";
-    card.innerHTML='<h3>'+t("account")+'</h3><div class="user-row" style="margin:12px 0">'+photo+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div>'
-      +'<p class="hint">'+t("signedInHint")+'</p>'
-      +'<button type="button" class="btn" id="settingsSignOutBtn" style="margin-top:15px">'+t("signOut")+'</button>';
+    card.innerHTML='<h3>'+t("profileTitle")+'</h3><div class="user-row" style="margin:12px 0">'+photo+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div>'
+      +'<dl class="kv"><dt>'+t("emailLabel")+'</dt><dd>'+esc(email||"—")+'</dd>'
+      +'<dt>'+t("providerLabel")+'</dt><dd>'+esc(providers.length?providers.join(", "):"—")+'</dd>'
+      +'<dt>'+t("emailVerified")+'</dt><dd>'+t(u.emailVerified?"yesWord":"noWord")+'</dd>'
+      +'<dt>'+t("userIdLabel")+'</dt><dd>'+esc(u.uid||"—")+'</dd></dl>'
+      +'<label class="fl" for="displayNameInput">'+t("displayName")+'</label>'
+      +'<input type="text" id="displayNameInput" maxlength="80" value="'+esc(u.displayName||"")+'" autocomplete="name">'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:13px"><button type="button" class="btn primary" id="saveNameBtn">'+t("saveName")+'</button>'
+      +'<button type="button" class="btn" id="settingsSignOutBtn">'+t("signOut")+'</button></div>'
+      +'<div class="msg" id="profileMsg" role="status"></div>'
+      +'<p class="hint" style="margin-top:12px">'+t("signedInHint")+'</p>';
     document.getElementById("settingsSignOutBtn").addEventListener("click",signOut);
+    document.getElementById("saveNameBtn").addEventListener("click",saveDisplayName);
   }else{
-    card.innerHTML='<h3>'+t("account")+'</h3><p class="hint" style="margin:8px 0 15px">'+t("notSignedIn")+'</p>'
+    card.innerHTML='<h3>'+t("profileTitle")+'</h3><p class="hint" style="margin:8px 0 15px">'+t("notSignedIn")+'</p>'
       +'<button type="button" class="btn primary" id="settingsSignInBtn">'+t("signInGoogle")+'</button>';
     document.getElementById("settingsSignInBtn").addEventListener("click",function(){go("auth")});
   }
+  syncSettingsControls();
   renderCfStatus();
   if(API_CONFIGURED&&u&&!state.cf.checked)refreshCfStatus();
 }
+async function saveDisplayName(){
+  var u=state.user,input=document.getElementById("displayNameInput"),btn=document.getElementById("saveNameBtn");
+  if(!u||!input)return;
+  var name=input.value.trim().slice(0,80);
+  if(!name){showMsg("profileMsg",t("nameEmpty"),"warn");return}
+  if(btn)btn.disabled=true;
+  try{
+    await u.updateProfile({displayName:name});
+    renderUser();showMsg("profileMsg",t("nameSaved"),"ok");toast(t("nameSaved"));
+  }catch(e){
+    showMsg("profileMsg",t("nameSaveFailed",{msg:e&&e.message?e.message:String(e)}),"err");
+  }finally{if(btn)btn.disabled=false}
+}
+/* ---------- Workspace / editor / export defaults / security (Phase 12) ---------- */
+var THEME_KEY="nestmotion-theme",TL_ZOOM_KEY="nestmotion-tl-zoom";
+function themeChoice(){try{var v=localStorage.getItem(THEME_KEY);return["dark","light","system"].indexOf(v)>-1?v:"dark"}catch(e){return"dark"}}
+function applyTheme(){
+  var choice=themeChoice(),light=choice==="light"||
+    (choice==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);
+  if(light)document.documentElement.setAttribute("data-theme","light");
+  else document.documentElement.removeAttribute("data-theme");
+  var sel=document.getElementById("themeSel");if(sel)sel.value=choice;
+}
+if(window.matchMedia)matchMedia("(prefers-color-scheme: light)").addEventListener("change",function(){
+  if(themeChoice()==="system")applyTheme()});
+function syncSettingsControls(){
+  applyTheme();
+  var zoom=document.getElementById("defaultTlZoom");
+  if(zoom){zoom.value=state.tlZoom;document.getElementById("defaultTlZoomVal").textContent=state.tlZoom+" px/s"}
+  var sub=document.getElementById("defaultSubOn");if(sub)sub.checked=$("subOn").checked;
+  var preset=document.getElementById("defaultExportPresetSel");if(preset)preset.value=state.exportPreset;
+  var fps=document.getElementById("defaultFpsSel");if(fps)fps.value=String(state.fps);
+  var lang=document.getElementById("settingsLangSel");if(lang)lang.value=LANG;
+}
+$("themeSel").addEventListener("change",function(){
+  try{localStorage.setItem(THEME_KEY,["dark","light","system"].indexOf(this.value)>-1?this.value:"dark")}catch(e){}
+  applyTheme();
+});
+$("defaultTlZoom").addEventListener("input",function(){
+  state.tlZoom=Math.min(140,Math.max(14,parseInt(this.value,10)||46));
+  $("tlZoom").value=state.tlZoom;
+  document.getElementById("defaultTlZoomVal").textContent=state.tlZoom+" px/s";
+  try{localStorage.setItem(TL_ZOOM_KEY,String(state.tlZoom))}catch(e){}
+  renderTimeline();
+});
+$("defaultSubOn").addEventListener("change",function(){
+  $("subOn").checked=this.checked;applySubtitle();
+  try{localStorage.setItem(SUB_SETTINGS_KEY,JSON.stringify(subSettings()))}catch(e){}
+});
+$("defaultExportPresetSel").addEventListener("change",function(){
+  var preset=EXPORT_PRESETS[this.value];
+  state.exportPreset=preset?this.value:"custom";
+  if(preset){state.aspect=preset.aspect;state.res=preset.res}
+  syncLookControls();saveLook();sizePreview();renderSceneCards();drawPreview();
+});
+$("defaultFpsSel").addEventListener("change",function(){
+  state.fps=this.value==="24"?24:30;syncLookControls();saveLook();sizePreview();
+});
+$("securitySignOutBtn").addEventListener("click",signOut);
+$("exportDataBtn").addEventListener("click",function(){
+  var u=state.user;
+  var data={exportedAt:new Date().toISOString(),app:"NestMotion Studio",
+    profile:u?{displayName:u.displayName||null,email:u.email||null,uid:u.uid||null,
+      providers:(u.providerData||[]).map(function(pr){return pr.providerId})}:null,
+    settings:{language:LANG,theme:themeChoice(),timelineZoom:state.tlZoom,
+      subtitles:subSettings(),exportPreset:state.exportPreset,fps:state.fps,
+      aspect:state.aspect,resolution:state.res,transition:state.transition,
+      colorPreset:state.colorPreset,vignette:!!state.vignette},
+    drafts:loadDrafts(),
+    renderHistory:(function(){try{var v=JSON.parse(localStorage.getItem(RENDERS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}})()};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="nestmotion-my-data.json";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  showMsg("securityMsg",t("dataExported"),"ok");toast(t("dataExported"));
+});
+try{var savedZoom=parseInt(localStorage.getItem(TL_ZOOM_KEY),10);
+  if(isFinite(savedZoom)){state.tlZoom=Math.min(140,Math.max(14,savedZoom));$("tlZoom").value=state.tlZoom}}catch(e){}
+applyTheme();syncSettingsControls();
 async function cfAction(action){
   if(state.cfBusy)return;
   showMsg("cfMsg","");
