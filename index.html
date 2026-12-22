@@ -144,6 +144,15 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 .sc-img-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .sc-img-bar .btn{padding:8px 13px;font-size:.86rem;text-decoration:none}
 .sc-img-err{color:var(--error);font-size:.85rem;margin-top:8px;line-height:1.45}
+.sc-voice{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.sc-voice-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sc-voice-head strong{font-size:.9rem}
+.img-status.outdated{color:var(--warning)}.img-status.outdated::before{background:var(--warning)}
+.sc-voice audio{width:100%;margin-top:10px;height:38px}
+.sc-voice-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sc-voice-bar .btn{padding:8px 13px;font-size:.86rem;text-decoration:none}
+.sc-voice-bar select{width:auto;padding:8px 10px;font-size:.88rem}
+.sc-voice-note{color:var(--muted);font-size:.85rem;margin-top:8px;line-height:1.45}
 .img-modal{position:fixed;inset:0;z-index:80;background:rgba(4,6,10,.88);display:none;align-items:center;justify-content:center;padding:22px}
 .img-modal.show{display:flex}
 .img-modal figure{margin:0;max-width:min(1100px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:12px}
@@ -323,6 +332,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
                 </div>
               </div>
               <div class="msg err" id="voiceError" role="alert"></div>
+              <p class="hint" style="margin-top:10px" data-i18n="aiVoiceNote">Or generate an AI voice for each scene below (English narration only). For Bangla narration, upload your own voice recording here.</p>
             </div>
 
             <div class="card">
@@ -337,6 +347,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
               <div class="scenes-bar">
                 <button type="button" class="btn" id="addSceneBtn" data-i18n="addScene">Add scene</button>
                 <button type="button" class="btn" id="generateAllImagesBtn" data-i18n="generateAllImages">Generate all missing images</button>
+                <button type="button" class="btn" id="generateAllVoicesBtn" data-i18n="generateAllVoices">Generate all voices</button>
                 <span class="total" id="scenesTotal"></span>
               </div>
               <div class="msg warn" id="scriptChangedWarn" role="status"></div>
@@ -498,7 +509,7 @@ var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"over
   voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false,
   cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false,
   project:{title:"",language:"en",totalScenes:0,estimatedDuration:0},
-  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false};
+  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false};
 
 /* ---------- Routing ---------- */
 var VIEWS=["overview","create","projects","settings"];
@@ -658,6 +669,34 @@ close:"Close",err_image_not_found:"No saved image for this scene.",
 err_invalid_image:"That image could not be saved. Generate it again.",
 err_image_too_large:"That image is too large to save. Generate it again.",
 err_invalid_image_id:"This project or scene reference is not valid.",
+generateAllVoices:"Generate all voices",generatingAllVoices:"Generating voices…",
+aiVoiceNote:"Or generate an AI voice for each scene below (English narration only). For Bangla narration, upload your own voice recording here.",
+narrationVoice:"Narration voice",voiceSelect:"Voice",
+voiceFemale:"female",voiceMale:"male",
+audStatusNone:"Not generated",audStatusGenerating:"Generating…",audStatusGenerated:"Generated",
+audStatusFailed:"Failed",audStatusOutdated:"Outdated — narration changed",
+generateVoice:"Generate voice",regenerateVoice:"Regenerate voice",
+downloadVoice:"Download voice",removeVoice:"Remove voice",
+confirmRemoveVoice:"Remove the voice from scene {n}? The saved copy will also be deleted.",
+voiceRemovedScene:"Scene voice removed",voiceReadyScene:"Scene {n} voice is ready",
+voiceSaveFailed:"The voice was generated but could not be saved for later: {msg}",
+voiceFailed:"Voice failed on scene {n}: {msg}",
+banglaVoiceNote:"AI voice supports English narration only. For Bangla, upload your own voice recording in the Voice section above.",
+narrationFirst:"Write this scene's narration first, then generate its voice.",
+audProgress:"Generating voice {done} of {total} (scene {n})…",
+allVoicesDone:"All scene voices are ready ({n} generated).",
+allVoicesPartial:"Voices finished: {ok} generated, {failed} failed, {skipped} skipped (Bangla narration). Failed scenes keep their status below.",
+noMissingVoices:"Every scene already has an up-to-date voice.",
+err_bangla_voice_unsupported:"AI voice supports English narration only. For Bangla, upload your own voice recording instead.",
+err_invalid_voice:"That voice is not available. Choose another voice.",
+err_invalid_text:"Narration text is required to generate voice.",
+err_text_too_long:"Narration is too long for one voice clip. Shorten it and try again.",
+err_cloudflare_voice_failed:"{msg}",
+err_cloudflare_no_audio:"Cloudflare replied without usable audio.",
+err_audio_not_found:"No saved voice for this scene.",
+err_invalid_audio:"That voice clip could not be saved. Generate it again.",
+err_audio_too_large:"That voice clip is too large to save. Shorten the narration.",
+err_invalid_audio_id:"This project or scene reference is not valid.",
 },
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
@@ -811,6 +850,34 @@ close:"বন্ধ করুন",err_image_not_found:"এই scene-এর save 
 err_invalid_image:"এই ছবি save করা যায়নি। আবার বানান।",
 err_image_too_large:"এই ছবি অনেক বড়, save করা যাবে না। আবার বানান।",
 err_invalid_image_id:"এই প্রজেক্ট বা scene-এর তথ্য ঠিক নেই।",
+generateAllVoices:"সব scene-এর voice বানান",generatingAllVoices:"voice বানানো হচ্ছে…",
+aiVoiceNote:"অথবা নিচে প্রতি scene-এর AI voice বানান (শুধু English বর্ণনা)। বাংলা বর্ণনার জন্য এখানে নিজের voice recording upload করুন।",
+narrationVoice:"বর্ণনার voice",voiceSelect:"Voice",
+voiceFemale:"মহিলা",voiceMale:"পুরুষ",
+audStatusNone:"বানানো হয়নি",audStatusGenerating:"বানানো হচ্ছে…",audStatusGenerated:"বানানো হয়েছে",
+audStatusFailed:"হয়নি",audStatusOutdated:"পুরনো — বর্ণনা বদলেছে",
+generateVoice:"voice বানান",regenerateVoice:"voice আবার বানান",
+downloadVoice:"voice download করুন",removeVoice:"voice সরান",
+confirmRemoveVoice:"Scene {n}-এর voice সরাবেন? save করা কপিও মুছে যাবে।",
+voiceRemovedScene:"scene-এর voice সরানো হয়েছে",voiceReadyScene:"Scene {n}-এর voice তৈরি",
+voiceSaveFailed:"voice বানানো হয়েছে কিন্তু পরে ব্যবহারের জন্য save করা যায়নি: {msg}",
+voiceFailed:"Scene {n}-এ voice হয়নি: {msg}",
+banglaVoiceNote:"AI voice শুধু English বর্ণনা পড়তে পারে। বাংলার জন্য উপরের Voice অংশে নিজের voice recording upload করুন।",
+narrationFirst:"আগে এই scene-এর বর্ণনা লিখুন, তারপর voice বানান।",
+audProgress:"voice বানানো হচ্ছে {done}/{total} (scene {n})…",
+allVoicesDone:"সব scene-এর voice তৈরি ({n}টি বানানো হয়েছে)।",
+allVoicesPartial:"voice শেষ: {ok}টি হয়েছে, {failed}টি হয়নি, {skipped}টি বাদ (বাংলা বর্ণনা)। যেগুলো হয়নি সেগুলোর অবস্থা নিচে আছে।",
+noMissingVoices:"সব scene-এই হালনাগাদ voice আছে।",
+err_bangla_voice_unsupported:"AI voice শুধু English বর্ণনা পড়তে পারে। বাংলার জন্য নিজের voice recording upload করুন।",
+err_invalid_voice:"এই voice পাওয়া যাচ্ছে না। অন্য voice বাছুন।",
+err_invalid_text:"voice বানাতে বর্ণনার লেখা লাগবে।",
+err_text_too_long:"একটি voice clip-এর জন্য বর্ণনা অনেক লম্বা। ছোট করে আবার চেষ্টা করুন।",
+err_cloudflare_voice_failed:"{msg}",
+err_cloudflare_no_audio:"Cloudflare ব্যবহারযোগ্য audio পাঠায়নি।",
+err_audio_not_found:"এই scene-এর save করা voice নেই।",
+err_invalid_audio:"এই voice clip save করা যায়নি। আবার বানান।",
+err_audio_too_large:"এই voice clip অনেক বড়, save করা যাবে না। বর্ণনা ছোট করুন।",
+err_invalid_audio_id:"এই প্রজেক্ট বা scene-এর তথ্য ঠিক নেই।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -1094,6 +1161,24 @@ function setSceneImage(s,b64,type){
   var img=new Image();img.onload=function(){drawPreview()};img.src=s.image;s.imgEl=img;
   s.imageStatus="generated";s.imageError="";
 }
+var TTS_VOICES=[["asteria","Asteria","voiceFemale"],["luna","Luna","voiceFemale"],
+  ["athena","Athena","voiceFemale"],["orion","Orion","voiceMale"],
+  ["arcas","Arcas","voiceMale"],["zeus","Zeus","voiceMale"]];
+var TTS_VOICE_IDS=TTS_VOICES.map(function(v){return v[0]});
+function hasBangla(text){return /[\u0980-\u09FF]/.test(String(text||""))}
+function audioStatusOf(s){
+  if(s.audioStatus==="generating"||s.audioStatus==="failed")return s.audioStatus;
+  if(!s.audio&&!s.audioRef)return "none";
+  if(s.audioNarration!=null&&s.audioNarration!==s.narration)return "outdated";
+  if(s.audioVoice&&s.voice&&s.audioVoice!==s.voice)return "outdated";
+  return "generated";
+}
+function setSceneAudio(s,b64,voice,narration){
+  s.audioB64=b64;s.audioType="audio/mpeg";
+  s.audio="data:audio/mpeg;base64,"+b64;
+  s.audioVoice=voice||s.voice;s.audioNarration=narration;
+  s.audioStatus="generated";s.audioError="";
+}
 function normalizeClientScene(raw,i){
   raw=raw||{};
   var narration=String(raw.narration||raw.text||"");
@@ -1117,7 +1202,16 @@ function normalizeClientScene(raw,i){
     imageRef:(raw.imageRef&&raw.imageRef.projectId&&raw.imageRef.sceneId)
       ?{projectId:String(raw.imageRef.projectId),sceneId:String(raw.imageRef.sceneId)}:null,
     imageStatus:raw.imageStatus||((raw.image||raw.imageRef)?"generated":"none"),
-    imageError:String(raw.imageError||"")
+    imageError:String(raw.imageError||""),
+    voice:TTS_VOICE_IDS.indexOf(raw.voice)>-1?raw.voice:"asteria",
+    audio:raw.audio||null,audioB64:raw.audioB64||null,
+    audioType:raw.audioType||"audio/mpeg",
+    audioRef:(raw.audioRef&&raw.audioRef.projectId&&raw.audioRef.sceneId)
+      ?{projectId:String(raw.audioRef.projectId),sceneId:String(raw.audioRef.sceneId)}:null,
+    audioNarration:typeof raw.audioNarration==="string"?raw.audioNarration:null,
+    audioVoice:TTS_VOICE_IDS.indexOf(raw.audioVoice)>-1?raw.audioVoice:null,
+    audioStatus:raw.audioStatus||((raw.audio||raw.audioRef)?"generated":"none"),
+    audioError:String(raw.audioError||"")
   };
 }
 function serializeScene(s){
@@ -1125,7 +1219,9 @@ function serializeScene(s){
     narration:s.narration,visualDescription:s.visualDescription,
     imagePrompt:s.imagePrompt,durationSeconds:s.durationSeconds,
     cameraDirection:s.cameraDirection,visualMood:s.visualMood,
-    transition:s.transition,imageRef:s.imageRef||null};
+    transition:s.transition,imageRef:s.imageRef||null,
+    voice:s.voice||"asteria",audioRef:s.audioRef||null,
+    audioNarration:s.audioNarration,audioVoice:s.audioVoice};
 }
 function renumberScenes(){
   state.scenes.forEach(function(s,i){s.sceneNumber=i+1});
@@ -1214,6 +1310,36 @@ function sceneField(i,key,labelKey,kind){
   return '<div'+(kind==="area"?' class="full"':"")+'>'
     +'<label class="fl">'+esc(t(labelKey))+'</label>'+input+'</div>';
 }
+function voiceSectionHtml(s,i){
+  var ast=audioStatusOf(s);
+  var astLabel=t(ast==="generating"?"audStatusGenerating":ast==="generated"?"audStatusGenerated"
+    :ast==="failed"?"audStatusFailed":ast==="outdated"?"audStatusOutdated":"audStatusNone");
+  var busy=ast==="generating"||state.voicesBusyAll;
+  var bangla=hasBangla(s.narration);
+  var opts=TTS_VOICES.map(function(v){
+    return '<option value="'+v[0]+'"'+(s.voice===v[0]?" selected":"")+'>'
+      +v[1]+" — "+esc(t(v[2]))+"</option>";
+  }).join("");
+  return '<div class="sc-voice">'
+    +'<div class="sc-voice-head"><strong>'+esc(t("narrationVoice"))+'</strong>'
+    +'<span class="img-status '+ast+'" data-aud-status role="status">'+esc(astLabel)+'</span></div>'
+    +(s.audio?'<audio controls preload="metadata" src="'+s.audio+'" aria-label="'
+      +esc(t("narrationVoice"))+' '+(i+1)+'"></audio>':"")
+    +'<div class="sc-voice-bar">'
+    +'<label class="small muted" for="voiceSel-'+i+'">'+esc(t("voiceSelect"))+'</label>'
+    +'<select id="voiceSel-'+i+'" data-voicesel data-idx="'+i+'"'+(busy?" disabled":"")+'>'+opts+'</select>'
+    +'<button type="button" class="btn" data-audact="generate" data-idx="'+i+'"'
+    +((busy||bangla)?" disabled":"")+'>'
+    +esc(t(ast==="generating"?"audStatusGenerating":s.audio?"regenerateVoice":"generateVoice"))+'</button>'
+    +(s.audio?'<a class="btn" href="'+s.audio+'" download="nestmotion-scene-'+(i+1)+'-voice.mp3">'
+      +esc(t("downloadVoice"))+'</a>'
+      +'<button type="button" class="btn danger" data-audact="remove" data-idx="'+i+'"'
+      +(busy?" disabled":"")+'>'+esc(t("removeVoice"))+'</button>':"")
+    +'</div>'
+    +(bangla?'<div class="sc-voice-note">'+esc(t("banglaVoiceNote"))+'</div>':"")
+    +(ast==="failed"&&s.audioError?'<div class="sc-img-err" role="alert">'+esc(s.audioError)+'</div>':"")
+    +'</div>';
+}
 function renderSceneCards(){
   var grid=$("sceneGrid"),empty=$("scenesEmpty");
   var has=state.scenes.length>0;
@@ -1223,6 +1349,9 @@ function renderSceneCards(){
   var gaBtn=$("generateAllImagesBtn");
   if(gaBtn){gaBtn.disabled=!has||state.imagesBusyAll;
     gaBtn.textContent=t(state.imagesBusyAll?"generatingAllImages":"generateAllImages")}
+  var gvBtn=$("generateAllVoicesBtn");
+  if(gvBtn){gvBtn.disabled=!has||state.voicesBusyAll;
+    gvBtn.textContent=t(state.voicesBusyAll?"generatingAllVoices":"generateAllVoices")}
   var tot=$("scenesTotal");
   if(tot)tot.textContent=has?t("totalEstimated",{n:state.scenes.length,t:fmtTime(totalDuration())}):"";
   updateScriptChangedWarn();
@@ -1249,6 +1378,7 @@ function renderSceneCards(){
         +'<button type="button" class="btn danger" data-imgact="remove" data-idx="'+i+'"'+(imgBusy?" disabled":"")+'>'+esc(t("removeImage"))+'</button>':"")
       +'</div>'
       +(st==="failed"&&s.imageError?'<div class="sc-img-err" role="alert">'+esc(s.imageError)+'</div>':"")
+      +voiceSectionHtml(s,i)
       +'<div class="scene-actions">'
       +'<button type="button" class="btn" data-act="toggle" data-idx="'+i+'" aria-expanded="'+open+'">'
       +esc(t(open?"collapseScene":"expandScene",{n:i+1}))+'</button></div>';
@@ -1294,6 +1424,13 @@ function renderSceneCards(){
         var titleEl=card.querySelector(".sc-title");if(titleEl)titleEl.textContent=s.title;
         var durEl=card.querySelector("[data-dur]");if(durEl)durEl.textContent=s.duration.toFixed(1)+"s";
         var p=card.querySelector("p");if(p)p.textContent=s.narration;
+        if(key==="narration"){
+          var ast=audioStatusOf(s);
+          var badge=card.querySelector("[data-aud-status]");
+          if(badge){badge.className="img-status "+ast;
+            badge.textContent=t(ast==="generating"?"audStatusGenerating":ast==="generated"?"audStatusGenerated"
+              :ast==="failed"?"audStatusFailed":ast==="outdated"?"audStatusOutdated":"audStatusNone");}
+        }
       }
       if(tot)tot.textContent=t("totalEstimated",{n:state.scenes.length,t:fmtTime(totalDuration())});
       if(i===state.selected)drawPreview();
@@ -1317,14 +1454,19 @@ function renderSceneCards(){
         copy.sceneId=newSceneId();copy.image=s.image;copy.imgEl=s.imgEl;
         copy.imageB64=s.imageB64;copy.imageType=s.imageType;copy.imageRef=null;
         copy.imageStatus=s.image?"generated":"none";copy.imageError="";
+        copy.voice=s.voice;copy.audio=s.audio;copy.audioB64=s.audioB64;
+        copy.audioType=s.audioType;copy.audioRef=null;
+        copy.audioNarration=s.audioNarration;copy.audioVoice=s.audioVoice;
+        copy.audioStatus=s.audio?"generated":"none";copy.audioError="";
         state.scenes.splice(i+1,0,copy);
         state.selected=i+1;state.expandedId=copy.sceneId;
         renumberScenes();renderSceneCards();drawPreview();
         if(copy.imageB64)persistSceneImage(copy);
+        if(copy.audioB64)persistSceneAudio(copy);
         toast(t("sceneDuplicated"));
       }else if(act==="delete"){
         if(!window.confirm(t("confirmDeleteScene",{n:i+1})))return;
-        deleteStoredSceneImage(s);
+        deleteStoredSceneImage(s);deleteStoredSceneAudio(s);
         state.scenes.splice(i,1);
         if(state.expandedId===s.sceneId)state.expandedId=null;
         state.selected=Math.max(0,Math.min(state.selected,state.scenes.length-1));
@@ -1342,6 +1484,22 @@ function renderSceneCards(){
       if(act==="generate")generateSceneImage(i);
       else if(act==="view")openImageModal(i);
       else if(act==="remove")removeSceneImage(i);
+    });
+  });
+  grid.querySelectorAll("[data-audact]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=parseInt(b.getAttribute("data-idx"),10),act=b.getAttribute("data-audact");
+      var s=state.scenes[i];if(!s)return;
+      if(act==="generate")generateSceneVoice(i);
+      else if(act==="remove")removeSceneVoice(i);
+    });
+  });
+  grid.querySelectorAll("[data-voicesel]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var i=parseInt(sel.getAttribute("data-idx"),10);
+      var s=state.scenes[i];if(!s)return;
+      s.voice=TTS_VOICE_IDS.indexOf(sel.value)>-1?sel.value:"asteria";
+      renderSceneCards();
     });
   });
 }
@@ -1380,7 +1538,10 @@ async function regenerateScene(i){
     fresh.sceneId=s.sceneId; /* image is stale for new visuals */
     fresh.image=null;fresh.imgEl=null;fresh.imageB64=null;fresh.imageRef=null;
     fresh.imageStatus="none";fresh.imageError="";
-    deleteStoredSceneImage(s);
+    fresh.voice=s.voice;fresh.audio=null;fresh.audioB64=null;fresh.audioRef=null;
+    fresh.audioNarration=null;fresh.audioVoice=null;
+    fresh.audioStatus="none";fresh.audioError="";
+    deleteStoredSceneImage(s);deleteStoredSceneAudio(s);
     state.scenes[i]=fresh;state.expandedId=fresh.sceneId;state.selected=i;
     renumberScenes();
     showMsg("sceneMsg","");
@@ -1582,6 +1743,135 @@ async function generateAllMissingImages(){
   else showMsg("sceneMsg",t("allImagesPartial",{ok:ok,failed:failed}),"err");
 }
 $("generateAllImagesBtn").addEventListener("click",generateAllMissingImages);
+
+/* Phase 06: per-scene narration voice (English TTS via backend).
+   Status: none -> generating -> generated | failed, plus outdated
+   when narration (or chosen voice) changed after generation.
+   Audio persists on the backend (KV) like scene images. */
+async function persistSceneAudio(scene){
+  if(!scene||!scene.audioB64)return false;
+  if(!state.projectId)state.projectId=newProjectId();
+  try{
+    await apiFetch("/audio",{method:"POST",body:{
+      projectId:state.projectId,sceneId:scene.sceneId,
+      audioBase64:scene.audioB64,contentType:"audio/mpeg",
+      voice:scene.audioVoice||scene.voice,narration:scene.audioNarration||scene.narration}});
+    scene.audioRef={projectId:state.projectId,sceneId:scene.sceneId};
+    return true;
+  }catch(e){
+    showMsg("sceneMsg",t("voiceSaveFailed",{msg:e.message}),"warn");
+    return false;
+  }
+}
+async function deleteStoredSceneAudio(scene){
+  var ref=scene&&scene.audioRef;
+  var projectId=(ref&&ref.projectId)||state.projectId;
+  var sceneId=(ref&&ref.sceneId)||(scene&&scene.sceneId);
+  if(!projectId||!sceneId||!API_CONFIGURED||!state.user)return;
+  try{
+    await apiFetch("/audio?projectId="+encodeURIComponent(projectId)
+      +"&sceneId="+encodeURIComponent(sceneId),{method:"DELETE"});
+  }catch(e){/* already gone or offline: caller clears local state */}
+}
+async function fetchSceneAudio(){
+  if(!API_CONFIGURED||!state.user||!state.projectId)return;
+  for(var i=0;i<state.scenes.length;i++){
+    var scene=state.scenes[i];
+    if(scene.audio)continue;
+    var ref=scene.audioRef;
+    var projectId=(ref&&ref.projectId)||state.projectId;
+    var sceneId=(ref&&ref.sceneId)||scene.sceneId;
+    try{
+      var data=await apiFetch("/audio?projectId="+encodeURIComponent(projectId)
+        +"&sceneId="+encodeURIComponent(sceneId));
+      if(data&&data.audio&&/^[A-Za-z0-9+/]+={0,2}$/.test(data.audio)){
+        setSceneAudio(scene,data.audio,
+          TTS_VOICE_IDS.indexOf(data.voice)>-1?data.voice:scene.voice,
+          typeof data.narration==="string"?data.narration:scene.narration);
+        if(TTS_VOICE_IDS.indexOf(data.voice)>-1)scene.voice=data.voice;
+        scene.audioRef={projectId:projectId,sceneId:sceneId};
+        renderSceneCards();
+      }
+    }catch(e){
+      if(scene.audioStatus==="generated"&&!scene.audio)scene.audioStatus="none";
+    }
+  }
+  renderSceneCards();
+}
+async function generateSceneVoice(i){
+  var scene=state.scenes[i];
+  if(!scene||scene.audioStatus==="generating")return false;
+  var narration=String(scene.narration||"").trim();
+  if(!narration){showMsg("sceneMsg",t("narrationFirst"),"warn");return false}
+  if(hasBangla(narration)){showMsg("sceneMsg",t("banglaVoiceNote"),"warn");return false}
+  if(!state.projectId)state.projectId=newProjectId();
+  /* Keep any existing audio playable until the new one succeeds. */
+  scene.audioStatus="generating";scene.audioError="";
+  renderSceneCards();
+  try{
+    var data=await apiFetch("/voice",{method:"POST",body:{
+      text:narration,voice:scene.voice||"asteria"}});
+    var b64=data&&data.audio;
+    if(!b64||!/^[A-Za-z0-9+/]+={0,2}$/.test(b64))
+      throw new Error(t("err_cloudflare_no_audio"));
+    setSceneAudio(scene,b64,
+      TTS_VOICE_IDS.indexOf(data.voice)>-1?data.voice:scene.voice,narration);
+    renderSceneCards();
+    await persistSceneAudio(scene);
+    renderSceneCards();
+    toast(t("voiceReadyScene",{n:i+1}));
+    return true;
+  }catch(e){
+    scene.audioStatus="failed";
+    scene.audioError=t("voiceFailed",{n:i+1,msg:(e&&e.message?e.message:e)});
+    renderSceneCards();
+    return false;
+  }
+}
+async function removeSceneVoice(i){
+  var s=state.scenes[i];if(!s||s.audioStatus==="generating")return;
+  if(!window.confirm(t("confirmRemoveVoice",{n:i+1})))return;
+  await deleteStoredSceneAudio(s);
+  s.audio=null;s.audioB64=null;s.audioRef=null;
+  s.audioNarration=null;s.audioVoice=null;
+  s.audioStatus="none";s.audioError="";
+  renderSceneCards();
+  toast(t("voiceRemovedScene"));
+}
+async function generateAllVoices(){
+  if(state.voicesBusyAll)return;
+  var todo=[],skipped=0;
+  state.scenes.forEach(function(scene,i){
+    var ast=audioStatusOf(scene);
+    if(ast==="generated"||ast==="generating")return;
+    if(!String(scene.narration||"").trim())return;
+    if(hasBangla(scene.narration)){skipped++;return}
+    todo.push(i);
+  });
+  if(!todo.length){
+    showMsg("sceneMsg",skipped?t("banglaVoiceNote"):t("noMissingVoices"),skipped?"warn":"ok");
+    return;
+  }
+  if(!API_CONFIGURED){showMsg("sceneMsg",t("aiBackendOff"),"warn");return}
+  var status;
+  try{status=await apiFetch("/config/status");setCfStatus(status)}
+  catch(e){showMsg("sceneMsg",t("voiceFailed",{n:todo[0]+1,msg:e.message}),"err");return}
+  if(!status.configured){showMsg("sceneMsg",t("aiOff"),"warn");return}
+  state.voicesBusyAll=true;renderSceneCards();
+  var ok=0,failed=0;
+  try{
+    for(var k=0;k<todo.length;k++){
+      var i=todo[k];
+      showMsg("sceneMsg",t("audProgress",{done:k+1,total:todo.length,n:i+1}),"warn");
+      if(await generateSceneVoice(i))ok++;else failed++;
+    }
+  }finally{
+    state.voicesBusyAll=false;renderSceneCards();
+  }
+  if(failed===0&&skipped===0)showMsg("sceneMsg",t("allVoicesDone",{n:ok}),"ok");
+  else showMsg("sceneMsg",t("allVoicesPartial",{ok:ok,failed:failed,skipped:skipped}),failed?"err":"warn");
+}
+$("generateAllVoicesBtn").addEventListener("click",generateAllVoices);
 async function maybeGenerateAiImages(){
   if(!state.scenes.length)return;
   await generateAllMissingImages();
@@ -1814,6 +2104,7 @@ document.getElementById("saveDraftBtn").addEventListener("click",async function(
   for(var si=0;si<state.scenes.length;si++){
     var sc=state.scenes[si];
     if(sc.imageB64&&!sc.imageRef)await persistSceneImage(sc);
+    if(sc.audioB64&&!sc.audioRef)await persistSceneAudio(sc);
   }
   var list=loadDrafts();
   list.unshift({id:Date.now().toString(36),projectId:state.projectId,title:title||t("untitled"),script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString(),
@@ -1867,7 +2158,7 @@ function renderProjects(){
       renumberScenes();
       renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
       go("create");toast(t("draftLoaded"));
-      fetchSceneImages();
+      fetchSceneImages();fetchSceneAudio();
     });
   });
   wrap.querySelectorAll("[data-del]").forEach(function(b){
