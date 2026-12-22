@@ -1,4 +1,4 @@
-// NestMotion Studio API — Cloudflare Worker backend (Phase 03)
+// NestMotion Studio API — Cloudflare Worker backend (Phases 03-04)
 //
 // Stores each signed-in user's own Cloudflare credentials ENCRYPTED
 // (AES-GCM) in KV, keyed by their Firebase uid, and calls Cloudflare
@@ -14,6 +14,11 @@ const JWKS_URL =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const CF_API = "https://api.cloudflare.com/client/v4";
 const AI_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+// Phase 04: text model for semantic script -> scene breakdown.
+// Change the model here only; prompts/schemas below stay the same.
+const TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MAX_SCRIPT_CHARS = 20000;
+const MAX_SCENES = 60;
 const RATE_LIMIT_PER_MINUTE = 60;
 
 let jwksCache = { keys: null, expiresAt: 0 };
@@ -371,6 +376,314 @@ async function handleGenerate(env, request, uid) {
   return json(env, request, 200, { image: imageB64, contentType: imageType });
 }
 
+
+/* ---------------- Phase 04: AI scene breakdown ---------------- */
+
+const SCENE_FIELDS = [
+  "title", "narration", "visualDescription", "imagePrompt",
+  "cameraDirection", "visualMood", "transition",
+];
+
+function cleanStr(v, max) {
+  return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+function estimateDuration(narration) {
+  const words = narration.trim() ? narration.trim().split(/\s+/).length : 0;
+  // ~2.4 spoken words/second, minimum 2s per scene.
+  return Math.max(2, Math.round((words / 2.4) * 10) / 10);
+}
+
+function normalizeScene(raw, index, usedIds) {
+  if (!raw || typeof raw !== "object") return null;
+  const narration = cleanStr(raw.narration || raw.text, 2000);
+  if (!narration) return null;
+  let id = cleanStr(raw.sceneId, 64).replace(/[^A-Za-z0-9_-]/g, "");
+  if (!id || usedIds.has(id)) id = "scene-" + (index + 1);
+  let suffix = 2;
+  const baseId = id;
+  while (usedIds.has(id)) id = baseId + "-" + suffix++;
+  usedIds.add(id);
+  let duration = Number(raw.durationSeconds != null ? raw.durationSeconds : raw.duration);
+  if (!isFinite(duration) || duration <= 0) duration = estimateDuration(narration);
+  duration = Math.min(60, Math.max(1, Math.round(duration * 10) / 10));
+  return {
+    sceneId: id,
+    sceneNumber: index + 1,
+    title: cleanStr(raw.title, 160) || ("Scene " + (index + 1)),
+    narration,
+    visualDescription: cleanStr(raw.visualDescription, 1000),
+    imagePrompt: cleanStr(raw.imagePrompt, 1000),
+    durationSeconds: duration,
+    cameraDirection: cleanStr(raw.cameraDirection, 200),
+    visualMood: cleanStr(raw.visualMood, 200),
+    transition: cleanStr(raw.transition, 200),
+  };
+}
+
+function normalizeBreakdown(raw, language) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.scenes)) return null;
+  const usedIds = new Set();
+  const scenes = [];
+  for (const item of raw.scenes.slice(0, MAX_SCENES)) {
+    const scene = normalizeScene(item, scenes.length, usedIds);
+    if (scene) scenes.push(scene);
+  }
+  if (!scenes.length) return null;
+  const total = Math.round(
+    scenes.reduce((n, sc) => n + sc.durationSeconds, 0) * 10) / 10;
+  return {
+    projectTitle: cleanStr(raw.projectTitle, 160),
+    language,
+    totalScenes: scenes.length,
+    estimatedDuration: total,
+    scenes,
+  };
+}
+
+// Extract a JSON object from model text: strips code fences and any
+// prose before/after the outermost { ... }.
+function extractJson(text) {
+  if (text && typeof text === "object") return text;
+  if (typeof text !== "string" || !text.trim()) return null;
+  let t = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const start = t.indexOf("{");
+  const end = t.lastIndexOf("}");
+  if (start === -1 || end <= start) return null;
+  t = t.slice(start, end + 1);
+  try { return JSON.parse(t); } catch (e) { /* try light repairs */ }
+  // Common model slips: trailing commas.
+  try { return JSON.parse(t.replace(/,\s*([}\]])/g, "$1")); }
+  catch (e) { return null; }
+}
+
+const SCENE_OBJECT_TEXT =
+  '{"sceneId":"scene-1","sceneNumber":1,"title":"string",' +
+  '"narration":"string","visualDescription":"string","imagePrompt":"string",' +
+  '"durationSeconds":4,"cameraDirection":"string","visualMood":"string",' +
+  '"transition":"string"}';
+const SCENE_SCHEMA_TEXT =
+  '{"projectTitle":"string","language":"en|bn","totalScenes":0,' +
+  '"estimatedDuration":0,"scenes":[' + SCENE_OBJECT_TEXT + "]}";
+
+function breakdownMessages(script, language) {
+  const langName = language === "bn" ? "Bangla (Bengali)" : "English";
+  return [
+    {
+      role: "system",
+      content:
+        "You are a professional video scene planner. Break the user's script " +
+        "into semantic scenes for a narrated video. Rules:\n" +
+        "- Reply with ONE valid JSON object only. No markdown, no code fences, no explanation.\n" +
+        "- JSON schema: " + SCENE_SCHEMA_TEXT + "\n" +
+        "- Split by meaning and visual change, NOT mechanically by sentence. " +
+        "Merge short related sentences; split long passages where the visual should change.\n" +
+        "- Keep scenes in script order. Narration must preserve the script's wording " +
+        "and meaning; do not invent facts, names or events not in the script.\n" +
+        "- Aim for one scene per roughly 3-8 seconds of narration; never more than " +
+        MAX_SCENES + " scenes.\n" +
+        "- projectTitle, title and narration in " + langName + " (the script language). " +
+        "visualDescription, cameraDirection, visualMood and transition may be in " + langName + " or English.\n" +
+        "- imagePrompt MUST be in English: a detailed, cinematic image-generation prompt " +
+        "describing exactly what is seen in that scene. No text, letters, logos or watermarks in the image.\n" +
+        "- durationSeconds: realistic speaking time for the narration (about 2.4 words/second).\n" +
+        "- cameraDirection: e.g. slow zoom in, pan left, static wide shot, close-up, aerial drift.\n" +
+        "- transition: how this scene moves to the next, e.g. cut, fade, dissolve, match cut.\n" +
+        "- sceneId: scene-1, scene-2, ... sceneNumber starts at 1. " +
+        "totalScenes = scenes length. estimatedDuration = sum of durationSeconds.",
+    },
+    {
+      role: "user",
+      content: "Script language: " + language + "\n\nScript:\n" + script,
+    },
+  ];
+}
+
+function repairMessages(badOutput, language, singleScene) {
+  const schema = singleScene
+    ? '{"scene":' + SCENE_OBJECT_TEXT + "}"
+    : SCENE_SCHEMA_TEXT;
+  return [
+    {
+      role: "system",
+      content:
+        "You fix malformed JSON. Reply with ONE valid JSON object only, " +
+        "no markdown, no explanation, matching this schema exactly: " + schema +
+        " Keep all usable content from the input; fill missing string fields " +
+        "sensibly from context; language is " + language + "; imagePrompt in English.",
+    },
+    { role: "user", content: String(badOutput).slice(0, 14000) },
+  ];
+}
+
+async function loadCredsOrError(env, request, uid) {
+  const record = await loadRecord(env, uid);
+  if (!record) {
+    return { error: fail(env, request, 404, "not_configured",
+      "No Cloudflare credentials saved yet. Add them in Settings to use AI scenes.") };
+  }
+  try {
+    return { creds: await decryptCreds(env, record) };
+  } catch (e) {
+    return { error: fail(env, request, 500, "decrypt_failed",
+      "Saved credentials could not be read. Remove them and save again.") };
+  }
+}
+
+// Calls the text model; returns {text} or {error: Response}.
+async function callTextModel(env, request, creds, messages) {
+  let res;
+  try {
+    res = await cfFetch(creds, "/ai/run/" + TEXT_MODEL, {
+      method: "POST",
+      body: JSON.stringify({ messages, max_tokens: 4096, temperature: 0.3 }),
+    });
+  } catch (e) {
+    return { error: fail(env, request, 502, "cloudflare_text_failed",
+      "Could not reach Cloudflare Workers AI. Try again shortly.") };
+  }
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* handled below */ }
+  if (!res.ok || !data || data.success === false) {
+    return { error: fail(env, request, 502, "cloudflare_text_failed",
+      cfErrorMessage(data, res.status)) };
+  }
+  const result = data.result || {};
+  const text = typeof result.response === "string"
+    ? result.response
+    : (result.response && typeof result.response === "object"
+        ? result.response : "");
+  if (!text || (typeof text === "string" && !text.trim())) {
+    return { error: fail(env, request, 502, "ai_empty_response",
+      "The AI model returned an empty response. Try again.") };
+  }
+  return { text };
+}
+
+function validLanguage(v) {
+  return v === "bn" ? "bn" : (v === "en" || v == null || v === "" ? "en" : null);
+}
+
+async function handleScenes(env, request, uid) {
+  let body;
+  try {
+    body = await readJsonBody(request, 90000);
+  } catch (e) {
+    return fail(env, request, 400, "invalid_body",
+      "The request was not valid JSON or was too large.");
+  }
+  const language = validLanguage(body.language);
+  if (!language) {
+    return fail(env, request, 400, "invalid_language",
+      "Language must be \"en\" or \"bn\".");
+  }
+  const script = String(body.script || "").trim();
+  if (!script) {
+    return fail(env, request, 400, "invalid_script",
+      "Write a script first, then generate scenes.");
+  }
+  if (script.length > MAX_SCRIPT_CHARS) {
+    return fail(env, request, 400, "script_too_long",
+      "Script is too long. Keep it under " + MAX_SCRIPT_CHARS + " characters.");
+  }
+  const { creds, error } = await loadCredsOrError(env, request, uid);
+  if (error) return error;
+
+  const first = await callTextModel(env, request, creds,
+    breakdownMessages(script, language));
+  if (first.error) return first.error;
+  let breakdown = normalizeBreakdown(extractJson(first.text), language);
+  if (!breakdown) {
+    // One repair retry: ask the model to return corrected JSON only.
+    const repaired = await callTextModel(env, request, creds,
+      repairMessages(typeof first.text === "string"
+        ? first.text : JSON.stringify(first.text), language, false));
+    if (repaired.error) return repaired.error;
+    breakdown = normalizeBreakdown(extractJson(repaired.text), language);
+  }
+  if (!breakdown) {
+    return fail(env, request, 502, "ai_invalid_response",
+      "The AI model did not return usable scenes. Try again, or shorten the script.");
+  }
+  return json(env, request, 200, breakdown);
+}
+
+async function handleRegenerate(env, request, uid) {
+  let body;
+  try {
+    body = await readJsonBody(request, 90000);
+  } catch (e) {
+    return fail(env, request, 400, "invalid_body",
+      "The request was not valid JSON or was too large.");
+  }
+  const language = validLanguage(body.language);
+  if (!language) {
+    return fail(env, request, 400, "invalid_language",
+      "Language must be \"en\" or \"bn\".");
+  }
+  const sceneIn = body.scene && typeof body.scene === "object" ? body.scene : null;
+  const narration = sceneIn ? cleanStr(sceneIn.narration || sceneIn.text, 2000) : "";
+  if (!sceneIn || !narration) {
+    return fail(env, request, 400, "invalid_scene",
+      "A scene with narration is required to regenerate it.");
+  }
+  const context = String(body.scriptContext || "").slice(0, MAX_SCRIPT_CHARS);
+  const { creds, error } = await loadCredsOrError(env, request, uid);
+  if (error) return error;
+
+  const current = {};
+  for (const f of SCENE_FIELDS) current[f] = cleanStr(sceneIn[f], 1000);
+  current.narration = narration;
+  const langName = language === "bn" ? "Bangla (Bengali)" : "English";
+  const messages = [
+    {
+      role: "system",
+      content:
+        "You are a professional video scene planner improving ONE scene. " +
+        "Reply with ONE valid JSON object only, no markdown, no explanation, " +
+        'in the form {"scene":{...}} where the scene matches: ' +
+        SCENE_OBJECT_TEXT +
+        ". Keep the narration's meaning and language (" + langName + "); you may " +
+        "polish its wording slightly but do not invent facts. Give a fresh, " +
+        "stronger title, visualDescription and English imagePrompt (cinematic, " +
+        "no text/logos/watermarks in the image), realistic durationSeconds " +
+        "(about 2.4 spoken words/second), cameraDirection, visualMood, transition.",
+    },
+    {
+      role: "user",
+      content: "Current scene JSON:\n" + JSON.stringify(current) +
+        (context ? "\n\nFull script for context:\n" + context : ""),
+    },
+  ];
+  const first = await callTextModel(env, request, creds, messages);
+  if (first.error) return first.error;
+  const pickScene = (parsed) => {
+    if (!parsed || typeof parsed !== "object") return null;
+    const raw = parsed.scene && typeof parsed.scene === "object"
+      ? parsed.scene
+      : (Array.isArray(parsed.scenes) ? parsed.scenes[0] : parsed);
+    return normalizeScene(raw, 0, new Set());
+  };
+  let scene = pickScene(extractJson(first.text));
+  if (!scene) {
+    const repaired = await callTextModel(env, request, creds,
+      repairMessages(typeof first.text === "string"
+        ? first.text : JSON.stringify(first.text), language, true));
+    if (repaired.error) return repaired.error;
+    scene = pickScene(extractJson(repaired.text));
+  }
+  if (!scene) {
+    return fail(env, request, 502, "ai_invalid_response",
+      "The AI model did not return a usable scene. Try again.");
+  }
+  // Preserve identity/position of the scene being regenerated.
+  const keepId = cleanStr(sceneIn.sceneId, 64).replace(/[^A-Za-z0-9_-]/g, "");
+  if (keepId) scene.sceneId = keepId;
+  const keepNum = parseInt(sceneIn.sceneNumber, 10);
+  if (isFinite(keepNum) && keepNum > 0) scene.sceneNumber = keepNum;
+  return json(env, request, 200, { scene, language });
+}
+
 /* ---------------- router ---------------- */
 
 export default {
@@ -397,6 +710,7 @@ export default {
     const known = [
       "POST /config", "GET /config/status",
       "DELETE /config", "POST /test", "POST /generate",
+      "POST /scenes", "POST /regenerate",
     ];
     if (known.indexOf(route) === -1) {
       return fail(env, request, 404, "not_found", "Unknown endpoint.");
@@ -424,6 +738,8 @@ export default {
       if (route === "DELETE /config") return await handleDeleteConfig(env, request, user.uid);
       if (route === "POST /test") return await handleTest(env, request, user.uid);
       if (route === "POST /generate") return await handleGenerate(env, request, user.uid);
+      if (route === "POST /scenes") return await handleScenes(env, request, user.uid);
+      if (route === "POST /regenerate") return await handleRegenerate(env, request, user.uid);
     } catch (e) {
       // Never log or return internals (they could contain secrets).
       return fail(env, request, 500, "server_error",
