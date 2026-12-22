@@ -104,6 +104,13 @@ main{padding:28px 26px 40px;max-width:1280px;width:100%;margin:0 auto;flex:1}
 .page-head{margin-bottom:22px}.page-head h2{font-size:1.55rem;letter-spacing:-.3px}
 .page-head p{color:var(--muted);margin-top:4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.usage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.usage-stat{background:var(--elevated);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.usage-stat b{display:block;font-size:1.7rem;line-height:1.1}
+.usage-stat span{color:var(--muted);font-size:.85rem;font-weight:600}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.plan-card .plan-name{font-size:1.25rem;font-weight:800}
+@media (max-width:760px){.usage-grid{grid-template-columns:1fr 1fr}.plan-grid{grid-template-columns:1fr}}
 .quick{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
 .stack{display:grid;gap:18px;min-width:0}
@@ -320,6 +327,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
       <button type="button" class="nav-item" data-nav="overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span data-i18n="navOverview">Overview</span></button>
       <button type="button" class="nav-item" data-nav="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="navCreate">Create Video</span></button>
       <button type="button" class="nav-item" data-nav="projects"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2z"/><path d="M2 7v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/></svg><span data-i18n="navProjects">My Projects</span></button>
+      <button type="button" class="nav-item" data-nav="billing"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span data-i18n="navBilling">Billing &amp; Usage</span></button>
       <button type="button" class="nav-item" data-nav="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="navSettings">Settings</span></button>
     </nav>
     <div class="side-user" id="sideUser"></div>
@@ -638,6 +646,46 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
           <button type="button" class="btn danger hidden" id="clearRendersBtn" style="margin-top:14px" data-i18n="clearRenderHistory">Clear render history</button></div>
       </section>
 
+      <!-- BILLING -->
+      <section class="view" id="view-billing" aria-label="Billing and usage">
+        <div class="page-head"><h2 data-i18n="navBilling">Billing &amp; Usage</h2><p data-i18n="billingLead">Your plan and what you have generated in this browser.</p></div>
+        <div class="card">
+          <h3 data-i18n="currentPlan">Current plan</h3>
+          <p style="margin-top:8px"><span class="plan-name" style="font-size:1.25rem;font-weight:800" data-i18n="planFree">Free</span>
+          <span class="badge ready" data-i18n="planActive">Active</span></p>
+          <p class="hint" style="margin-top:8px" data-i18n="planFreeHint">NestMotion itself is free. AI scenes, images and voices run on your own Cloudflare account and use your own Cloudflare credit — add or remove your credentials any time in Settings. Rendering happens in your browser.</p>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3 data-i18n="usageTitle">Usage in this browser</h3>
+          <p class="hint" data-i18n="usageHint">Counted here each time generation succeeds. This is a local record for your own reference — your Cloudflare dashboard shows your real credit use.</p>
+          <div class="usage-grid">
+            <div class="usage-stat"><b id="usageScenes">0</b><span data-i18n="usageScenes">Scenes generated</span></div>
+            <div class="usage-stat"><b id="usageImages">0</b><span data-i18n="usageImages">Images generated</span></div>
+            <div class="usage-stat"><b id="usageVoices">0</b><span data-i18n="usageVoices">Voices generated</span></div>
+            <div class="usage-stat"><b id="usageRenders">0</b><span data-i18n="usageRenders">Videos rendered</span></div>
+          </div>
+          <h3 style="margin-top:22px" data-i18n="usageHistory">Usage history</h3>
+          <div id="usageHistoryList"></div>
+          <button type="button" class="btn danger hidden" id="clearUsageBtn" style="margin-top:14px" data-i18n="clearUsage">Clear usage history</button>
+        </div>
+        <div class="plan-grid">
+          <div class="card plan-card">
+            <p class="plan-name"><span data-i18n="planFree">Free</span> <span class="badge ready" data-i18n="planActive">Active</span></p>
+            <p class="hint" style="margin-top:8px" data-i18n="planFreeFeatures">Everything in NestMotion Studio, using your own Cloudflare credit for AI generation.</p>
+            <button type="button" class="btn" disabled style="margin-top:14px" data-i18n="planCurrentBtn">Current plan</button>
+          </div>
+          <div class="card plan-card">
+            <p class="plan-name"><span data-i18n="planPro">Pro</span></p>
+            <p class="hint" style="margin-top:8px" data-i18n="planProHint">Payment is not configured yet, so there is no Pro plan to buy and no checkout. Nothing is charged.</p>
+            <button type="button" class="btn" disabled style="margin-top:14px" data-i18n="planProBtn">Not available yet</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3 data-i18n="transactions">Transaction history</h3>
+          <p class="hint" style="margin-top:8px" data-i18n="transactionsEmpty">No transactions. NestMotion has never charged you, and there is no payment method on file.</p>
+        </div>
+      </section>
+
       <!-- SETTINGS -->
       <section class="view" id="view-settings" aria-label="Settings">
         <div class="page-head"><h2 data-i18n="navSettings">Settings</h2><p data-i18n="settingsLead">Your account and optional AI scene images.</p></div>
@@ -770,8 +818,8 @@ var EXPORT_PRESETS={youtube:{aspect:"16:9",res:1080},shorts:{aspect:"9:16",res:1
 var TRANSITIONS=["cut","fade","dip-black","dip-white"];
 
 /* ---------- Routing ---------- */
-var VIEWS=["overview","create","projects","settings"];
-var TITLES={overview:"navOverview",create:"navCreate",projects:"navProjects",settings:"navSettings"};
+var VIEWS=["overview","create","projects","billing","settings"];
+var TITLES={overview:"navOverview",create:"navCreate",projects:"navProjects",billing:"navBilling",settings:"navSettings"};
 /* ---------- Language (default English; selector in topbar + auth page) ---------- */
 var LANG_KEY="nestmotion-lang";
 var I18N={
@@ -1043,6 +1091,18 @@ editorDefaults:"Editor defaults",editorDefaultsHint:"Applied to the editor now a
 exportDefaults:"Export defaults",exportDefaultsHint:"Used for new renders until you change them in the editor.",
 securityTitle:"Security & your data",securityHint:"Sign-in is handled by Google through Firebase. NestMotion has no separate password, two-factor or session list to manage here.",
 exportData:"Export my data (JSON)",exportDataHint:"Downloads your drafts, render history and settings from this browser. Cloudflare tokens and other secrets are never included.",dataExported:"Your data file has been downloaded.",
+navBilling:"Billing & Usage",billingLead:"Your plan and what you have generated in this browser.",
+currentPlan:"Current plan",planFree:"Free",planPro:"Pro",planActive:"Active",
+planFreeHint:"NestMotion itself is free. AI scenes, images and voices run on your own Cloudflare account and use your own Cloudflare credit — add or remove your credentials any time in Settings. Rendering happens in your browser.",
+usageTitle:"Usage in this browser",usageHint:"Counted here each time generation succeeds. This is a local record for your own reference — your Cloudflare dashboard shows your real credit use.",
+usageScenes:"Scenes generated",usageImages:"Images generated",usageVoices:"Voices generated",usageRenders:"Videos rendered",
+usageHistory:"Usage history",usageHistoryEmpty:"Nothing generated yet in this browser. Generate scenes, images, voices or a video and it will be counted here.",
+usageEvent:"{type} × {n}",clearUsage:"Clear usage history",usageCleared:"Usage history cleared",
+confirmClearUsage:"Clear the usage counters and history in this browser?",
+planFreeFeatures:"Everything in NestMotion Studio, using your own Cloudflare credit for AI generation.",
+planCurrentBtn:"Current plan",planProHint:"Payment is not configured yet, so there is no Pro plan to buy and no checkout. Nothing is charged.",
+planProBtn:"Not available yet",transactions:"Transaction history",
+transactionsEmpty:"No transactions. NestMotion has never charged you, and there is no payment method on file.",
 },
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
@@ -1312,6 +1372,18 @@ editorDefaults:"Editor defaults",editorDefaultsHint:"Editor-এ এখনই ক
 exportDefaults:"Export defaults",exportDefaultsHint:"Editor-এ না বদলানো পর্যন্ত নতুন render-এ এগুলো ব্যবহার হবে।",fps:"Frame rate",
 securityTitle:"Security ও আপনার data",securityHint:"Sign-in Google-এর মাধ্যমে Firebase দিয়ে হয়। NestMotion-এর আলাদা password, two-factor বা session list এখানে নেই।",
 exportData:"আমার data export করুন (JSON)",exportDataHint:"এই browser-এর draft, render history আর settings download হবে। Cloudflare token বা অন্য গোপন তথ্য কখনো থাকবে না।",dataExported:"আপনার data file download হয়েছে।",
+navBilling:"Billing ও Usage",billingLead:"আপনার plan আর এই browser-এ যা তৈরি করেছেন।",
+currentPlan:"বর্তমান plan",planFree:"Free",planPro:"Pro",planActive:"চালু আছে",
+planFreeHint:"NestMotion নিজে free। AI scene, ছবি আর voice আপনার নিজের Cloudflare account-এ চলে আর আপনার নিজের Cloudflare credit ব্যবহার করে — Settings থেকে যেকোনো সময় credentials যোগ বা সরাতে পারবেন। Render হয় আপনার browser-এ।",
+usageTitle:"এই browser-এর usage",usageHint:"Generation সফল হলেই এখানে গোনা হয়। এটা আপনার নিজের হিসাবের জন্য local record — আসল credit ব্যবহার দেখতে Cloudflare dashboard দেখুন।",
+usageScenes:"Scene তৈরি",usageImages:"ছবি তৈরি",usageVoices:"Voice তৈরি",usageRenders:"Video render",
+usageHistory:"Usage history",usageHistoryEmpty:"এই browser-এ এখনো কিছু তৈরি হয়নি। Scene, ছবি, voice বা video বানালে এখানে গোনা হবে।",
+usageEvent:"{type} × {n}",clearUsage:"Usage history মুছুন",usageCleared:"Usage history মোছা হয়েছে",
+confirmClearUsage:"এই browser-এর usage counter আর history মুছে ফেলবেন?",
+planFreeFeatures:"NestMotion Studio-র সবকিছু, AI generation-এর জন্য আপনার নিজের Cloudflare credit ব্যবহার করে।",
+planCurrentBtn:"বর্তমান plan",planProHint:"Payment এখনো চালু হয়নি, তাই কেনার মতো কোনো Pro plan নেই, checkout-ও নেই। কোনো টাকা কাটা হয় না।",
+planProBtn:"এখনো পাওয়া যাচ্ছে না",transactions:"Transaction history",
+transactionsEmpty:"কোনো transaction নেই। NestMotion কখনো আপনার কাছ থেকে টাকা নেয়নি, কোনো payment method-ও জমা নেই।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -1339,6 +1411,7 @@ function applyLang(full){
     if(typeof sizePreview==="function")sizePreview();
     if(typeof renderCfStatus==="function")renderCfStatus();
     if(typeof renderMusic==="function")renderMusic();
+    if(typeof renderBilling==="function"&&state.view==="billing")renderBilling();
     if(typeof renderSettings==="function"&&state.view==="settings")renderSettings();
   }
 }
@@ -1382,6 +1455,7 @@ function showApp(view){
   document.body.classList.remove("drawer-open");
   if(view==="projects")renderProjects();
   if(view==="overview"&&typeof renderRenderHistory==="function")renderRenderHistory();
+  if(view==="billing"&&typeof renderBilling==="function")renderBilling();
   if(view==="settings")renderSettings();
   if(view==="create")drawPreview();
   window.scrollTo(0,0);
@@ -2078,6 +2152,7 @@ $("makeScenesBtn").addEventListener("click",async function(){
     if(state.voiceDuration>0)retimeScenes();
     else{renderSceneCards();updatePreviewBar(0);drawPreview()}
     showMsg("sceneMsg","");
+    recordUsage("scenes",state.scenes.length);
     toast(t("scenesReady",{n:state.scenes.length}));
     maybeGenerateAiImages();
   }catch(e){
@@ -2970,6 +3045,7 @@ async function generateSceneImage(i){
       result=await callGenerateImage(simplifiedSafePrompt(scene));
     }
     setSceneImage(scene,result.image,result.contentType);
+    recordUsage("images",1);
     renderSceneCards();drawPreview();
     await persistSceneImage(scene);
     renderSceneCards();
@@ -3084,6 +3160,7 @@ async function generateSceneVoice(i){
     renderSceneCards();
     await persistSceneAudio(scene);
     renderSceneCards();
+    recordUsage("voices",1);
     toast(t("voiceReadyScene",{n:i+1}));
     return true;
   }catch(e){
@@ -3543,6 +3620,56 @@ async function sceneAudioArrayBuffer(sc){
   return (await fetch(sc.audio)).arrayBuffer();
 }
 
+/* ---------- Usage counters (localStorage, counted on success) ---------- */
+var USAGE_KEY="nestmotion-usage";
+var USAGE_TYPES=["scenes","images","voices","renders"];
+function loadUsage(){
+  var blank={counts:{scenes:0,images:0,voices:0,renders:0},history:[]};
+  try{var v=JSON.parse(localStorage.getItem(USAGE_KEY)||"null");
+    if(!v||typeof v!=="object")return blank;
+    USAGE_TYPES.forEach(function(k){var n=parseInt(v.counts&&v.counts[k],10);blank.counts[k]=isFinite(n)&&n>0?n:0});
+    if(Array.isArray(v.history))blank.history=v.history.filter(function(e){
+      return e&&USAGE_TYPES.indexOf(e.type)>-1&&isFinite(parseInt(e.count,10))&&e.date});
+    return blank;
+  }catch(e){return blank}
+}
+function recordUsage(type,count){
+  if(USAGE_TYPES.indexOf(type)<0)return;
+  var n=parseInt(count,10);if(!isFinite(n)||n<1)n=1;
+  try{var u=loadUsage();u.counts[type]+=n;
+    u.history.unshift({date:new Date().toISOString(),type:type,count:n});
+    u.history=u.history.slice(0,100);
+    localStorage.setItem(USAGE_KEY,JSON.stringify(u));}catch(e){}
+  if(state.view==="billing"&&typeof renderBilling==="function")renderBilling();
+}
+function renderBilling(){
+  var u=loadUsage();
+  var ids={scenes:"usageScenes",images:"usageImages",voices:"usageVoices",renders:"usageRenders"};
+  USAGE_TYPES.forEach(function(k){var el=$(ids[k]);if(el)el.textContent=String(u.counts[k])});
+  var wrap=$("usageHistoryList");if(!wrap)return;
+  var labels={scenes:"usageScenes",images:"usageImages",voices:"usageVoices",renders:"usageRenders"};
+  if(!u.history.length){
+    wrap.innerHTML='<p class="hint" style="margin-top:8px">'+esc(t("usageHistoryEmpty"))+"</p>";
+  }else{
+    wrap.innerHTML=u.history.map(function(e){
+      var when=new Date(e.date);
+      var whenTxt=isNaN(when.getTime())?String(e.date):when.toLocaleString(LANG==="bn"?"bn-BD":"en-GB");
+      return '<div class="ctl-row"><span>'+esc(t("usageEvent",{type:t(labels[e.type]),n:e.count}))
+        +'</span><span class="small muted">'+esc(whenTxt)+"</span></div>";
+    }).join("");
+  }
+  var btn=$("clearUsageBtn");
+  if(btn)btn.classList.toggle("hidden",!u.history.length);
+}
+(function(){
+  var btn=$("clearUsageBtn");if(!btn)return;
+  btn.addEventListener("click",function(){
+    if(!window.confirm(t("confirmClearUsage")))return;
+    try{localStorage.removeItem(USAGE_KEY)}catch(e){}
+    renderBilling();toast(t("usageCleared"));
+  });
+})();
+
 /* ---------- Render history (localStorage metadata only) ---------- */
 var RENDERS_KEY="nestmotion-renders";
 function loadRenders(){try{var v=JSON.parse(localStorage.getItem(RENDERS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
@@ -3711,6 +3838,7 @@ async function renderVideo(){
   $("downloadLabel").textContent=t(isMp4?"downloadMp4":"downloadWebm");
   var player=$("renderedVideo");player.src=url;player.classList.remove("hidden");
   $("renderStatus").textContent=t("renderDone",{size:fmtSize(blob.size),fmt:ext.toUpperCase()});
+  recordUsage("renders",1);
   recordRender({id:Date.now().toString(36),date:new Date().toISOString(),
     title:$("projectTitle").value.trim()||t("untitled"),projectId:state.projectId||null,
     format:ext,size:blob.size,duration:Math.round(total*10)/10,
@@ -4105,7 +4233,8 @@ $("exportDataBtn").addEventListener("click",function(){
       aspect:state.aspect,resolution:state.res,transition:state.transition,
       colorPreset:state.colorPreset,vignette:!!state.vignette},
     drafts:loadDrafts(),
-    renderHistory:(function(){try{var v=JSON.parse(localStorage.getItem(RENDERS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}})()};
+    renderHistory:(function(){try{var v=JSON.parse(localStorage.getItem(RENDERS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}})(),
+    usage:(function(){try{return JSON.parse(localStorage.getItem(USAGE_KEY)||"null")}catch(e){return null}})()};
   var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="nestmotion-my-data.json";document.body.appendChild(a);a.click();a.remove();
