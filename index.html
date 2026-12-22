@@ -153,6 +153,20 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 .sc-voice-bar .btn{padding:8px 13px;font-size:.86rem;text-decoration:none}
 .sc-voice-bar select{width:auto;padding:8px 10px;font-size:.88rem}
 .sc-voice-note{color:var(--muted);font-size:.85rem;margin-top:8px;line-height:1.45}
+.sc-sub{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.sc-sub-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sc-sub-head strong{font-size:.9rem}
+.sc-sub-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sc-sub-bar .btn{padding:8px 13px;font-size:.86rem}
+.sub-segs{display:grid;gap:8px;margin-top:10px;max-height:300px;overflow:auto;padding-right:2px}
+.sub-seg{display:grid;grid-template-columns:76px 76px 1fr auto;gap:7px;align-items:start;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px}
+.sub-seg.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--elevated)}
+.sub-seg input[type=number]{width:100%;background:var(--secondary);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px;font-family:inherit;font-size:.84rem}
+.sub-seg textarea{width:100%;min-height:38px;resize:vertical;background:var(--secondary);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 10px;font-family:inherit;font-size:.88rem;line-height:1.4}
+.sub-seg-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:150px}
+.sub-seg-actions .btn{padding:6px 9px;font-size:.78rem}
+.ctl-row select{width:auto;padding:9px 11px}
+@media (max-width:640px){.sub-seg{grid-template-columns:68px 68px 1fr}.sub-seg-actions{grid-column:1/-1;justify-content:flex-start;max-width:none}}
 .img-modal{position:fixed;inset:0;z-index:80;background:rgba(4,6,10,.88);display:none;align-items:center;justify-content:center;padding:22px}
 .img-modal.show{display:flex}
 .img-modal figure{margin:0;max-width:min(1100px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:12px}
@@ -348,6 +362,9 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
                 <button type="button" class="btn" id="addSceneBtn" data-i18n="addScene">Add scene</button>
                 <button type="button" class="btn" id="generateAllImagesBtn" data-i18n="generateAllImages">Generate all missing images</button>
                 <button type="button" class="btn" id="generateAllVoicesBtn" data-i18n="generateAllVoices">Generate all voices</button>
+                <button type="button" class="btn" id="generateAllSubtitlesBtn" data-i18n="generateAllSubtitles">Generate all subtitles</button>
+                <button type="button" class="btn" id="exportProjectSrtBtn" data-i18n="exportProjectSrt">Export project SRT</button>
+                <button type="button" class="btn" id="exportProjectVttBtn" data-i18n="exportProjectVtt">Export project VTT</button>
                 <span class="total" id="scenesTotal"></span>
               </div>
               <div class="msg warn" id="scriptChangedWarn" role="status"></div>
@@ -380,6 +397,19 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
                 <label for="subBg" data-i18n="subBg">Background opacity</label>
                 <input type="range" id="subBg" min="0" max="100" step="5" value="55">
                 <span class="small muted" id="subBgVal">55%</span>
+              </div>
+              <div class="ctl-row">
+                <label for="subBgColor" data-i18n="subBgColour">Background colour</label>
+                <input type="color" id="subBgColor" value="#000000">
+                <span class="small muted" id="subBgColorVal">#000000</span>
+              </div>
+              <div class="ctl-row">
+                <label for="subPosition" data-i18n="subPosition">Subtitle position</label>
+                <select id="subPosition">
+                  <option value="bottom" data-i18n="subPosBottom">Bottom</option>
+                  <option value="middle" data-i18n="subPosMiddle">Middle</option>
+                  <option value="top" data-i18n="subPosTop">Top</option>
+                </select>
               </div>
             </div>
           </div>
@@ -509,7 +539,7 @@ var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"over
   voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false,
   cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false,
   project:{title:"",language:"en",totalScenes:0,estimatedDuration:0},
-  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false};
+  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false,previewLocal:0,activeSubtitleScene:-1,activeSubtitleId:null};
 
 /* ---------- Routing ---------- */
 var VIEWS=["overview","create","projects","settings"];
@@ -697,7 +727,27 @@ err_audio_not_found:"No saved voice for this scene.",
 err_invalid_audio:"That voice clip could not be saved. Generate it again.",
 err_audio_too_large:"That voice clip is too large to save. Shorten the narration.",
 err_invalid_audio_id:"This project or scene reference is not valid.",
+subBgColour:"Background colour",subPosition:"Subtitle position",subPosBottom:"Bottom",subPosMiddle:"Middle",subPosTop:"Top",
+generateAllSubtitles:"Generate all subtitles",exportProjectSrt:"Export project SRT",exportProjectVtt:"Export project VTT",
+sceneSubtitles:"Scene subtitles",estimatedTiming:"Estimated timing",
+subTimingAudio:"Estimated timing from this scene's actual audio duration ({t}). Segment times can be edited.",
+subTimingScene:"Estimated timing from the scene duration ({t}). Segment times can be edited.",
+subStatusNone:"Not generated",subStatusGenerated:"Generated",subStatusOutdated:"Outdated — narration changed",
+generateSubtitles:"Generate subtitles",regenerateSubtitles:"Regenerate subtitles",
+addSubtitleSegment:"Add segment",noSubtitleSegments:"No subtitle segments yet. Generate them from the narration, or add a segment manually.",
+subtitleStart:"Start (seconds)",subtitleEnd:"End (seconds)",subtitleText:"Subtitle text",
+seekSubtitle:"Seek",deleteSubtitleSegment:"Delete segment",
+exportSceneSrt:"Export scene SRT",exportSceneVtt:"Export scene VTT",
+subtitlesReadyScene:"Scene {n} subtitles are ready ({c} segments)",
+subtitlesNeedNarration:"Write this scene's narration first, then generate its subtitles.",
+allSubtitlesDone:"All scene subtitles are ready ({n} generated).",
+allSubtitlesPartial:"Subtitles finished: {ok} generated, {skipped} skipped (no narration).",
+noMissingSubtitles:"Every scene already has up-to-date subtitles.",
+subtitleExported:"Subtitle file downloaded",
+noSubtitlesToExport:"Generate subtitles first, then export them.",
+subtitlesExportPartial:"Downloaded subtitles for {ok} scene(s); {missing} scene(s) have no subtitles yet.",
 },
+
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
 checkingSignIn:"sign-in check হচ্ছে…",
@@ -878,6 +928,25 @@ err_audio_not_found:"এই scene-এর save করা voice নেই।",
 err_invalid_audio:"এই voice clip save করা যায়নি। আবার বানান।",
 err_audio_too_large:"এই voice clip অনেক বড়, save করা যাবে না। বর্ণনা ছোট করুন।",
 err_invalid_audio_id:"এই প্রজেক্ট বা scene-এর তথ্য ঠিক নেই।",
+subBgColour:"Background-এর রং",subPosition:"Subtitle-এর অবস্থান",subPosBottom:"নিচে",subPosMiddle:"মাঝখানে",subPosTop:"উপরে",
+generateAllSubtitles:"সব scene-এর subtitle বানান",exportProjectSrt:"পুরো প্রজেক্টের SRT download",exportProjectVtt:"পুরো প্রজেক্টের VTT download",
+sceneSubtitles:"Scene-এর subtitle",estimatedTiming:"আনুমানিক সময়",
+subTimingAudio:"এই scene-এর আসল audio দৈর্ঘ্য ({t}) থেকে আনুমানিক সময়। প্রতিটি অংশের সময় সম্পাদনা করা যাবে।",
+subTimingScene:"scene-এর সময় ({t}) থেকে আনুমানিক সময়। প্রতিটি অংশের সময় সম্পাদনা করা যাবে।",
+subStatusNone:"বানানো হয়নি",subStatusGenerated:"বানানো হয়েছে",subStatusOutdated:"পুরনো — বর্ণনা বদলেছে",
+generateSubtitles:"Subtitle বানান",regenerateSubtitles:"Subtitle আবার বানান",
+addSubtitleSegment:"অংশ যোগ করুন",noSubtitleSegments:"এখনো subtitle-এর অংশ নেই। বর্ণনা থেকে বানান, অথবা নিজে অংশ যোগ করুন।",
+subtitleStart:"শুরু (সেকেন্ড)",subtitleEnd:"শেষ (সেকেন্ড)",subtitleText:"Subtitle-এর লেখা",
+seekSubtitle:"ওই সময়ে যান",deleteSubtitleSegment:"অংশ মুছুন",
+exportSceneSrt:"Scene-এর SRT download",exportSceneVtt:"Scene-এর VTT download",
+subtitlesReadyScene:"Scene {n}-এর subtitle তৈরি ({c}টি অংশ)",
+subtitlesNeedNarration:"আগে এই scene-এর বর্ণনা লিখুন, তারপর subtitle বানান।",
+allSubtitlesDone:"সব scene-এর subtitle তৈরি ({n}টি বানানো হয়েছে)।",
+allSubtitlesPartial:"Subtitle শেষ: {ok}টি হয়েছে, {skipped}টি বাদ (বর্ণনা নেই)।",
+noMissingSubtitles:"সব scene-এই হালনাগাদ subtitle আছে।",
+subtitleExported:"Subtitle file download হয়েছে",
+noSubtitlesToExport:"আগে subtitle বানান, তারপর download করুন।",
+subtitlesExportPartial:"{ok}টি scene-এর subtitle download হয়েছে; {missing}টি scene-এ এখনো subtitle নেই।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -1177,7 +1246,25 @@ function setSceneAudio(s,b64,voice,narration){
   s.audioB64=b64;s.audioType="audio/mpeg";
   s.audio="data:audio/mpeg;base64,"+b64;
   s.audioVoice=voice||s.voice;s.audioNarration=narration;
-  s.audioStatus="generated";s.audioError="";
+  s.audioStatus="generated";s.audioError="";s.audioDuration=0;
+  probeSceneAudioDuration(s);
+}
+function probeSceneAudioDuration(s){
+  if(!s||!s.audio)return;
+  try{
+    var a=new Audio();a.preload="metadata";
+    a.onloadedmetadata=function(){
+      if(isFinite(a.duration)&&a.duration>0){
+        s.audioDuration=Math.round(a.duration*100)/100;
+        var idx=state.scenes.indexOf(s);
+        if(idx>-1&&s.subtitles&&s.subtitles.length){
+          var badge=document.querySelector('[data-card="'+idx+'"] [data-sub-status]');
+          if(badge){var st=subtitleStatusOf(s);badge.className="img-status "+st;badge.textContent=subtitleStatusLabel(st)}
+        }
+      }
+    };
+    a.src=s.audio;
+  }catch(e){}
 }
 function normalizeClientScene(raw,i){
   raw=raw||{};
@@ -1211,7 +1298,12 @@ function normalizeClientScene(raw,i){
     audioNarration:typeof raw.audioNarration==="string"?raw.audioNarration:null,
     audioVoice:TTS_VOICE_IDS.indexOf(raw.audioVoice)>-1?raw.audioVoice:null,
     audioStatus:raw.audioStatus||((raw.audio||raw.audioRef)?"generated":"none"),
-    audioError:String(raw.audioError||"")
+    audioError:String(raw.audioError||""),
+    audioDuration:parseFloat(raw.audioDuration)>0?parseFloat(raw.audioDuration):0,
+    subtitles:normalizeSubtitles(raw.subtitles),
+    subtitleNarration:typeof raw.subtitleNarration==="string"?raw.subtitleNarration:null,
+    subtitleTimingSource:raw.subtitleTimingSource==="audio"?"audio":(raw.subtitleTimingSource==="scene"?"scene":null),
+    subtitleTimingDuration:parseFloat(raw.subtitleTimingDuration)>0?parseFloat(raw.subtitleTimingDuration):0
   };
 }
 function serializeScene(s){
@@ -1221,7 +1313,12 @@ function serializeScene(s){
     cameraDirection:s.cameraDirection,visualMood:s.visualMood,
     transition:s.transition,imageRef:s.imageRef||null,
     voice:s.voice||"asteria",audioRef:s.audioRef||null,
-    audioNarration:s.audioNarration,audioVoice:s.audioVoice};
+    audioNarration:s.audioNarration,audioVoice:s.audioVoice,
+    audioDuration:s.audioDuration||0,
+    subtitles:(s.subtitles||[]).map(function(seg){return{id:seg.id,text:seg.text,start:seg.start,end:seg.end}}),
+    subtitleNarration:s.subtitleNarration,
+    subtitleTimingSource:s.subtitleTimingSource,
+    subtitleTimingDuration:s.subtitleTimingDuration||0};
 }
 function renumberScenes(){
   state.scenes.forEach(function(s,i){s.sceneNumber=i+1});
@@ -1297,7 +1394,7 @@ $("addSceneBtn").addEventListener("click",function(){
 });
 function totalDuration(){return state.scenes.reduce(function(n,s){return n+s.duration},0)}
 function selectScene(i){
-  stopPlayback();state.selected=i;
+  stopPlayback();state.selected=i;state.previewLocal=0;highlightSubtitleSegment(-1,null);
   state.playOffset=state.scenes.slice(0,state.selected).reduce(function(n,s){return n+s.duration},0);
   renderSceneCards();drawPreview();updatePreviewBar(state.playOffset);
 }
@@ -1310,6 +1407,200 @@ function sceneField(i,key,labelKey,kind){
   return '<div'+(kind==="area"?' class="full"':"")+'>'
     +'<label class="fl">'+esc(t(labelKey))+'</label>'+input+'</div>';
 }
+
+/* ---------- Phase 07: scene subtitles (estimated timing, editable) ---------- */
+var subtitleIdSeq=0;
+function newSubtitleId(){subtitleIdSeq++;return "sub-"+Date.now().toString(36)+"-"+subtitleIdSeq+"-"+Math.random().toString(36).slice(2,6)}
+function round2(n){return Math.round(n*100)/100}
+function normalizeSubtitles(raw){
+  if(!Array.isArray(raw))return[];
+  return raw.filter(function(seg){return seg&&typeof seg==="object"}).map(function(seg){
+    var start=Math.max(0,parseFloat(seg.start)||0);
+    var end=parseFloat(seg.end);if(!isFinite(end)||end<=start)end=start+1;
+    return{id:String(seg.id||newSubtitleId()),text:String(seg.text||""),
+      start:round2(start),end:round2(end)};
+  }).sort(function(a,b){return a.start-b.start});
+}
+function subtitleStatusOf(s){
+  if(!s.subtitles||!s.subtitles.length)return "none";
+  if(s.subtitleNarration!=null&&s.subtitleNarration!==s.narration)return "outdated";
+  if(s.audioDuration>0&&s.subtitleTimingDuration>0&&
+     Math.abs(s.audioDuration-s.subtitleTimingDuration)>0.35)return "outdated";
+  return "generated";
+}
+function subtitleStatusLabel(st){
+  return t(st==="generated"?"subStatusGenerated":st==="outdated"?"subStatusOutdated":"subStatusNone");
+}
+function splitNarrationPhrases(text){
+  var clean=String(text||"").replace(/\s+/g," ").trim();
+  if(!clean)return[];
+  var clauses=clean.match(/[^.!?।…]+(?:[.!?।…]+|$)/g)||[clean];
+  var phrases=[];
+  clauses.forEach(function(clause){
+    var parts=clause.split(/(?<=[,;:—–])\s+/);
+    parts.forEach(function(part){
+      part=part.trim();if(!part)return;
+      var words=part.split(/\s+/);
+      if(words.length<=9&&part.length<=52){phrases.push(part);return}
+      var buf=[];
+      words.forEach(function(word){
+        buf.push(word);
+        if(buf.length>=7||buf.join(" ").length>=42){phrases.push(buf.join(" "));buf=[]}
+      });
+      if(buf.length){
+        if(phrases.length&&buf.length<=2)phrases[phrases.length-1]+=" "+buf.join(" ");
+        else phrases.push(buf.join(" "));
+      }
+    });
+  });
+  /* Merge very short neighbours so segments stay readable. */
+  var merged=[];
+  phrases.forEach(function(ph){
+    if(merged.length&&ph.split(/\s+/).length<=2&&merged[merged.length-1].length<42)
+      merged[merged.length-1]+=" "+ph;
+    else merged.push(ph);
+  });
+  return merged.filter(Boolean);
+}
+function generateSceneSubtitles(i,quiet){
+  var s=state.scenes[i];if(!s)return false;
+  var narration=String(s.narration||"").trim();
+  if(!narration){if(!quiet)showMsg("sceneMsg",t("subtitlesNeedNarration"),"warn");return false}
+  var useAudio=s.audioDuration>0;
+  var total=useAudio?s.audioDuration:Math.max(1,s.duration||s.durationSeconds||4);
+  var phrases=splitNarrationPhrases(narration);
+  if(!phrases.length)return false;
+  var maxSegs=Math.max(1,Math.floor(total/0.8));
+  while(phrases.length>maxSegs){
+    var shortest=0;
+    for(var k=1;k<phrases.length-1;k++)
+      if(phrases[k].length+phrases[k+1].length<phrases[shortest].length+phrases[shortest+1].length)shortest=k;
+    phrases.splice(shortest,2,phrases[shortest]+" "+phrases[shortest+1]);
+  }
+  var weights=phrases.map(function(ph){return Math.max(4,ph.replace(/\s/g,"").length)});
+  var weightTotal=weights.reduce(function(a,b){return a+b},0)||1;
+  var cursor=0;
+  s.subtitles=phrases.map(function(ph,idx){
+    var dur=idx===phrases.length-1?total-cursor:Math.max(0.5,total*weights[idx]/weightTotal);
+    var seg={id:newSubtitleId(),text:ph,start:round2(cursor),end:round2(Math.min(total,cursor+dur))};
+    if(seg.end<=seg.start)seg.end=round2(seg.start+0.5);
+    cursor=seg.end;return seg;
+  });
+  s.subtitleNarration=s.narration;
+  s.subtitleTimingSource=useAudio?"audio":"scene";
+  s.subtitleTimingDuration=round2(total);
+  if(!quiet){renderSceneCards();drawPreview();
+    toast(t("subtitlesReadyScene",{n:i+1,c:s.subtitles.length}))}
+  return true;
+}
+function generateAllSubtitles(){
+  if(!state.scenes.length)return;
+  var todo=[],skipped=0;
+  state.scenes.forEach(function(s,i){
+    if(!String(s.narration||"").trim()){skipped++;return}
+    if(subtitleStatusOf(s)!=="generated")todo.push(i);
+  });
+  if(!todo.length&&!skipped){showMsg("sceneMsg",t("noMissingSubtitles"),"ok");return}
+  var ok=0;
+  todo.forEach(function(i){if(generateSceneSubtitles(i,true))ok++});
+  renderSceneCards();drawPreview();
+  if(skipped)showMsg("sceneMsg",t("allSubtitlesPartial",{ok:ok,skipped:skipped}),"warn");
+  else showMsg("sceneMsg",t("allSubtitlesDone",{n:ok}),"ok");
+}
+function activeSubtitleAt(s,local){
+  if(!s||!s.subtitles||!s.subtitles.length)return null;
+  for(var i=0;i<s.subtitles.length;i++)
+    if(local>=s.subtitles[i].start&&local<s.subtitles[i].end)return s.subtitles[i];
+  return null;
+}
+function highlightSubtitleSegment(sceneIdx,segId){
+  document.querySelectorAll(".sub-seg.active").forEach(function(el){el.classList.remove("active")});
+  state.activeSubtitleScene=sceneIdx;state.activeSubtitleId=segId||null;
+  if(sceneIdx<0||!segId)return;
+  var row=document.querySelector('[data-card="'+sceneIdx+'"] [data-sub-seg="'+segId+'"]');
+  if(row)row.classList.add("active");
+}
+function fmtSubtitleTime(sec,vtt){
+  sec=Math.max(0,sec||0);
+  var ms=Math.round((sec-Math.floor(sec))*1000);
+  if(ms===1000){sec=Math.floor(sec)+1;ms=0}
+  var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=Math.floor(sec%60);
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0")
+    +(vtt?".":",")+String(ms).padStart(3,"0");
+}
+function subtitleCues(entries,vtt){
+  var out=vtt?["WEBVTT",""]:[],n=0;
+  entries.forEach(function(entry){
+    (entry.scene.subtitles||[]).forEach(function(seg){
+      if(!String(seg.text||"").trim())return;
+      n++;
+      if(!vtt)out.push(String(n));
+      out.push(fmtSubtitleTime(entry.offset+seg.start,vtt)+" --> "+fmtSubtitleTime(entry.offset+seg.end,vtt));
+      out.push(String(seg.text).trim());out.push("");
+    });
+  });
+  return out.join("\n");
+}
+function downloadTextFile(name,text,type){
+  var url=URL.createObjectURL(new Blob([text],{type:type}));
+  var a=document.createElement("a");a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1500);
+}
+function exportSceneSubtitles(i,vtt){
+  var s=state.scenes[i];if(!s)return;
+  if(!s.subtitles||!s.subtitles.length){showMsg("sceneMsg",t("noSubtitlesToExport"),"warn");return}
+  downloadTextFile("nestmotion-scene-"+(i+1)+"."+(vtt?"vtt":"srt"),
+    subtitleCues([{scene:s,offset:0}],vtt),vtt?"text/vtt":"application/x-subrip");
+  toast(t("subtitleExported"));
+}
+function exportProjectSubtitles(vtt){
+  var entries=[],offset=0,missing=0;
+  state.scenes.forEach(function(s){
+    if(s.subtitles&&s.subtitles.length)entries.push({scene:s,offset:offset});
+    else missing++;
+    offset+=Math.max(0,s.duration||s.durationSeconds||0);
+  });
+  if(!entries.length){showMsg("sceneMsg",t("noSubtitlesToExport"),"warn");return}
+  var title=($("projectTitle").value.trim()||"nestmotion-video")
+    .replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").toLowerCase()||"nestmotion-video";
+  downloadTextFile(title+"."+(vtt?"vtt":"srt"),subtitleCues(entries,vtt),
+    vtt?"text/vtt":"application/x-subrip");
+  if(missing)showMsg("sceneMsg",t("subtitlesExportPartial",{ok:entries.length,missing:missing}),"warn");
+  else toast(t("subtitleExported"));
+}
+function subtitleSectionHtml(s,i){
+  var st=subtitleStatusOf(s);
+  var useAudio=s.audioDuration>0;
+  var timingTotal=useAudio?s.audioDuration:Math.max(1,s.duration||s.durationSeconds||4);
+  var rows=(s.subtitles||[]).map(function(seg,j){
+    return '<div class="sub-seg'+(state.activeSubtitleScene===i&&state.activeSubtitleId===seg.id?" active":"")+'" data-sub-seg="'+esc(seg.id)+'">'
+      +'<input type="number" min="0" step="0.1" value="'+seg.start+'" data-sub-field="start" data-idx="'+i+'" data-seg="'+j+'" aria-label="'+esc(t("subtitleStart"))+'">'
+      +'<input type="number" min="0" step="0.1" value="'+seg.end+'" data-sub-field="end" data-idx="'+i+'" data-seg="'+j+'" aria-label="'+esc(t("subtitleEnd"))+'">'
+      +'<textarea data-sub-field="text" data-idx="'+i+'" data-seg="'+j+'" aria-label="'+esc(t("subtitleText"))+'">'+esc(seg.text)+'</textarea>'
+      +'<div class="sub-seg-actions">'
+      +'<button type="button" class="btn" data-subact="seek" data-idx="'+i+'" data-seg="'+j+'">'+esc(t("seekSubtitle"))+'</button>'
+      +'<button type="button" class="btn" data-subact="up" data-idx="'+i+'" data-seg="'+j+'"'+(j===0?" disabled":"")+'>'+esc(t("moveUp"))+'</button>'
+      +'<button type="button" class="btn" data-subact="down" data-idx="'+i+'" data-seg="'+j+'"'+(j===s.subtitles.length-1?" disabled":"")+'>'+esc(t("moveDown"))+'</button>'
+      +'<button type="button" class="btn danger" data-subact="delete" data-idx="'+i+'" data-seg="'+j+'">'+esc(t("deleteSubtitleSegment"))+'</button>'
+      +'</div></div>';
+  }).join("");
+  return '<div class="sc-sub">'
+    +'<div class="sc-sub-head"><strong>'+esc(t("sceneSubtitles"))+'</strong>'
+    +'<span class="img-status '+st+'" data-sub-status role="status">'+esc(subtitleStatusLabel(st))+'</span></div>'
+    +'<div class="sc-voice-note"><b>'+esc(t("estimatedTiming"))+':</b> '
+    +esc(t(useAudio?"subTimingAudio":"subTimingScene",{t:fmtTime(timingTotal)}))+'</div>'
+    +(rows?'<div class="sub-segs">'+rows+'</div>'
+      :'<div class="sc-voice-note">'+esc(t("noSubtitleSegments"))+'</div>')
+    +'<div class="sc-sub-bar">'
+    +'<button type="button" class="btn" data-subact="generate" data-idx="'+i+'">'
+    +esc(t(s.subtitles&&s.subtitles.length?"regenerateSubtitles":"generateSubtitles"))+'</button>'
+    +'<button type="button" class="btn" data-subact="add" data-idx="'+i+'">'+esc(t("addSubtitleSegment"))+'</button>'
+    +'<button type="button" class="btn" data-subact="srt" data-idx="'+i+'">'+esc(t("exportSceneSrt"))+'</button>'
+    +'<button type="button" class="btn" data-subact="vtt" data-idx="'+i+'">'+esc(t("exportSceneVtt"))+'</button>'
+    +'</div></div>';
+}
+
 function voiceSectionHtml(s,i){
   var ast=audioStatusOf(s);
   var astLabel=t(ast==="generating"?"audStatusGenerating":ast==="generated"?"audStatusGenerated"
@@ -1323,7 +1614,7 @@ function voiceSectionHtml(s,i){
   return '<div class="sc-voice">'
     +'<div class="sc-voice-head"><strong>'+esc(t("narrationVoice"))+'</strong>'
     +'<span class="img-status '+ast+'" data-aud-status role="status">'+esc(astLabel)+'</span></div>'
-    +(s.audio?'<audio controls preload="metadata" src="'+s.audio+'" aria-label="'
+    +(s.audio?'<audio controls preload="metadata" data-scene-audio="'+i+'" src="'+s.audio+'" aria-label="'
       +esc(t("narrationVoice"))+' '+(i+1)+'"></audio>':"")
     +'<div class="sc-voice-bar">'
     +'<label class="small muted" for="voiceSel-'+i+'">'+esc(t("voiceSelect"))+'</label>'
@@ -1352,6 +1643,9 @@ function renderSceneCards(){
   var gvBtn=$("generateAllVoicesBtn");
   if(gvBtn){gvBtn.disabled=!has||state.voicesBusyAll;
     gvBtn.textContent=t(state.voicesBusyAll?"generatingAllVoices":"generateAllVoices")}
+  ["generateAllSubtitlesBtn","exportProjectSrtBtn","exportProjectVttBtn"].forEach(function(id){
+    var b=$(id);if(b)b.disabled=!has;
+  });
   var tot=$("scenesTotal");
   if(tot)tot.textContent=has?t("totalEstimated",{n:state.scenes.length,t:fmtTime(totalDuration())}):"";
   updateScriptChangedWarn();
@@ -1379,6 +1673,7 @@ function renderSceneCards(){
       +'</div>'
       +(st==="failed"&&s.imageError?'<div class="sc-img-err" role="alert">'+esc(s.imageError)+'</div>':"")
       +voiceSectionHtml(s,i)
+      +subtitleSectionHtml(s,i)
       +'<div class="scene-actions">'
       +'<button type="button" class="btn" data-act="toggle" data-idx="'+i+'" aria-expanded="'+open+'">'
       +esc(t(open?"collapseScene":"expandScene",{n:i+1}))+'</button></div>';
@@ -1425,6 +1720,9 @@ function renderSceneCards(){
         var durEl=card.querySelector("[data-dur]");if(durEl)durEl.textContent=s.duration.toFixed(1)+"s";
         var p=card.querySelector("p");if(p)p.textContent=s.narration;
         if(key==="narration"){
+          var sst=subtitleStatusOf(s);
+          var sbadge=card.querySelector("[data-sub-status]");
+          if(sbadge){sbadge.className="img-status "+sst;sbadge.textContent=subtitleStatusLabel(sst)}
           var ast=audioStatusOf(s);
           var badge=card.querySelector("[data-aud-status]");
           if(badge){badge.className="img-status "+ast;
@@ -1457,7 +1755,7 @@ function renderSceneCards(){
         copy.voice=s.voice;copy.audio=s.audio;copy.audioB64=s.audioB64;
         copy.audioType=s.audioType;copy.audioRef=null;
         copy.audioNarration=s.audioNarration;copy.audioVoice=s.audioVoice;
-        copy.audioStatus=s.audio?"generated":"none";copy.audioError="";
+        copy.audioStatus=s.audio?"generated":"none";copy.audioError="";copy.audioDuration=s.audioDuration||0;
         state.scenes.splice(i+1,0,copy);
         state.selected=i+1;state.expandedId=copy.sceneId;
         renumberScenes();renderSceneCards();drawPreview();
@@ -1502,7 +1800,101 @@ function renderSceneCards(){
       renderSceneCards();
     });
   });
+  grid.querySelectorAll("[data-sub-field]").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var i=parseInt(inp.getAttribute("data-idx"),10);
+      var j=parseInt(inp.getAttribute("data-seg"),10);
+      var field=inp.getAttribute("data-sub-field");
+      var sc=state.scenes[i];if(!sc||!sc.subtitles[j])return;
+      if(field==="text")sc.subtitles[j].text=inp.value;
+      else{
+        var v=parseFloat(inp.value);
+        if(isFinite(v)&&v>=0)sc.subtitles[j][field]=round2(v);
+      }
+      if(i===state.selected)applySubtitle(i,state.previewLocal);
+    });
+    inp.addEventListener("change",function(){
+      var i=parseInt(inp.getAttribute("data-idx"),10);
+      var j=parseInt(inp.getAttribute("data-seg"),10);
+      var sc=state.scenes[i];if(!sc||!sc.subtitles[j])return;
+      var seg=sc.subtitles[j];
+      seg.start=Math.max(0,round2(seg.start||0));
+      if(!(seg.end>seg.start))seg.end=round2(seg.start+0.5);
+      renderSceneCards();drawPreview();
+    });
+  });
+  grid.querySelectorAll("[data-subact]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=parseInt(b.getAttribute("data-idx"),10);
+      var act=b.getAttribute("data-subact");
+      var sc=state.scenes[i];if(!sc)return;
+      if(act==="generate"){generateSceneSubtitles(i);return}
+      if(act==="srt"){exportSceneSubtitles(i,false);return}
+      if(act==="vtt"){exportSceneSubtitles(i,true);return}
+      if(act==="add"){
+        if(!sc.subtitles)sc.subtitles=[];
+        var last=sc.subtitles[sc.subtitles.length-1];
+        var start=last?last.end:0;
+        sc.subtitles.push({id:newSubtitleId(),text:"",start:round2(start),end:round2(start+1)});
+        if(sc.subtitleNarration==null)sc.subtitleNarration=sc.narration;
+        renderSceneCards();return;
+      }
+      var j=parseInt(b.getAttribute("data-seg"),10);
+      var seg=sc.subtitles[j];if(!seg)return;
+      if(act==="delete"){
+        sc.subtitles.splice(j,1);
+        if(!sc.subtitles.length){sc.subtitleNarration=null;sc.subtitleTimingSource=null;sc.subtitleTimingDuration=0}
+        renderSceneCards();drawPreview();
+      }else if(act==="up"||act==="down"){
+        var k=act==="up"?j-1:j+1;
+        if(k<0||k>=sc.subtitles.length)return;
+        var other=sc.subtitles[k];
+        var aStart=seg.start,aEnd=seg.end;
+        seg.start=other.start;seg.end=other.end;
+        other.start=aStart;other.end=aEnd;
+        sc.subtitles[j]=other;sc.subtitles[k]=seg;
+        sc.subtitles.sort(function(x,y){return x.start-y.start});
+        renderSceneCards();drawPreview();
+      }else if(act==="seek"){
+        state.selected=i;state.previewLocal=seg.start;
+        highlightSubtitleSegment(i,seg.id);
+        drawScene($("previewCanvas").getContext("2d"),$("previewCanvas").width,$("previewCanvas").height,i,seg.start);
+        applySubtitle(i,seg.start);
+        var audioEl=grid.querySelector('[data-scene-audio="'+i+'"]');
+        if(audioEl){try{audioEl.currentTime=seg.start;audioEl.play().catch(function(){})}catch(e){}}
+        else{
+          state.playOffset=state.scenes.slice(0,i).reduce(function(n,x){return n+x.duration},0)+seg.start;
+          updatePreviewBar(state.playOffset);
+        }
+      }
+    });
+  });
+  grid.querySelectorAll("[data-scene-audio]").forEach(function(audioEl){
+    var i=parseInt(audioEl.getAttribute("data-scene-audio"),10);
+    audioEl.addEventListener("loadedmetadata",function(){
+      var sc=state.scenes[i];
+      if(sc&&isFinite(audioEl.duration)&&audioEl.duration>0){
+        sc.audioDuration=round2(audioEl.duration);
+        var badge=grid.querySelector('[data-card="'+i+'"] [data-sub-status]');
+        if(badge){var st=subtitleStatusOf(sc);badge.className="img-status "+st;badge.textContent=subtitleStatusLabel(st)}
+      }
+    });
+    audioEl.addEventListener("timeupdate",function(){
+      var sc=state.scenes[i];if(!sc)return;
+      state.selected=i;state.previewLocal=audioEl.currentTime;
+      var seg=activeSubtitleAt(sc,audioEl.currentTime);
+      highlightSubtitleSegment(i,seg?seg.id:null);
+      drawScene($("previewCanvas").getContext("2d"),$("previewCanvas").width,$("previewCanvas").height,i,audioEl.currentTime);
+      applySubtitle(i,audioEl.currentTime);
+    });
+    audioEl.addEventListener("ended",function(){
+      highlightSubtitleSegment(-1,null);applySubtitle(i,0);
+    });
+  });
 }
+$("generateAllSubtitlesBtn").addEventListener("click",generateAllSubtitles);
+$("exportProjectSrtBtn").addEventListener("click",function(){exportProjectSubtitles(false)});
+$("exportProjectVttBtn").addEventListener("click",function(){exportProjectSubtitles(true)});
 function openImageModal(i){
   var s=state.scenes[i];if(!s||!s.image)return;
   $("imageModalImg").src=s.image;
@@ -1833,7 +2225,7 @@ async function removeSceneVoice(i){
   if(!window.confirm(t("confirmRemoveVoice",{n:i+1})))return;
   await deleteStoredSceneAudio(s);
   s.audio=null;s.audioB64=null;s.audioRef=null;
-  s.audioNarration=null;s.audioVoice=null;
+  s.audioNarration=null;s.audioVoice=null;s.audioDuration=0;
   s.audioStatus="none";s.audioError="";
   renderSceneCards();
   toast(t("voiceRemovedScene"));
@@ -1878,19 +2270,61 @@ async function maybeGenerateAiImages(){
 }
 
 /* ---------- Subtitle settings ---------- */
-function subSettings(){return{on:$("subOn").checked,size:parseInt($("subSize").value,10),color:$("subColor").value,bg:parseInt($("subBg").value,10)/100}}
-function applySubtitle(){
-  var s=subSettings(),ov=$("subtitleOverlay"),scene=state.scenes[state.selected];
+var SUB_SETTINGS_KEY="nestmotion-subtitle-settings";
+function hexToRgba(hex,alpha){
+  var m=/^#?([a-f0-9]{6})$/i.exec(String(hex||"#000000"));
+  if(!m)return "rgba(0,0,0,"+alpha+")";
+  var n=parseInt(m[1],16);
+  return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+alpha+")";
+}
+function subSettings(){
+  return{on:$("subOn").checked,size:parseInt($("subSize").value,10),
+    color:$("subColor").value,bg:parseInt($("subBg").value,10)/100,
+    bgColor:$("subBgColor").value,position:$("subPosition").value};
+}
+function setSubtitleSettings(v){
+  if(!v||typeof v!=="object")return;
+  if(typeof v.on==="boolean")$("subOn").checked=v.on;
+  if(isFinite(parseInt(v.size,10)))$("subSize").value=Math.min(40,Math.max(14,parseInt(v.size,10)));
+  if(/^#[a-f0-9]{6}$/i.test(v.color||""))$("subColor").value=v.color;
+  if(isFinite(parseFloat(v.bg)))$("subBg").value=Math.min(100,Math.max(0,Math.round(parseFloat(v.bg)*100)));
+  if(/^#[a-f0-9]{6}$/i.test(v.bgColor||""))$("subBgColor").value=v.bgColor;
+  if(["top","middle","bottom"].indexOf(v.position)>-1)$("subPosition").value=v.position;
+  applySubtitle();
+}
+function applySubtitle(sceneIdx,localTime){
+  var s=subSettings(),ov=$("subtitleOverlay");
+  var idx=typeof sceneIdx==="number"?sceneIdx:state.selected;
+  var local=typeof localTime==="number"?localTime:state.previewLocal;
+  var scene=state.scenes[idx];
   $("subSizeVal").textContent=s.size+"px";
   $("subColorVal").textContent=s.color.toUpperCase();
   $("subBgVal").textContent=Math.round(s.bg*100)+"%";
+  $("subBgColorVal").textContent=s.bgColor.toUpperCase();
   if(!s.on||!scene){ov.classList.add("hidden");return}
+  var seg=activeSubtitleAt(scene,local);
+  var text=seg?seg.text:(scene.subtitles&&scene.subtitles.length?"":scene.text);
+  if(seg)highlightSubtitleSegment(idx,seg.id);
+  else if(scene.subtitles&&scene.subtitles.length)highlightSubtitleSegment(idx,null);
+  if(!String(text||"").trim()){ov.classList.add("hidden");return}
   ov.classList.remove("hidden");
-  ov.textContent=scene.text;
+  ov.textContent=text;
   ov.style.fontSize=s.size+"px";ov.style.color=s.color;
-  ov.style.background="rgba(0,0,0,"+s.bg+")";
+  ov.style.background=hexToRgba(s.bgColor,s.bg);
+  ov.style.top=s.position==="top"?"7%":s.position==="middle"?"46%":"auto";
+  ov.style.bottom=s.position==="bottom"?"7%":"auto";
 }
-["subOn","subSize","subColor","subBg"].forEach(function(id){$(id).addEventListener("input",applySubtitle)});
+["subOn","subSize","subColor","subBg","subBgColor","subPosition"].forEach(function(id){
+  $(id).addEventListener("input",function(){
+    applySubtitle();
+    try{localStorage.setItem(SUB_SETTINGS_KEY,JSON.stringify(subSettings()))}catch(e){}
+  });
+  $(id).addEventListener("change",function(){
+    applySubtitle();
+    try{localStorage.setItem(SUB_SETTINGS_KEY,JSON.stringify(subSettings()))}catch(e){}
+  });
+});
+try{setSubtitleSettings(JSON.parse(localStorage.getItem(SUB_SETTINGS_KEY)||"null"))}catch(e){}
 
 /* ---------- Preview drawing ---------- */
 var PALETTES=[[262,210],[205,160],[330,262],[160,205],[28,330],[210,262],[120,205],[285,28]];
@@ -1945,8 +2379,9 @@ function drawSubtitleOnCanvas(ctx,w,h,text){
     if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=word}else line=test;
   });
   if(line)lines.push(line);
-  var lh=fontPx*1.35,boxH=lines.length*lh+fontPx*0.7,boxY=h-h*0.07-boxH;
-  ctx.fillStyle="rgba(0,0,0,"+s.bg+")";
+  var lh=fontPx*1.35,boxH=lines.length*lh+fontPx*0.7;
+  var boxY=s.position==="top"?h*0.07:s.position==="middle"?(h-boxH)/2:h-h*0.07-boxH;
+  ctx.fillStyle=hexToRgba(s.bgColor,s.bg);
   var boxW=Math.min(w*0.88,Math.max.apply(null,lines.map(function(l){return ctx.measureText(l).width}))+fontPx*1.2);
   var boxX=(w-boxW)/2,r=10;
   ctx.beginPath();
@@ -2001,9 +2436,10 @@ function startPlayback(){
     if(t>=total){state.playOffset=total;updatePreviewBar(total);stopPlayback();return}
     var at=sceneAtTime(t);
     if(at.index!==state.selected){state.selected=at.index;renderSceneCards()}
+    state.previewLocal=at.local;
     var cv=$("previewCanvas");
     drawScene(cv.getContext("2d"),cv.width,cv.height,at.index,t);
-    applySubtitle();updatePreviewBar(t);
+    applySubtitle(at.index,at.local);updatePreviewBar(t);
     state.raf=requestAnimationFrame(tick);
   };
   state.raf=requestAnimationFrame(tick);
@@ -2073,7 +2509,9 @@ async function renderVideo(){
       if(elapsed>=total){resolve();return}
       var at=sceneAtTime(elapsed);
       drawScene(ctx,d.w,d.h,at.index,elapsed);
-      drawSubtitleOnCanvas(ctx,d.w,d.h,state.scenes[at.index].text);
+      var rseg=activeSubtitleAt(state.scenes[at.index],at.local);
+      drawSubtitleOnCanvas(ctx,d.w,d.h,rseg?rseg.text:
+        (state.scenes[at.index].subtitles&&state.scenes[at.index].subtitles.length?"":state.scenes[at.index].text));
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -2111,7 +2549,7 @@ document.getElementById("saveDraftBtn").addEventListener("click",async function(
     scenes:state.scenes.map(serializeScene),
     project:{title:state.project.title,language:state.project.language,
       totalScenes:state.scenes.length,estimatedDuration:Math.round(totalDuration()*10)/10},
-    scriptSnapshot:state.scriptSnapshot});
+    scriptSnapshot:state.scriptSnapshot,subtitleSettings:subSettings()});
   if(saveDrafts(list))toast(t("draftSaved"));
   else toast(t("draftSaveFail"));
 });
@@ -2153,7 +2591,8 @@ function renderProjects(){
         :{title:"",language:"en",totalScenes:state.scenes.length,estimatedDuration:totalDuration()};
       state.projectId=d.projectId||d.id||newProjectId();
       state.scriptSnapshot=typeof d.scriptSnapshot==="string"?d.scriptSnapshot:null;
-      state.selected=0;state.playOffset=0;
+      state.selected=0;state.playOffset=0;state.previewLocal=0;
+      if(d.subtitleSettings)setSubtitleSettings(d.subtitleSettings);
       state.expandedId=state.scenes.length?state.scenes[0].sceneId:null;
       renumberScenes();
       renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
