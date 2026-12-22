@@ -352,6 +352,16 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
                 <button type="button" data-res="720" aria-pressed="true">720p</button>
                 <button type="button" data-res="1080" aria-pressed="false">1080p</button>
               </div>
+              <div class="ctl-row">
+                <label for="exportPresetSel" data-i18n="exportPreset">Export preset</label>
+                <select id="exportPresetSel">
+                  <option value="custom" data-i18n="presetCustom">Custom</option>
+                  <option value="youtube" data-i18n="presetYoutube">YouTube 16:9 · 1080p</option>
+                  <option value="shorts" data-i18n="presetShorts">Shorts 9:16 · 1080p</option>
+                  <option value="square" data-i18n="presetSquare">Square 1:1 · 1080p</option>
+                  <option value="standard" selected data-i18n="presetStandard">Standard 16:9 · 720p</option>
+                </select>
+              </div>
             </div>
 
             <div class="card">
@@ -518,8 +528,29 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
                 <select id="transitionSel">
                   <option value="cut" data-i18n="transitionCut">Cut</option>
                   <option value="fade" data-i18n="transitionFade">Fade (crossfade)</option>
+                  <option value="dip-black" data-i18n="transitionDipBlack">Dip to black</option>
+                  <option value="dip-white" data-i18n="transitionDipWhite">Dip to white</option>
                 </select>
                 <span class="small muted" id="formatNote" role="status"></span>
+              </div>
+              <div class="render-opts">
+                <label for="colorPresetSel" data-i18n="colorPreset">Colour look</label>
+                <select id="colorPresetSel">
+                  <option value="natural" data-i18n="colorNatural">Natural</option>
+                  <option value="warm" data-i18n="colorWarm">Warm</option>
+                  <option value="cool" data-i18n="colorCool">Cool</option>
+                  <option value="dramatic" data-i18n="colorDramatic">Dramatic</option>
+                  <option value="soft" data-i18n="colorSoft">Soft</option>
+                  <option value="vintage" data-i18n="colorVintage">Vintage</option>
+                  <option value="bw" data-i18n="colorBw">Black &amp; white</option>
+                </select>
+                <label for="vignetteToggle" data-i18n="vignette">Vignette</label>
+                <span class="switch"><input type="checkbox" id="vignetteToggle"><span class="track"></span></span>
+                <label for="fpsSel" data-i18n="fps">Frame rate</label>
+                <select id="fpsSel">
+                  <option value="24">24 fps</option>
+                  <option value="30" selected>30 fps</option>
+                </select>
               </div>
               <div class="render-row">
                 <button type="button" class="btn primary" id="renderBtn" disabled>
@@ -646,7 +677,19 @@ var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"over
   cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false,
   project:{title:"",language:"en",totalScenes:0,estimatedDuration:0},
   scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null,projectId:null,imagesBusyAll:false,voicesBusyAll:false,previewLocal:0,activeSubtitleScene:-1,activeSubtitleId:null,transition:"cut",tlZoom:46,renderedUrl:null,
-  music:{name:"",source:null,mood:"calm",dataUrl:null,duration:0,size:0,volume:0.35,fadeIn:2,fadeOut:3,ducking:true,sessionOnly:false,busy:false}};
+  music:{name:"",source:null,mood:"calm",dataUrl:null,duration:0,size:0,volume:0.35,fadeIn:2,fadeOut:3,ducking:true,sessionOnly:false,busy:false},
+  colorPreset:"natural",vignette:false,fps:30,exportPreset:"standard"};
+var CAMERA_MOVES=["auto","zoom-in","zoom-out","pan-left","pan-right","pan-up","pan-down","static"];
+var COLOR_PRESETS={natural:"none",
+  warm:"sepia(0.28) saturate(1.15) hue-rotate(-8deg) contrast(1.03)",
+  cool:"sepia(0.08) saturate(1.05) hue-rotate(14deg) brightness(1.02) contrast(1.04)",
+  dramatic:"contrast(1.22) saturate(1.18) brightness(0.94)",
+  soft:"brightness(1.06) contrast(0.92) saturate(0.88)",
+  vintage:"sepia(0.45) contrast(0.95) brightness(1.03) saturate(0.82)",
+  bw:"grayscale(1) contrast(1.08)"};
+var EXPORT_PRESETS={youtube:{aspect:"16:9",res:1080},shorts:{aspect:"9:16",res:1080},
+  square:{aspect:"1:1",res:1080},standard:{aspect:"16:9",res:720}};
+var TRANSITIONS=["cut","fade","dip-black","dip-white"];
 
 /* ---------- Routing ---------- */
 var VIEWS=["overview","create","projects","settings"];
@@ -886,6 +929,14 @@ sceneSfx:"Scene sound effect",sfxUpload:"Upload sound effect",sfxReplace:"Replac
 sfxVolume:"Effect volume",sfxRemove:"Remove effect",sfxRemoved:"Sound effect removed",
 sfxAdded:"Sound effect added to scene {n}",sfxNotAudio:"That file is not MP3 or WAV. Choose an MP3 or WAV sound effect.",
 sfxDecodeFailed:"Sound effect for scene {n} could not be decoded and was left out of the render.",
+exportPreset:"Export preset",presetCustom:"Custom",presetYoutube:"YouTube 16:9 · 1080p",
+presetShorts:"Shorts 9:16 · 1080p",presetSquare:"Square 1:1 · 1080p",presetStandard:"Standard 16:9 · 720p",
+cameraMove:"Camera movement",camAuto:"Auto",camZoomIn:"Zoom in",camZoomOut:"Zoom out",
+camPanLeft:"Pan left",camPanRight:"Pan right",camPanUp:"Pan up",camPanDown:"Pan down",camStatic:"Static",
+colorPreset:"Colour look",colorNatural:"Natural",colorWarm:"Warm",colorCool:"Cool",
+colorDramatic:"Dramatic",colorSoft:"Soft",colorVintage:"Vintage",colorBw:"Black & white",
+vignette:"Vignette",fps:"Frame rate",
+transitionDipBlack:"Dip to black",transitionDipWhite:"Dip to white",
 },
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
@@ -1119,6 +1170,14 @@ sceneSfx:"Scene-এর sound effect",sfxUpload:"Sound effect upload করুন
 sfxVolume:"Effect-এর volume",sfxRemove:"Effect সরান",sfxRemoved:"Sound effect সরানো হয়েছে",
 sfxAdded:"Scene {n}-এ sound effect যোগ হয়েছে",sfxNotAudio:"এই file MP3 বা WAV নয়। MP3 বা WAV sound effect বাছুন।",
 sfxDecodeFailed:"Scene {n}-এর sound effect পড়া যায়নি, তাই render-এ রাখা হয়নি।",
+exportPreset:"Export preset",presetCustom:"নিজের মতো (Custom)",presetYoutube:"YouTube 16:9 · 1080p",
+presetShorts:"Shorts 9:16 · 1080p",presetSquare:"বর্গ 1:1 · 1080p",presetStandard:"Standard 16:9 · 720p",
+cameraMove:"ক্যামেরার নড়াচড়া",camAuto:"Auto (নিজে নিজে)",camZoomIn:"Zoom in (কাছে)",camZoomOut:"Zoom out (দূরে)",
+camPanLeft:"বামে সরান",camPanRight:"ডানে সরান",camPanUp:"উপরে সরান",camPanDown:"নিচে সরান",camStatic:"স্থির (Static)",
+colorPreset:"রঙের look",colorNatural:"স্বাভাবিক (Natural)",colorWarm:"উষ্ণ (Warm)",colorCool:"ঠান্ডা (Cool)",
+colorDramatic:"নাটকীয় (Dramatic)",colorSoft:"নরম (Soft)",colorVintage:"পুরনো ধাঁচ (Vintage)",colorBw:"সাদা-কালো",
+vignette:"Vignette (কিনারা অন্ধকার)",fps:"Frame rate",
+transitionDipBlack:"কালো হয়ে বদল",transitionDipWhite:"সাদা হয়ে বদল",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -1335,13 +1394,13 @@ function dimsFor(aspect,res){
 }
 $("aspectSeg").addEventListener("click",function(e){
   var b=e.target.closest("[data-aspect]");if(!b)return;
-  state.aspect=b.getAttribute("data-aspect");
+  state.aspect=b.getAttribute("data-aspect");markExportCustom();
   this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
   sizePreview();renderSceneCards();drawPreview();
 });
 $("resSeg").addEventListener("click",function(e){
   var b=e.target.closest("[data-res]");if(!b)return;
-  state.res=parseInt(b.getAttribute("data-res"),10);
+  state.res=parseInt(b.getAttribute("data-res"),10);markExportCustom();
   this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
   sizePreview();drawPreview();
 });
@@ -1349,7 +1408,7 @@ function sizePreview(){
   var d=dimsFor(state.aspect,720),cv=$("previewCanvas");
   cv.width=d.w;cv.height=d.h;
   $("previewBox").style.maxWidth=state.aspect==="9:16"?"340px":(state.aspect==="1:1"?"460px":"100%");
-  $("previewMeta").textContent=state.aspect+" · "+state.res+"p · "+t("rendersAt")+" "+dimsFor(state.aspect,state.res).w+"×"+dimsFor(state.aspect,state.res).h;
+  $("previewMeta").textContent=state.aspect+" · "+state.res+"p · "+state.fps+" fps · "+t("rendersAt")+" "+dimsFor(state.aspect,state.res).w+"×"+dimsFor(state.aspect,state.res).h;
 }
 
 /* ---------- Script ---------- */
@@ -1775,6 +1834,7 @@ function normalizeClientScene(raw,i){
     imagePrompt:String(raw.imagePrompt||""),
     durationSeconds:dur,duration:dur,
     cameraDirection:String(raw.cameraDirection||""),
+    cameraMove:CAMERA_MOVES.indexOf(raw.cameraMove)>-1?raw.cameraMove:"auto",
     visualMood:String(raw.visualMood||""),
     transition:String(raw.transition||""),
     image:raw.image||null,imgEl:null,
@@ -1812,7 +1872,7 @@ function serializeScene(s){
   return{sceneId:s.sceneId,sceneNumber:s.sceneNumber,title:s.title,
     narration:s.narration,visualDescription:s.visualDescription,
     imagePrompt:s.imagePrompt,durationSeconds:s.durationSeconds,
-    cameraDirection:s.cameraDirection,visualMood:s.visualMood,
+    cameraDirection:s.cameraDirection,cameraMove:s.cameraMove||"auto",visualMood:s.visualMood,
     transition:s.transition,imageRef:s.imageRef||null,
     voice:s.voice||"asteria",audioRef:s.audioRef||null,
     audioNarration:s.audioNarration,audioVoice:s.audioVoice,
@@ -2117,6 +2177,18 @@ function subtitleSectionHtml(s,i){
     +'</div></div>';
 }
 
+function cameraSectionHtml(s,i){
+  var moves=[["auto","camAuto"],["zoom-in","camZoomIn"],["zoom-out","camZoomOut"],
+    ["pan-left","camPanLeft"],["pan-right","camPanRight"],["pan-up","camPanUp"],
+    ["pan-down","camPanDown"],["static","camStatic"]];
+  var cur=CAMERA_MOVES.indexOf(s.cameraMove)>-1?s.cameraMove:"auto";
+  var opts=moves.map(function(m){
+    return '<option value="'+m[0]+'"'+(cur===m[0]?" selected":"")+'>'+esc(t(m[1]))+"</option>";
+  }).join("");
+  return '<div class="sc-voice-bar"><label class="small muted" for="camSel-'+i+'">'
+    +esc(t("cameraMove"))+'</label>'
+    +'<select id="camSel-'+i+'" data-cameramove data-idx="'+i+'">'+opts+"</select></div>";
+}
 function voiceSectionHtml(s,i){
   var ast=audioStatusOf(s);
   var astLabel=t(ast==="generating"?"audStatusGenerating":ast==="generated"?"audStatusGenerated"
@@ -2188,6 +2260,7 @@ function renderSceneCards(){
         +'<button type="button" class="btn danger" data-imgact="remove" data-idx="'+i+'"'+(imgBusy?" disabled":"")+'>'+esc(t("removeImage"))+'</button>':"")
       +'</div>'
       +(st==="failed"&&s.imageError?'<div class="sc-img-err" role="alert">'+esc(s.imageError)+'</div>':"")
+      +cameraSectionHtml(s,i)
       +voiceSectionHtml(s,i)
       +subtitleSectionHtml(s,i)
       +sfxSectionHtml(s,i)
@@ -2310,6 +2383,14 @@ function renderSceneCards(){
       var s=state.scenes[i];if(!s)return;
       if(act==="generate")generateSceneVoice(i);
       else if(act==="remove")removeSceneVoice(i);
+    });
+  });
+  grid.querySelectorAll("[data-cameramove]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var i=parseInt(sel.getAttribute("data-idx"),10);
+      var s=state.scenes[i];if(!s)return;
+      s.cameraMove=CAMERA_MOVES.indexOf(sel.value)>-1?sel.value:"auto";
+      state.selected=i;drawPreview();
     });
   });
   grid.querySelectorAll("[data-voicesel]").forEach(function(sel){
@@ -2584,7 +2665,7 @@ async function regenerateScene(i){
     fresh.voice=s.voice;fresh.audio=null;fresh.audioB64=null;fresh.audioRef=null;
     fresh.audioNarration=null;fresh.audioVoice=null;
     fresh.audioStatus="none";fresh.audioError="";
-    fresh.sfx=s.sfx||null;
+    fresh.sfx=s.sfx||null;fresh.cameraMove=s.cameraMove||"auto";
     deleteStoredSceneImage(s);deleteStoredSceneAudio(s);
     state.scenes[i]=fresh;state.expandedId=fresh.sceneId;state.selected=i;
     renumberScenes();
@@ -2980,33 +3061,46 @@ try{setSubtitleSettings(JSON.parse(localStorage.getItem(SUB_SETTINGS_KEY)||"null
 
 /* ---------- Preview drawing ---------- */
 var PALETTES=[[262,210],[205,160],[330,262],[160,205],[28,330],[210,262],[120,205],[285,28]];
+function cameraTransform(scene,index,w,h,progress){
+  /* Ken Burns transform for the scene's camera movement. Pan names
+     describe where the picture moves (pan-left: image drifts left). */
+  var eff=scene?sceneEffDur(scene):0;
+  var frac=eff>0?Math.min(1,Math.max(0,(progress||0)/eff)):0;
+  var ease=frac*frac*(3-2*frac);
+  var move=scene&&CAMERA_MOVES.indexOf(scene.cameraMove)>-1?scene.cameraMove:"auto";
+  var zoom=1.14,panX=0,panY=0;
+  if(move==="auto"){
+    zoom=index%2===0?(1.08+0.14*ease):(1.22-0.14*ease);
+    panX=(index%2===0?1:-1)*(ease-0.5)*w*0.035;panY=(0.5-ease)*h*0.02;
+  }else if(move==="zoom-in"){zoom=1.06+0.18*ease}
+  else if(move==="zoom-out"){zoom=1.24-0.18*ease}
+  else if(move==="pan-left"){zoom=1.16;panX=(0.5-ease)*w*0.09}
+  else if(move==="pan-right"){zoom=1.16;panX=(ease-0.5)*w*0.09}
+  else if(move==="pan-up"){zoom=1.16;panY=(0.5-ease)*h*0.07}
+  else if(move==="pan-down"){zoom=1.16;panY=(ease-0.5)*h*0.07}
+  else if(move==="static"){zoom=1;panX=0;panY=0}
+  return{move:move,zoom:zoom,panX:panX,panY:panY,ease:ease};
+}
 function drawScene(ctx,w,h,index,progress){
   var scene=state.scenes[index];
+  var cam=cameraTransform(scene,index,w,h,progress);
+  ctx.save();
+  try{ctx.filter=COLOR_PRESETS[state.colorPreset]||"none"}catch(e){}
   if(scene&&scene.imgEl&&scene.imgEl.complete&&scene.imgEl.naturalWidth){
     var img=scene.imgEl,scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
-    /* Ken Burns: slow zoom + pan across the scene (direction alternates) */
-    var eff=sceneEffDur(scene);
-    var frac=eff>0?Math.min(1,Math.max(0,(progress||0)/eff)):0;
-    var ease=frac*frac*(3-2*frac);
-    var zoom=index%2===0?(1.08+0.14*ease):(1.22-0.14*ease);
-    var panDir=index%2===0?1:-1;
-    var dw=img.naturalWidth*scale*zoom,dh=img.naturalHeight*scale*zoom;
-    var panX=panDir*(ease-0.5)*w*0.035,panY=(0.5-ease)*h*0.02;
+    var dw=img.naturalWidth*scale*cam.zoom,dh=img.naturalHeight*scale*cam.zoom;
     ctx.fillStyle="#090B10";ctx.fillRect(0,0,w,h);
-    ctx.drawImage(img,(w-dw)/2+panX,(h-dh)/2+panY,dw,dh);
-    var shade=ctx.createLinearGradient(0,h*0.45,0,h);
-    shade.addColorStop(0,"rgba(9,11,16,0)");shade.addColorStop(1,"rgba(9,11,16,0.55)");
-    ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+    ctx.drawImage(img,(w-dw)/2+cam.panX,(h-dh)/2+cam.panY,dw,dh);
   }else{
     var p=PALETTES[index%PALETTES.length];
     var g=ctx.createLinearGradient(0,0,w,h);
     g.addColorStop(0,"hsl("+p[0]+",62%,20%)");g.addColorStop(1,"hsl("+p[1]+",70%,12%)");
     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    var prog=progress||0;
+    var prog=cam.move==="static"?0:(progress||0);
     for(var k=0;k<3;k++){
-      var cx=w*(0.22+0.28*k)+Math.sin(prog*1.4+k*2.1)*w*0.02;
-      var cy=h*(0.3+0.18*k)+Math.cos(prog*1.1+k*1.7)*h*0.03;
-      var r=Math.min(w,h)*(0.16+0.05*k);
+      var cx=w*(0.22+0.28*k)+Math.sin(prog*1.4+k*2.1)*w*0.02+cam.panX;
+      var cy=h*(0.3+0.18*k)+Math.cos(prog*1.1+k*1.7)*h*0.03+cam.panY;
+      var r=Math.min(w,h)*(0.16+0.05*k)*(cam.zoom/1.14);
       var rg=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
       rg.addColorStop(0,"hsla("+p[k%2]+",85%,68%,0.5)");rg.addColorStop(1,"hsla("+p[k%2]+",85%,68%,0)");
       ctx.fillStyle=rg;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
@@ -3020,6 +3114,15 @@ function drawScene(ctx,w,h,index,progress){
     ctx.fillStyle="rgba(245,246,250,0.92)";
     var ts=Math.min(w,h)*0.085;
     ctx.beginPath();ctx.moveTo(w/2-ts*0.42,h*0.40-ts*0.55);ctx.lineTo(w/2+ts*0.62,h*0.40);ctx.lineTo(w/2-ts*0.42,h*0.40+ts*0.55);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+  var shade=ctx.createLinearGradient(0,h*0.45,0,h);
+  shade.addColorStop(0,"rgba(9,11,16,0)");shade.addColorStop(1,"rgba(9,11,16,0.55)");
+  ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+  if(state.vignette){
+    var vg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*0.42,w/2,h/2,Math.max(w,h)*0.72);
+    vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,0.48)");
+    ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
   }
   if(scene){
     ctx.fillStyle="rgba(245,246,250,0.75)";
@@ -3058,8 +3161,21 @@ function drawFrame(ctx,w,h,at){
     ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,at.local/fadeDur));
     drawScene(ctx,w,h,at.index,at.local);
     ctx.restore();
-  }else{
-    drawScene(ctx,w,h,at.index,at.local);
+    return;
+  }
+  drawScene(ctx,w,h,at.index,at.local);
+  if(state.transition==="dip-black"||state.transition==="dip-white"){
+    /* Dip across the cut: out over the last 0.25s of a scene,
+       back in over the first 0.25s of the next. */
+    var half=fadeDur/2,alpha=0;
+    var remain=sceneEffDur(state.scenes[at.index])-at.local;
+    if(at.index>0&&at.local<half)alpha=1-at.local/half;
+    else if(at.index<state.scenes.length-1&&remain<half)alpha=1-Math.max(0,remain)/half;
+    if(alpha>0){
+      ctx.save();ctx.globalAlpha=Math.min(1,alpha);
+      ctx.fillStyle=state.transition==="dip-white"?"#FFFFFF":"#000000";
+      ctx.fillRect(0,0,w,h);ctx.restore();
+    }
   }
 }
 function drawPreview(){
@@ -3139,14 +3255,69 @@ function stopPlayback(keepOffset){
   drawPreview();
 }
 
-/* ---------- Transition + output format ---------- */
+/* ---------- Transition, colour look, export preset, fps ---------- */
 var TRANSITION_KEY="nestmotion-transition";
+var LOOK_KEY="nestmotion-look";
+function saveLook(){
+  try{localStorage.setItem(TRANSITION_KEY,state.transition);
+    localStorage.setItem(LOOK_KEY,JSON.stringify({colorPreset:state.colorPreset,
+      vignette:!!state.vignette,fps:state.fps,exportPreset:state.exportPreset,
+      aspect:state.aspect,res:state.res}))}catch(e){}
+}
+function syncLookControls(){
+  $("transitionSel").value=state.transition;
+  $("colorPresetSel").value=state.colorPreset;
+  $("vignetteToggle").checked=!!state.vignette;
+  $("fpsSel").value=String(state.fps);
+  $("exportPresetSel").value=state.exportPreset;
+  document.querySelectorAll("#aspectSeg button").forEach(function(x){
+    x.setAttribute("aria-pressed",x.getAttribute("data-aspect")===state.aspect?"true":"false")});
+  document.querySelectorAll("#resSeg button").forEach(function(x){
+    x.setAttribute("aria-pressed",parseInt(x.getAttribute("data-res"),10)===state.res?"true":"false")});
+}
+function applyLookSettings(raw){
+  if(!raw||typeof raw!=="object")return;
+  if(TRANSITIONS.indexOf(raw.transition)>-1)state.transition=raw.transition;
+  if(COLOR_PRESETS[raw.colorPreset])state.colorPreset=raw.colorPreset;
+  if(typeof raw.vignette==="boolean")state.vignette=raw.vignette;
+  if(raw.fps===24||raw.fps===30)state.fps=raw.fps;
+  if(raw.exportPreset==="custom"||EXPORT_PRESETS[raw.exportPreset])
+    state.exportPreset=raw.exportPreset;
+  if(["16:9","9:16","1:1"].indexOf(raw.aspect)>-1)state.aspect=raw.aspect;
+  if(raw.res===720||raw.res===1080)state.res=raw.res;
+}
+function markExportCustom(){
+  state.exportPreset="custom";
+  var sel=$("exportPresetSel");if(sel)sel.value="custom";
+  saveLook();
+}
 try{var savedTransition=localStorage.getItem(TRANSITION_KEY);
-  if(savedTransition==="fade"||savedTransition==="cut")state.transition=savedTransition}catch(e){}
-$("transitionSel").value=state.transition;
+  if(TRANSITIONS.indexOf(savedTransition)>-1)state.transition=savedTransition;
+  applyLookSettings(JSON.parse(localStorage.getItem(LOOK_KEY)||"null"));
+  var ep=EXPORT_PRESETS[state.exportPreset];
+  if(ep){state.aspect=ep.aspect;state.res=ep.res}
+}catch(e){}
+syncLookControls();
 $("transitionSel").addEventListener("change",function(){
-  state.transition=this.value==="fade"?"fade":"cut";
-  try{localStorage.setItem(TRANSITION_KEY,state.transition)}catch(e){}
+  state.transition=TRANSITIONS.indexOf(this.value)>-1?this.value:"cut";
+  saveLook();
+});
+$("colorPresetSel").addEventListener("change",function(){
+  state.colorPreset=COLOR_PRESETS[this.value]?this.value:"natural";
+  saveLook();drawPreview();
+});
+$("vignetteToggle").addEventListener("change",function(){
+  state.vignette=!!this.checked;saveLook();drawPreview();
+});
+$("fpsSel").addEventListener("change",function(){
+  state.fps=this.value==="24"?24:30;saveLook();sizePreview();
+});
+$("exportPresetSel").addEventListener("change",function(){
+  var preset=EXPORT_PRESETS[this.value];
+  state.exportPreset=preset?this.value:"custom";
+  if(preset){state.aspect=preset.aspect;state.res=preset.res}
+  syncLookControls();saveLook();
+  sizePreview();renderSceneCards();drawPreview();
 });
 function pickRenderMime(){
   if(!window.MediaRecorder)return"";
@@ -3247,7 +3418,7 @@ async function renderVideo(){
   var d=dimsFor(state.aspect,state.res);
   var cv=document.createElement("canvas");cv.width=d.w;cv.height=d.h;
   var ctx=cv.getContext("2d");
-  var stream=cv.captureStream(30);
+  var stream=cv.captureStream(state.fps===24?24:30);
 
   /* Decode audio first so scene durations can grow to fit narration. */
   var audioCtx=null,scheduled=[],warnings=[];
@@ -3418,6 +3589,7 @@ document.getElementById("saveDraftBtn").addEventListener("click",async function(
     project:{title:state.project.title,language:state.project.language,
       totalScenes:state.scenes.length,estimatedDuration:Math.round(totalDuration()*10)/10},
     scriptSnapshot:state.scriptSnapshot,subtitleSettings:subSettings(),transition:state.transition,
+    colorPreset:state.colorPreset,vignette:!!state.vignette,fps:state.fps,exportPreset:state.exportPreset,
     music:serializeMusic()});
   if(saveDrafts(list))toast(t("draftSaved"));
   else toast(t("draftSaveFail"));
@@ -3462,8 +3634,8 @@ function renderProjects(){
       state.scriptSnapshot=typeof d.scriptSnapshot==="string"?d.scriptSnapshot:null;
       state.selected=0;state.playOffset=0;state.previewLocal=0;
       if(d.subtitleSettings)setSubtitleSettings(d.subtitleSettings);
-      if(d.transition==="fade"||d.transition==="cut"){state.transition=d.transition;
-        document.getElementById("transitionSel").value=d.transition;}
+      state.colorPreset="natural";state.vignette=false;state.fps=30;state.exportPreset="custom";
+      applyLookSettings(d);syncLookControls();saveLook();
       restoreMusic(d.music);
       state.expandedId=state.scenes.length?state.scenes[0].sceneId:null;
       renumberScenes();
