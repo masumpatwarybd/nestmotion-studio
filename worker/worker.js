@@ -1116,6 +1116,58 @@ async function handlePixabay(env, request, url, kind) {
   return new Response(JSON.stringify(data), { status: res.status, headers });
 }
 
+/* GET /pixabay/media?u=<cdn.pixabay.com/video/...mp4>
+   Streams a Pixabay stock-video file with guaranteed CORS +
+   Range support. Pixabay's CDN omits Access-Control-Allow-Origin
+   on some (cache-miss) responses, which made crossOrigin <video>
+   fail in the browser and the render fell back to a still
+   thumbnail/photo instead of moving frames. Only Pixabay video
+   MP4s are proxied — this is not an open proxy. */
+async function handlePixabayMedia(env, request, url) {
+  const target = String(url.searchParams.get("u") || "");
+  let parsed;
+  try { parsed = new URL(target); } catch (e) {
+    return fail(env, request, 400, "bad_media_url", "Bad media URL.");
+  }
+  if (parsed.protocol !== "https:" ||
+      parsed.hostname !== "cdn.pixabay.com" ||
+      !/^\/video\/[\w\-./]+\.mp4$/i.test(parsed.pathname) ||
+      parsed.username || parsed.password) {
+    return fail(env, request, 400, "bad_media_url",
+      "Only Pixabay stock video files can be loaded this way.");
+  }
+  const headers = {};
+  const range = request.headers.get("Range");
+  if (range) headers["Range"] = range;
+  let res;
+  try {
+    res = await fetch(parsed.toString(), { headers });
+  } catch (e) {
+    return fail(env, request, 502, "pixabay_unreachable",
+      "Could not reach Pixabay. Try again shortly.");
+  }
+  if (!res.ok && res.status !== 206) {
+    return fail(env, request, 502, "pixabay_bad_response",
+      "Pixabay replied without usable data (HTTP " + res.status + ").");
+  }
+  const out = {
+    // Public stock file, no credentials: "*" keeps the canvas
+    // clean for crossOrigin video from the site origin.
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Expose-Headers":
+      "Content-Length, Content-Range, Accept-Ranges",
+    "Content-Type": res.headers.get("Content-Type") || "video/mp4",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=86400",
+    "X-Content-Type-Options": "nosniff",
+  };
+  for (const name of ["Content-Length", "Content-Range"]) {
+    const value = res.headers.get(name);
+    if (value) out[name] = value;
+  }
+  return new Response(res.body, { status: res.status, headers: out });
+}
+
 /* ---------------- router ---------------- */
 
 export default {
@@ -1140,6 +1192,14 @@ export default {
 
     const route = request.method + " " + url.pathname;
     // Public Pixabay proxy (optional auth, own rate limit inside).
+    if (route === "GET /pixabay/media") {
+      try {
+        return await handlePixabayMedia(env, request, url);
+      } catch (e) {
+        return fail(env, request, 500, "server_error",
+          "Something went wrong on the NestMotion API. Try again shortly.");
+      }
+    }
     if (route === "GET /pixabay/videos" || route === "GET /pixabay/images") {
       try {
         return await handlePixabay(env, request, url,
