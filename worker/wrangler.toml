@@ -24,3 +24,4 @@ ALLOWED_ORIGIN = "https://nestmotion-studio.web.app"
 [[kv_namespaces]]
 binding = "CREDS"
 id = "6562be15754d49e5832b484c0bf1972b"
+# Trigger Cloudflare build
