@@ -2,1096 +2,1008 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NestMotion Studio — AI Video Studio</title>
-<meta name="description" content="NestMotion Studio: turn a script and voice into a scene-by-scene video in your browser. Free AI video studio with cinematic, mystery, news and kids styles, 16:9, 9:16 and 1:1.">
-<meta name="keywords" content="AI video studio, script to video, faceless video maker, NestMotion Studio">
-<meta name="author" content="NestMotion Studio">
-<meta name="robots" content="index,follow">
-<link rel="canonical" href="https://nestmotion-studio.web.app/">
-<meta name="theme-color" content="#050a10">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232ee6a8'/%3E%3Cstop offset='1' stop-color='%23f2c14e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23050a10'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='800' fill='url(%23g)' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="NestMotion Studio">
-<meta property="og:title" content="NestMotion Studio — AI Video Studio">
-<meta property="og:description" content="Script + voice = scene-by-scene video, made in your browser. Free styles for YouTube, Shorts and Reels.">
-<meta property="og:url" content="https://nestmotion-studio.web.app/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="NestMotion Studio — AI Video Studio">
-<meta name="twitter:description" content="Script + voice = scene-by-scene video, made in your browser.">
-<!--
-  NestMotion Studio (sample build)
-  Hosting: Firebase Hosting only. Code repo: GitHub.
-  Cloudflare Workers AI: user may add own Account ID + API token in the
-  "নিজের AI চালু করো" section. Token is stored ONLY in this browser's
-  localStorage and sent ONLY to api.cloudflare.com. Never hard-code a token
-  in this file. Without a key, scene art is local canvas gradients.
-  NOTE: direct browser calls to api.cloudflare.com may be blocked by CORS;
-  the UI surfaces the exact error and falls back to canvas art.
--->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NestMotion Studio — Script থেকে Scene-সহ ভিডিও</title>
+<meta name="description" content="NestMotion Studio: turn your script and voice into a video with scenes and subtitles, right in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='none' stroke='%238B7CFF' stroke-width='4'/%3E%3Cpath d='M20 16 L34 24 L20 32 Z' fill='%235CC8FF'/%3E%3C/svg%3E">
 <style>
-:root{
-  --bg:#050a10; --bg2:#08111a; --panel:#0b1622; --panel2:#0d1b2b;
-  --line:rgba(94,234,190,.14); --line2:rgba(255,255,255,.07);
-  --text:#eaf4f0; --muted:#8fa8a3; --muted2:#637d78;
-  --emerald:#2ee6a8; --emerald2:#0fbf8f; --gold:#f2c14e; --gold2:#d99a26;
-  --radius:16px;
-}
+:root{--bg:#090B10;--secondary:#0E1118;--sidebar:#0B0E14;--card:#121722;--elevated:#171E2B;--accent:#8B7CFF;--accent2:#5CC8FF;--text:#F5F6FA;--muted:#969EAE;--border:rgba(255,255,255,.07);--success:#36C98F;--warning:#F4B860;--error:#F16B75;--radius:14px}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{
-  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans Bengali",sans-serif;
-  background:
-    radial-gradient(900px 500px at 85% -10%, rgba(46,230,168,.10), transparent 60%),
-    radial-gradient(700px 420px at -10% 110%, rgba(242,193,78,.07), transparent 60%),
-    linear-gradient(160deg,var(--bg2),var(--bg) 55%);
-  color:var(--text); min-height:100vh; overflow-x:hidden;
-}
-a{color:inherit;text-decoration:none}
+body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
 button{font-family:inherit;cursor:pointer}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#17352c;border-radius:8px}
-
-.app{display:grid;grid-template-columns:232px 1fr 340px;grid-template-rows:60px 1fr;
-  grid-template-areas:"side top top" "side main right";min-height:100vh}
-
-/* ---------- Sidebar ---------- */
-.sidebar{grid-area:side;border-right:1px solid var(--line2);padding:18px 14px;
-  display:flex;flex-direction:column;gap:6px;background:rgba(6,13,20,.55)}
-.logo{display:flex;align-items:center;gap:11px;padding:2px 6px 18px}
-.logo-mark{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;
-  font-size:23px;font-weight:800;color:#04120c;
-  background:linear-gradient(135deg,var(--emerald),#7df0c8 45%,var(--gold));
-  box-shadow:0 0 22px rgba(46,230,168,.45)}
-.logo b{font-size:17px;letter-spacing:.2px;display:block;line-height:1.1}
-.logo span{font-size:12px;color:var(--muted)}
-.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;
-  color:#c4d8d2;font-size:14.5px;border:1px solid transparent;transition:.15s}
-.nav-item:hover{background:rgba(46,230,168,.06)}
-.nav-item.active{background:linear-gradient(90deg,rgba(46,230,168,.20),rgba(46,230,168,.05));
-  border-color:rgba(46,230,168,.35);color:#fff;box-shadow:0 0 18px rgba(46,230,168,.18) inset}
-.nav-item .ico{width:20px;text-align:center;font-size:16px}
-.nav-item .badge{margin-left:auto;background:#17352c;color:#9fe8cd;font-size:11px;
-  padding:2px 8px;border-radius:20px}
-.side-spacer{flex:1}
-.pro-card{border:1px solid rgba(242,193,78,.30);border-radius:var(--radius);padding:15px;
-  background:linear-gradient(160deg,rgba(242,193,78,.10),rgba(46,230,168,.05))}
-.pro-card h4{font-size:15px;margin-bottom:5px}
-.pro-card p{font-size:12.5px;color:var(--muted);line-height:1.45;margin-bottom:12px}
-.btn-gold{width:100%;padding:10px;border:none;border-radius:11px;font-weight:700;font-size:14px;
-  color:#221603;background:linear-gradient(90deg,var(--gold),#ffd97a);
-  box-shadow:0 4px 18px rgba(242,193,78,.30)}
-.storage{border:1px solid var(--line2);border-radius:var(--radius);padding:14px;margin-top:12px;
-  display:flex;gap:13px;align-items:center;background:rgba(255,255,255,.02)}
-.ring{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;
-  background:conic-gradient(var(--emerald) 0 68%,#17352c 68% 100%)}
-.ring i{width:40px;height:40px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;
-  font-style:normal;font-size:11px;font-weight:700;color:#bff3de}
-.storage b{font-size:13.5px;display:block}
-.storage span{font-size:12px;color:var(--muted)}
-
-/* ---------- Top bar ---------- */
-.topbar{grid-area:top;display:flex;align-items:center;gap:16px;padding:10px 22px;
-  border-bottom:1px solid var(--line2)}
-.crumbs{font-size:13.5px;color:var(--muted);white-space:nowrap}
-.crumbs b{color:var(--text);font-weight:600}
-.search{flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:9px;
-  background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:12px;padding:9px 14px}
-.search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px}
-.search input::placeholder{color:var(--muted2)}
-.search kbd{font-size:11px;color:var(--muted);border:1px solid var(--line2);
-  border-radius:6px;padding:2px 6px}
-.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);
-  background:rgba(255,255,255,.03);color:#cfe6de;font-size:16px;position:relative;flex:none}
-.icon-btn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;
-  background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
-.credits{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 15px;border-radius:999px;
-  border:1px solid rgba(242,193,78,.45);background:rgba(242,193,78,.08);
-  font-weight:700;font-size:14px;color:#ffe1a1;white-space:nowrap}
-.credits .plus{width:24px;height:24px;border-radius:50%;border:none;font-weight:800;
-  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#221603}
-.profile{display:flex;align-items:center;gap:10px;white-space:nowrap}
-.avatar{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
-  font-weight:800;color:#04120c;background:linear-gradient(135deg,var(--gold),var(--emerald))}
-.profile b{font-size:13.5px;display:block;line-height:1.15}
-.profile span{font-size:11.5px;color:var(--gold)}
-
-/* ---------- Main ---------- */
-.main{grid-area:main;padding:20px 22px;min-width:0}
-.title-row{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
-.saved{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#9fe8cd;
-  border:1px solid rgba(46,230,168,.35);border-radius:999px;padding:3px 11px;margin-bottom:8px}
-.saved i{width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
-h1{font-size:25px;letter-spacing:.2px}
-.subtitle{color:var(--muted);font-size:13.5px;margin-top:4px}
-.title-actions{margin-left:auto;display:flex;gap:10px}
-.btn-ghost{padding:9px 16px;border-radius:11px;border:1px solid var(--line2);
-  background:rgba(255,255,255,.03);color:var(--text);font-size:13.5px;font-weight:600}
-.btn-ghost:hover{border-color:rgba(46,230,168,.4)}
-
-.player-card{margin-top:18px;border:1px solid var(--line);border-radius:20px;overflow:hidden;
-  background:#02070c;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 40px rgba(46,230,168,.06)}
-.player-wrap{position:relative;background:#000}
-canvas#preview{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.player-wrap.ratio-916 canvas#preview{aspect-ratio:9/16;max-height:62vh;margin:0 auto;width:auto;max-width:100%}
-.player-wrap.ratio-11 canvas#preview{aspect-ratio:1/1;max-height:62vh;margin:0 auto;width:auto;max-width:100%}
-.pill{position:absolute;top:14px;font-size:11px;font-weight:800;letter-spacing:1.2px;
-  padding:5px 12px;border-radius:999px;background:rgba(2,10,8,.65);
-  border:1px solid rgba(46,230,168,.45);color:#a9f4d6;backdrop-filter:blur(4px)}
-.pill.left{left:14px}.pill.right{right:14px;color:#ffe1a1;border-color:rgba(242,193,78,.45)}
-.big-play{position:absolute;inset:0;display:grid;place-items:center;background:none;border:none}
-.big-play span{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;
-  font-size:34px;color:#fff;padding-left:6px;
-  background:radial-gradient(circle,rgba(46,230,168,.18),rgba(2,10,8,.55) 70%);
-  border:2px solid rgba(255,255,255,.75);
-  box-shadow:0 0 0 10px rgba(46,230,168,.10),0 0 44px rgba(46,230,168,.55),0 0 70px rgba(242,193,78,.35)}
-.big-play.hidden{display:none}
-.player-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;
-  border-top:1px solid var(--line2);background:rgba(255,255,255,.02);font-size:13px;color:var(--muted)}
-.player-bar button{background:none;border:none;color:var(--text);font-size:17px}
-.seek{flex:1;height:6px;border-radius:6px;background:#17352c;position:relative;cursor:pointer}
-.seek i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;
-  background:linear-gradient(90deg,var(--emerald),var(--gold))}
-.seek b{position:absolute;top:50%;left:0;width:15px;height:15px;border-radius:50%;
-  transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 12px rgba(46,230,168,.8)}
-
-.timeline{margin-top:16px;border:1px solid var(--line2);border-radius:var(--radius);
-  padding:14px;background:rgba(255,255,255,.02)}
-.timeline-head{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin-bottom:12px}
-.timeline-head b{color:var(--text)}
-.scenes{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
-.scene-card{flex:none;width:150px;border-radius:12px;overflow:hidden;cursor:pointer;
-  border:2px solid transparent;background:#0a141f;transition:.15s}
-.scene-card:hover{border-color:rgba(46,230,168,.4)}
-.scene-card.active{border-color:var(--emerald);box-shadow:0 0 18px rgba(46,230,168,.35)}
-.scene-card canvas{display:block;width:100%;aspect-ratio:16/9}
-.scene-card .meta{padding:7px 9px;font-size:11px;line-height:1.35;color:var(--muted);
-  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scene-card .meta b{color:#bff3de}
-.empty-note{color:var(--muted2);font-size:13.5px;padding:18px 6px;text-align:center}
-
-/* ---------- Right panel ---------- */
-.right{grid-area:right;border-left:1px solid var(--line2);padding:18px;
-  background:rgba(6,13,20,.55);overflow-y:auto}
-.create-card{border:1px solid var(--line);border-radius:20px;padding:18px;
-  background:linear-gradient(170deg,rgba(46,230,168,.06),rgba(255,255,255,.015) 45%);
-  box-shadow:0 0 34px rgba(46,230,168,.07)}
-.create-card h2{font-size:18px;display:flex;align-items:center;gap:9px}
-.create-card h2 .ai{margin-left:auto;font-size:11px;color:var(--gold);
-  border:1px solid rgba(242,193,78,.5);border-radius:7px;padding:3px 8px}
-.field-label{display:flex;justify-content:space-between;align-items:baseline;
-  font-size:13.5px;font-weight:700;margin:18px 0 9px}
-.field-label span{font-size:11.5px;color:var(--muted2);font-weight:500}
-.field-label a{font-size:12px;color:var(--emerald);font-weight:600}
-textarea{width:100%;min-height:118px;resize:vertical;border-radius:13px;padding:13px;
-  background:rgba(255,255,255,.035);border:1px solid var(--line2);color:var(--text);
-  font-family:inherit;font-size:14px;line-height:1.55;outline:none}
-textarea:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,230,168,.12)}
-.voice-box{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);
-  border-radius:13px;padding:12px;background:rgba(255,255,255,.03)}
-.voice-box .wave{color:var(--emerald);font-size:19px;letter-spacing:1px}
-.voice-box b{font-size:13.5px;display:block}
-.voice-box span{font-size:11.5px;color:var(--muted)}
-.upload{margin-top:10px;border:1.6px dashed rgba(46,230,168,.4);border-radius:13px;
-  padding:14px;text-align:center;cursor:pointer;transition:.15s;background:rgba(46,230,168,.03)}
-.upload:hover{background:rgba(46,230,168,.08)}
-.upload b{font-size:14px;display:block}
-.upload span{font-size:11.5px;color:var(--muted)}
-.style-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.style-card{border-radius:13px;overflow:hidden;cursor:pointer;position:relative;
-  border:2px solid var(--line2);transition:.15s}
-.style-card canvas{display:block;width:100%;aspect-ratio:16/10}
-.style-card label{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 7px;
-  font-size:13px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.8))}
-.style-card .tick{position:absolute;top:7px;right:7px;width:21px;height:21px;border-radius:50%;
-  display:none;place-items:center;background:var(--emerald);color:#04120c;font-size:12px;font-weight:900}
-.style-card.active{border-color:var(--emerald);box-shadow:0 0 16px rgba(46,230,168,.35)}
-.style-card.active .tick{display:grid}
-.ratio-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.ratio-btn{padding:11px;border-radius:12px;border:1px solid var(--line2);
-  background:rgba(255,255,255,.03);color:var(--text);font-weight:700;font-size:14px}
-.ratio-btn.active{background:linear-gradient(90deg,rgba(46,230,168,.25),rgba(46,230,168,.08));
-  border-color:var(--emerald);color:#c9f7e3;box-shadow:0 0 14px rgba(46,230,168,.25)}
-.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.meta-box{border:1px solid var(--line2);border-radius:12px;padding:9px 13px;
-  display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);
-  background:rgba(255,255,255,.025)}
-.meta-box b{color:var(--text)}
-.btn-create{width:100%;margin-top:18px;padding:16px;border:none;border-radius:14px;
-  font-size:17px;font-weight:800;color:#04150d;
-  background:linear-gradient(90deg,var(--emerald),#8ff2cd 45%,var(--gold));
-  box-shadow:0 8px 30px rgba(46,230,168,.35),0 4px 18px rgba(242,193,78,.25);transition:.15s}
-.btn-create:hover{filter:brightness(1.06)}
-.btn-create:disabled{opacity:.55;cursor:wait}
-.cost-note{text-align:center;font-size:12px;color:var(--muted);margin-top:9px}
-.progress{display:none;margin-top:14px}
-.progress .bar{height:9px;border-radius:9px;background:#17352c;overflow:hidden}
-.progress .bar i{display:block;height:100%;width:0;border-radius:9px;
-  background:linear-gradient(90deg,var(--emerald),var(--gold));transition:width .2s}
-.progress p{font-size:12.5px;color:#bff3de;margin-top:7px;text-align:center}
-.download-box{display:none;margin-top:14px;border:1px solid rgba(46,230,168,.45);
-  border-radius:14px;padding:14px;text-align:center;background:rgba(46,230,168,.06)}
-.download-box video{width:100%;border-radius:10px;margin-bottom:11px;background:#000}
-.btn-download{display:inline-block;padding:12px 26px;border-radius:12px;font-weight:800;
-  color:#221603;background:linear-gradient(90deg,var(--gold),#ffd97a);
-  box-shadow:0 6px 22px rgba(242,193,78,.35)}
-.right-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
-.right-actions button{padding:10px;border-radius:11px;border:1px solid var(--line2);
-  background:rgba(255,255,255,.03);color:#cfe6de;font-size:12.5px;font-weight:600}
-.note{font-size:11.5px;color:var(--muted2);line-height:1.55;margin-top:16px;text-align:center}
-
-
-/* ---------- Footer / consent / a11y ---------- */
-:focus-visible{outline:2px solid var(--emerald);outline-offset:2px;border-radius:6px}
-.skip-link{position:absolute;left:-9999px;top:0;background:var(--emerald);color:#04120c;
-  padding:10px 16px;border-radius:0 0 12px 0;font-weight:800;z-index:99}
-.skip-link:focus{left:0}
-.site-footer{border-top:1px solid var(--line2);padding:22px;text-align:center;
-  color:var(--muted);font-size:13px;background:rgba(6,13,20,.55)}
-.site-footer nav{display:flex;gap:8px 22px;justify-content:center;flex-wrap:wrap;margin-bottom:9px}
-.site-footer a{color:#cfe6de;font-weight:600}
-.site-footer a:hover{color:var(--emerald)}
-.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:90;max-width:760px;margin:0 auto;
-  border:1px solid rgba(46,230,168,.4);border-radius:18px;padding:17px 19px;display:none;
-  background:rgba(8,17,26,.96);box-shadow:0 18px 50px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
-.consent.show{display:block}
-.consent h3{font-size:15.5px;margin-bottom:6px}
-.consent p{font-size:13px;color:var(--muted);line-height:1.55}
-.consent p a{color:var(--emerald);font-weight:600}
-.consent .row{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
-.consent button{padding:10px 22px;border-radius:11px;font-weight:800;font-size:13.5px}
-.btn-accept{border:none;color:#04150d;background:linear-gradient(90deg,var(--emerald),var(--gold))}
-.btn-decline{border:1px solid var(--line2);background:transparent;color:var(--text)}
-.settings-note{border:1px solid rgba(242,193,78,.3);border-radius:13px;padding:12px 14px;
-  font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px;background:rgba(242,193,78,.05)}
-.settings-note b{color:#ffe1a1}
-.api-box{border:1px solid rgba(46,230,168,.35);border-radius:14px;padding:14px;margin-top:16px;
-  background:linear-gradient(160deg,rgba(46,230,168,.07),rgba(242,193,78,.04))}
-.api-head{display:flex;align-items:center;gap:8px}
-.api-box h3{font-size:15px}
-.api-box .state{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:var(--muted);
-  border:1px solid var(--line2);border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.03)}
-.api-box .state.on{color:#a9f4d6;border-color:rgba(46,230,168,.5);background:rgba(46,230,168,.10)}
-.api-box p{font-size:12px;color:var(--muted);line-height:1.55;margin:8px 0 11px}
-.api-box label{display:block;font-size:12px;font-weight:700;color:#cfe6de;margin:10px 0 5px}
-.api-box input{width:100%;padding:11px 12px;border-radius:11px;background:rgba(255,255,255,.04);
-  border:1px solid var(--line2);color:var(--text);font-size:13.5px;outline:none;font-family:inherit}
-.api-box input:focus{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,230,168,.12)}
-.api-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px}
-.btn-save{padding:11px;border:none;border-radius:11px;font-weight:800;font-size:13.5px;color:#04150d;
-  background:linear-gradient(90deg,var(--emerald),var(--gold))}
-.btn-remove{padding:11px;border-radius:11px;font-weight:700;font-size:13.5px;color:#ffb4b4;
-  border:1px solid rgba(255,120,120,.4);background:rgba(255,80,80,.06)}
-.api-status{display:none;margin-top:11px;font-size:12.5px;line-height:1.55;border-radius:11px;padding:10px 12px;word-break:break-word}
-.api-status.ok{display:block;color:#a9f4d6;border:1px solid rgba(46,230,168,.4);background:rgba(46,230,168,.07)}
-.api-status.err{display:block;color:#ffc9c9;border:1px solid rgba(255,120,120,.45);background:rgba(255,80,80,.07)}
-.api-status.info{display:block;color:#ffe1a1;border:1px solid rgba(242,193,78,.4);background:rgba(242,193,78,.06)}
-
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:60;
-  padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;color:#dffcf0;
-  background:rgba(6,20,16,.92);border:1px solid rgba(46,230,168,.5);
-  box-shadow:0 10px 34px rgba(0,0,0,.5),0 0 22px rgba(46,230,168,.25);
-  opacity:0;pointer-events:none;transition:.25s}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-
-/* ---------- Responsive ---------- */
-@media(max-width:1180px){
-  .app{grid-template-columns:210px 1fr;grid-template-areas:"side top" "side main" "side right"}
-  .right{border-left:none;border-top:1px solid var(--line2)}
-}
-@media(max-width:760px){
-  .app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto;
-    grid-template-areas:"top" "side" "main" "right"}
-  .sidebar{flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;
-    border-bottom:1px solid var(--line2);padding:12px}
-  .logo{padding:0 8px 0 2px}.nav-item{padding:8px 10px;font-size:13px}
-  .nav-item .badge,.side-spacer,.pro-card,.storage{display:none}
-  .search{display:none}.profile div{display:none}
-  .main{padding:16px 13px}.right{padding:13px}
-  h1{font-size:20px}.title-actions{margin-left:0}
-}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:6px}
+.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:.85rem}.hint{color:var(--muted);font-size:.86rem}.bn{color:var(--muted);font-size:.85rem}
+.logo{display:flex;align-items:center;gap:11px;color:var(--text);font-weight:700;font-size:1.06rem}
+.logo:hover{text-decoration:none}.logo svg{flex:none}
+.logo .word small{display:block;font-weight:500;font-size:.68rem;color:var(--muted);letter-spacing:2.2px;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--elevated);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 18px;font-size:.93rem;font-weight:600}
+.btn:hover{border-color:rgba(255,255,255,.18);background:#1C2434}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#6E5CF0);border-color:transparent;color:#fff}
+.btn.primary:hover{background:linear-gradient(135deg,#9A8CFF,var(--accent))}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger{color:var(--error)}.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--elevated)}.btn svg{flex:none}
+input[type=text],input[type=password],input[type=search],textarea,select{background:var(--secondary);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 13px;font-size:.95rem;font-family:inherit;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+label.fl{display:block;font-size:.85rem;font-weight:600;margin:14px 0 6px}label.fl:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.card h2,.card h3{font-size:1.02rem;margin-bottom:6px}
+.empty{border:1.5px dashed rgba(255,255,255,.14);border-radius:var(--radius);padding:34px 22px;text-align:center;color:var(--muted)}
+.empty svg{margin:0 auto 10px;display:block;opacity:.7}
+.empty strong{color:var(--text);display:block;font-size:1rem;margin-bottom:4px}
+.msg{border-radius:10px;padding:11px 14px;font-size:.9rem;margin-top:14px;display:none;word-break:break-word}
+.msg.show{display:block}
+.msg.err{background:rgba(241,107,117,.12);border:1px solid rgba(241,107,117,.4);color:#FFB3B9}
+.msg.ok{background:rgba(54,201,143,.12);border:1px solid rgba(54,201,143,.4);color:#9FE8C8}
+.msg.warn{background:rgba(244,184,96,.12);border:1px solid rgba(244,184,96,.4);color:#FFD9A3}
+#authView{min-height:100vh;display:grid;grid-template-columns:1.15fr 1fr}
+.auth-left{background:radial-gradient(900px 520px at 15% 10%,rgba(139,124,255,.20),transparent 60%),radial-gradient(700px 500px at 90% 90%,rgba(92,200,255,.13),transparent 60%),var(--secondary);padding:44px 52px;display:flex;flex-direction:column}
+.auth-left .hero{margin:auto 0;max-width:560px}
+.auth-left h1{font-size:2.55rem;line-height:1.16;letter-spacing:-.5px;margin:22px 0 14px}
+.auth-left h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-left .lead{color:var(--muted);font-size:1.05rem;max-width:480px}
+.auth-feats{list-style:none;margin-top:30px;display:grid;gap:15px}
+.auth-feats li{display:flex;gap:12px;align-items:flex-start}
+.auth-feats .ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--elevated);border:1px solid var(--border);display:grid;place-items:center;color:var(--accent2)}
+.auth-feats b{display:block;font-size:.95rem}.auth-feats span{color:var(--muted);font-size:.88rem}
+.auth-right{display:flex;align-items:center;justify-content:center;padding:36px 28px}
+.auth-card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:34px 32px}
+.auth-card h2{font-size:1.45rem;margin-bottom:6px}
+.google-btn{width:100%;padding:13px;font-size:1rem;margin-top:22px;background:#fff;color:#1F2430;border-color:#fff}
+.google-btn:hover{background:#EEF0F6}
+.auth-or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;margin:20px 0}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--border)}
+.auth-skip{width:100%}.auth-note{margin-top:18px;font-size:.83rem;color:var(--muted);text-align:center}
+.site-footer{padding:20px 28px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.86rem;background:var(--secondary)}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+.site-footer a,.site-footer button.linklike{color:var(--muted);background:none;border:none;font-size:.86rem;padding:0;cursor:pointer}
+.site-footer a:hover,.site-footer button.linklike:hover{color:var(--text);text-decoration:underline}
+#appView{display:flex;min-height:100vh}
+#sidebar{width:250px;flex:none;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40;transition:margin-left .22s ease,transform .22s ease}
+#sidebar .side-head{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--border)}
+#sidebar nav{padding:16px 12px;display:grid;gap:4px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;color:var(--muted);font-weight:600;font-size:.94rem;border:1px solid transparent;background:none;width:100%;text-align:left}
+.nav-item:hover{color:var(--text);background:var(--elevated)}
+.nav-item.active{color:var(--text);background:linear-gradient(90deg,rgba(139,124,255,.18),rgba(92,200,255,.08));border-color:rgba(139,124,255,.35)}
+.side-user{margin-top:auto;padding:16px;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:11px;min-width:0}
+.user-row img{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;background:var(--elevated)}
+.user-row .who{min-width:0}
+.user-row .who b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-row .who span{display:block;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-user .btn{width:100%;margin-top:12px}
+body.sidebar-collapsed #sidebar{margin-left:-250px}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:35}
+#mainWrap{flex:1;min-width:0;display:flex;flex-direction:column}
+#topbar{height:72px;flex:none;display:flex;align-items:center;gap:14px;padding:0 26px;border-bottom:1px solid var(--border);background:rgba(14,17,24,.88);position:sticky;top:0;z-index:30}
+#topbar h1{font-size:1.18rem}#topbar .spacer{flex:1}
+.icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--elevated);border:1px solid var(--border);color:var(--text)}
+.icon-btn:hover{border-color:rgba(255,255,255,.2)}
+#hamburger{display:none}
+main{padding:28px 26px 40px;max-width:1280px;width:100%;margin:0 auto;flex:1}
+.view{display:none}.view.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}.page-head h2{font-size:1.55rem;letter-spacing:-.3px}
+.page-head p{color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.quick{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.stack{display:grid;gap:18px;min-width:0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-width:82px;padding:10px 8px;border-radius:10px;background:var(--secondary);border:1px solid var(--border);color:var(--muted);font-weight:600;font-size:.9rem}
+.seg button[aria-pressed=true]{color:#fff;background:linear-gradient(135deg,rgba(139,124,255,.35),rgba(92,200,255,.2));border-color:var(--accent)}
+textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
+.script-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:9px;color:var(--muted);font-size:.85rem}
+.drop{border:1.5px dashed rgba(255,255,255,.18);border-radius:var(--radius);padding:26px 18px;text-align:center;color:var(--muted);cursor:pointer;background:var(--secondary);width:100%}
+.drop:hover,.drop.over{border-color:var(--accent);color:var(--text)}
+.drop svg{margin:0 auto 8px;display:block;color:var(--accent2)}
+.file-row{display:flex;align-items:center;gap:12px;background:var(--secondary);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:0}
+.file-row .fi{flex:1;min-width:0}
+.file-row b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
+.file-row span{color:var(--muted);font-size:.82rem}
+.scene-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.scene-card{text-align:left;background:var(--secondary);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text);width:100%}
+.scene-card:hover{border-color:rgba(255,255,255,.2)}
+.scene-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.scene-card .sc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.scene-num{font-weight:700;font-size:.82rem;color:var(--accent2);letter-spacing:.6px;text-transform:uppercase}
+.scene-dur{font-size:.78rem;color:var(--muted);background:var(--elevated);border-radius:99px;padding:2px 9px}
+.scene-card p{font-size:.9rem;color:#D8DCE8;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.scene-card .sc-img{width:100%;height:92px;object-fit:cover;border-radius:8px;margin-bottom:10px;display:block;background:var(--elevated)}
+.ctl-row{display:flex;align-items:center;gap:12px;margin-top:13px;flex-wrap:wrap}
+.ctl-row label{font-size:.88rem;font-weight:600;min-width:128px}
+.ctl-row input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+.ctl-row input[type=color]{width:46px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--secondary);padding:3px;cursor:pointer}
+.switch{position:relative;width:48px;height:27px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;inset:0;cursor:pointer;margin:0}
+.switch .track{position:absolute;inset:0;background:var(--elevated);border:1px solid var(--border);border-radius:99px;pointer-events:none}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--muted);transition:left .15s,background .15s}
+.switch input:checked + .track{background:var(--accent)}
+.switch input:checked + .track::after{left:24px;background:#fff}
+.switch input:focus-visible + .track{outline:2px solid var(--accent2);outline-offset:2px}
+.preview-box{background:#000;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative;margin:0 auto;width:100%}
+.preview-box canvas{display:block;width:100%;height:auto}
+.preview-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:22px;background:radial-gradient(500px 300px at 50% 35%,rgba(139,124,255,.16),transparent 65%),var(--secondary)}
+.preview-empty strong{color:var(--text);display:block;margin-bottom:4px}
+#subtitleOverlay{position:absolute;left:6%;right:6%;bottom:7%;text-align:center;font-weight:700;line-height:1.35;padding:6px 12px;border-radius:8px;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.55);word-wrap:break-word}
+.preview-bar{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.progress{flex:1;min-width:110px;height:8px;background:var(--elevated);border-radius:99px;overflow:hidden}
+.progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .12s linear}
+.render-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+#renderProgressWrap{margin-top:14px}
+#downloadLink{display:none}#downloadLink.show{display:inline-flex}
+.proj-list{display:grid;gap:12px;margin-top:18px}
+.proj-row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;flex-wrap:wrap}
+.proj-row .pi{flex:1;min-width:180px}.proj-row b{display:block}
+.proj-row span{color:var(--muted);font-size:.84rem}
+.badge{font-size:.74rem;font-weight:700;letter-spacing:.5px;background:var(--elevated);border:1px solid var(--border);border-radius:99px;padding:3px 10px;color:var(--accent2)}
+#cookieBanner{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:760px;margin:0 auto;background:var(--elevated);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:none}
+#cookieBanner.show{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#cookieBanner p{flex:1;min-width:240px;font-size:.9rem;color:#D8DCE8}
+#cookieBanner .row{display:flex;gap:10px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);background:var(--elevated);border:1px solid rgba(255,255,255,.16);color:var(--text);border-radius:11px;padding:11px 18px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:980px){.workspace{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}#authView{grid-template-columns:1fr}.auth-left{padding:30px 26px 8px}.auth-left h1{font-size:2rem}.auth-feats{margin-top:20px}.auth-right{padding:22px 18px 34px}}
+@media (max-width:760px){#sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);margin-left:0!important;box-shadow:0 0 60px rgba(0,0,0,.6)}body.drawer-open #sidebar{transform:none}body.drawer-open #overlay{display:block}#hamburger{display:inline-grid}#collapseBtn{display:none}main{padding:20px 15px 34px}#topbar{padding:0 15px}.card{padding:17px}.ctl-row label{min-width:0;width:100%}}
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to studio</a>
-<div class="app">
-
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="logo">
-      <div class="logo-mark">N</div>
-      <div><b>NestMotion</b><span>Studio</span></div>
+<!-- ============ AUTH VIEW ============ -->
+<div id="authView">
+  <section class="auth-left" aria-label="About NestMotion Studio">
+    <a class="logo" href="#/auth" aria-label="NestMotion Studio home">
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 30a20 20 0 0 1 36 0" stroke="#8B7CFF" stroke-width="3.4" stroke-linecap="round"/><path d="M12 33a14.5 14.5 0 0 1 24 0" stroke="#5CC8FF" stroke-width="3.4" stroke-linecap="round"/><path d="M18 36a8.5 8.5 0 0 1 12 0" stroke="#F5F6FA" stroke-width="3.2" stroke-linecap="round"/><path d="M21.5 13.5 L33 20 L21.5 26.5 Z" fill="#8B7CFF"/></svg>
+      <span class="word">NestMotion<small>Studio</small></span>
+    </a>
+    <div class="hero">
+      <h1>Your script becomes a <span class="grad">scene-by-scene video.</span></h1>
+      <p class="lead">Write a script, add your voice, and NestMotion Studio builds scenes with subtitles you can preview and download — right in your browser. <span class="bn">script আর voice থেকে scene-সহ ভিডিও, সরাসরি browser-এ।</span></p>
+      <ul class="auth-feats">
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span><span><b>Script to scenes</b><span>Each sentence becomes its own scene card. <span class="bn">প্রতি বাক্যে আলাদা scene।</span></span></span></li>
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></span><span><b>Your own voice</b><span>Upload an MP3 or WAV and scenes follow its timing.</span></span></li>
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h4M13 15h4"/></svg></span><span><b>Subtitles you control</b><span>Size, colour and background — applied live in the preview.</span></span></li>
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><span><b>Download as WebM</b><span>Rendered on your device. Nothing is uploaded to make it.</span></span></li>
+      </ul>
     </div>
-    <a class="nav-item" href="#" data-soon="Dashboard"><span class="ico">▦</span>Dashboard</a>
-    <a class="nav-item" href="#"><span class="ico">🗂</span>My Projects<span class="badge" id="projCount">0</span></a>
-    <a class="nav-item active" href="#"><span class="ico">🎬</span>AI Video Studio</a>
-    <a class="nav-item" href="#" data-soon="Templates"><span class="ico">▤</span>Templates</a>
-    <a class="nav-item" href="#" data-soon="Voices"><span class="ico">🎙</span>Voices</a>
-    <a class="nav-item" href="#" data-soon="Assets"><span class="ico">🖼</span>Assets</a>
-    <a class="nav-item" href="#" data-soon="Analytics"><span class="ico">📊</span>Analytics</a>
-    <a class="nav-item" href="#" data-soon="Brand Kit"><span class="ico">◆</span>Brand Kit</a>
-    <div class="side-spacer"></div>
-    <a class="nav-item" href="contact.html"><span class="ico">?</span>Help &amp; Support</a>
-    <a class="nav-item" href="#" data-soon="Settings"><span class="ico">⚙</span>Settings</a>
-    <a class="nav-item" href="privacy.html"><span class="ico">🔒</span>Privacy</a>
-    <a class="nav-item" href="terms.html"><span class="ico">📜</span>Terms</a>
-    <div class="pro-card">
-      <h4>✦ NestMotion Pro</h4>
-      <p>নিজের Cloudflare credit দিয়ে প্রতিদিন ফ্রি scene বানান — কোনো মাসিক চার্জ নেই।</p>
-      <button class="btn-gold" type="button">Upgrade Now →</button>
+  </section>
+  <section class="auth-right" aria-label="Sign in">
+    <div class="auth-card">
+      <h2>Welcome to NestMotion</h2>
+      <p class="hint">Sign in with Google to keep your account connected, or start creating right away. <span class="bn">Google দিয়ে sign in করুন, অথবা সরাসরি শুরু করুন।</span></p>
+      <button type="button" class="btn google-btn" id="googleSignInBtn">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+        Continue with Google
+      </button>
+      <div class="msg err" id="authError" role="alert"></div>
+      <div class="auth-or" aria-hidden="true">or</div>
+      <button type="button" class="btn auth-skip" id="continueWithoutBtn">Continue without account</button>
+      <p class="auth-note">Without an account the studio still works fully on this device; drafts are saved only in this browser. <span class="bn">account ছাড়াও studio চলবে, draft থাকবে এই browser-এই।</span></p>
     </div>
-    <div class="storage">
-      <div class="ring"><i>68%</i></div>
-      <div><b>Storage</b><span>68% used<br>18.4 GB of 25 GB</span></div>
-    </div>
-  </aside>
-
-  <!-- Top bar -->
-  <header class="topbar">
-    <div class="crumbs">Projects / <b>Untitled Documentary</b></div>
-    <div class="search"><span>🔍</span>
-      <input type="search" aria-label="Search projects" placeholder="Search projects, templates, voices..."><kbd>⌘ K</kbd>
-    </div>
-    <button class="icon-btn" type="button" aria-label="Notifications">🔔<span class="dot"></span></button>
-    <button class="icon-btn" type="button" aria-label="Help">?</button>
-    <div class="credits"><span id="creditsLabel">◆ 10,000 credits</span> <button class="plus" type="button" id="creditsPlus" title="নিজের AI চালু করো">+</button></div>
-    <div class="profile">
-      <div class="avatar">M</div>
-      <div><b>Masum Patwary</b><span>Pro Plan</span></div>
-    </div>
-  </header>
-
-  <!-- Main -->
-  <main class="main" id="main">
-    <span class="saved"><i></i>Auto-saved</span>
-    <div class="title-row">
-      <div>
-        <h1 id="projTitle">Midnight in the Mariana Trench</h1>
-        <div class="subtitle" id="projSub">Deep Ocean Documentary • <span id="durLabel">00:24</span> • Draft</div>
-      </div>
-      <div class="title-actions">
-        <button class="btn-ghost" type="button">⇪ Share</button>
-        <button class="btn-ghost" type="button" id="exportBtn">⬇ Export</button>
-      </div>
-    </div>
-
-    <section class="player-card">
-      <div class="player-wrap" id="playerWrap">
-        <canvas id="preview" role="img" aria-label="Video preview" width="1280" height="720"></canvas>
-        <span class="pill left">● PREVIEW</span>
-        <span class="pill right" id="resPill">1280 × 720</span>
-        <button class="big-play" id="bigPlay" type="button" aria-label="Play preview"><span>▶</span></button>
-      </div>
-      <div class="player-bar">
-        <button type="button" id="prevBtn" aria-label="Previous scene">⏮</button>
-        <button type="button" id="playBtn" aria-label="Play or pause">▶</button>
-        <button type="button" id="nextBtn" aria-label="Next scene">⏭</button>
-        <span id="timeLabel">00:00 / 00:24</span>
-        <div class="seek" id="seek"><i id="seekFill"></i><b id="seekKnob"></b></div>
-        <span id="sceneLabel">Scene 1 / 6</span>
-      </div>
-    </section>
-
-    <section class="timeline">
-      <div class="timeline-head"><b>▦ Timeline</b><span id="sceneCount">কোনো scene নেই — script লিখে “Scene বানাও” চাপুন</span></div>
-      <div class="scenes" id="scenes"><div class="empty-note">Script থেকে scene এখানে আসবে 🎬</div></div>
-    </section>
-  </main>
-
-  <!-- Right panel -->
-  <aside class="right">
-    <section class="create-card">
-      <h2>✦ Create New Video <span class="ai">AI</span></h2>
-
-      <div class="field-label">Script <span id="wordCount">0 words</span></div>
-      <textarea id="script" aria-label="Video script" placeholder="এখানে script লিখুন… প্রতিটি বাক্য = একটি scene।"></textarea>
-
-      <div class="field-label">Voice <a href="#" id="voiceChange">Change</a></div>
-      <div class="voice-box">
-        <span class="wave">▂▅▇▅▂▆▇▃</span>
-        <div><b id="voiceName">Deep Narrator</b><span id="voiceMeta">Voice file upload করুন</span></div>
-      </div>
-      <div class="upload" id="uploadBox">
-        <b>⬆ Upload Voice File</b><span>MP3, WAV — voice অনুযায়ী scene-এর সময় হবে</span>
-      </div>
-      <input type="file" id="voiceFile" accept="audio/*" hidden>
-      <audio id="voiceAudio" preload="metadata"></audio>
-
-      <div class="field-label">Visual Style <a href="#">All styles</a></div>
-      <div class="style-grid" id="styleGrid"></div>
-
-      <div class="field-label">Aspect Ratio</div>
-      <div class="ratio-row" id="ratioRow">
-        <button class="ratio-btn active" type="button" data-ratio="16:9">▭ 16:9</button>
-        <button class="ratio-btn" type="button" data-ratio="9:16">▯ 9:16</button>
-        <button class="ratio-btn" type="button" data-ratio="1:1">▢ 1:1</button>
-      </div>
-
-      <section class="api-box" id="api-box" aria-label="Cloudflare API key settings">
-        <div class="api-head"><h3>🔑 নিজের AI চালু করো</h3><span class="state" id="apiState">AI বন্ধ</span></div>
-        <p>Cloudflare-এর ফ্রি credit দিয়ে আসল AI scene ছবি বানাতে আপনার নিজের
-          Account ID আর API Token বসান। Token শুধু এই browser-এ থাকবে,
-          শুধু <b>api.cloudflare.com</b>-এ পাঠানো হবে — আমাদের কাছে যাবে না।</p>
-        <label for="cfAccount">Cloudflare Account ID</label>
-        <input id="cfAccount" type="text" autocomplete="off" spellcheck="false"
-          placeholder="যেমন: 505ea746f75f9fb8e0b95d7277b12d30">
-        <label for="cfToken">API Token</label>
-        <input id="cfToken" type="password" autocomplete="off" spellcheck="false"
-          placeholder="Token এখানে বসান">
-        <div class="api-row">
-          <button class="btn-save" id="apiSave" type="button">💾 Save করো</button>
-          <button class="btn-remove" id="apiRemove" type="button">🗑 Remove</button>
-        </div>
-        <div class="api-status" id="apiStatus" role="status" aria-live="polite"></div>
-      </section>
-
-      <div class="meta-row">
-        <div class="meta-box"><span>Duration</span><b id="metaDur">00:24</b></div>
-        <div class="meta-box"><span>Resolution</span><b id="metaRes">1280×720</b></div>
-      </div>
-
-      <button class="btn-create" id="createBtn" type="button">✦ Create Video →</button>
-      <div class="cost-note" id="costNote">আগে scene বানানো হবে, তারপর video render হবে</div>
-
-      <div class="progress" id="progress">
-        <div class="bar"><i id="progressFill"></i></div>
-        <p id="progressText">তৈরি হচ্ছে…</p>
-      </div>
-
-      <div class="download-box" id="downloadBox">
-        <video id="resultVideo" controls playsinline></video>
-        <a class="btn-download" id="downloadLink" href="#" download="nestmotion-video.webm">⬇ Download Video (WebM)</a>
-      </div>
-
-      <div class="right-actions">
-        <button type="button" id="scenesBtn">🎬 Scene বানাও</button>
-        <button type="button" id="saveBtn">💾 Save Draft</button>
-        <button type="button" id="clearBtn">↺ Advanced</button>
-      </div>
-      <div class="settings-note" id="settings-note"><b>⚙ Settings / নিরাপত্তা:</b>
-        কোনো token এই site-এর code-এ রাখা হয় না। আপনি উপরে token বসালে সেটি শুধু
-        আপনার browser-এর localStorage-এ থাকে এবং শুধু api.cloudflare.com-এ পাঠানো হয়।
-        Token কখনো কারো সাথে share করবেন না।</div>
-      <p class="note">Key না বসালে scene-এর ছবি browser-এর canvas art হবে।
-        Key বসালে Cloudflare Workers AI (Flux) দিয়ে আসল AI ছবি বানানোর চেষ্টা হবে;
-        browser থেকে সরাসরি call CORS-এ আটকালে exact error দেখিয়ে canvas art-এ ফিরে যাবে।</p>
-    </section>
-  </aside>
+  </section>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- ============ APP SHELL ============ -->
+<div id="appView" class="hidden">
+  <div id="overlay" aria-hidden="true"></div>
+  <aside id="sidebar" aria-label="Main navigation">
+    <div class="side-head">
+      <a class="logo" href="#/overview" aria-label="NestMotion Studio">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 30a20 20 0 0 1 36 0" stroke="#8B7CFF" stroke-width="3.4" stroke-linecap="round"/><path d="M12 33a14.5 14.5 0 0 1 24 0" stroke="#5CC8FF" stroke-width="3.4" stroke-linecap="round"/><path d="M18 36a8.5 8.5 0 0 1 12 0" stroke="#F5F6FA" stroke-width="3.2" stroke-linecap="round"/><path d="M21.5 13.5 L33 20 L21.5 26.5 Z" fill="#8B7CFF"/></svg>
+        <span class="word">NestMotion<small>Studio</small></span>
+      </a>
+    </div>
+    <nav aria-label="Studio sections">
+      <button type="button" class="nav-item" data-nav="overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+      <button type="button" class="nav-item" data-nav="create"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create Video</button>
+      <button type="button" class="nav-item" data-nav="projects"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2z"/><path d="M2 7v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/></svg>My Projects</button>
+      <button type="button" class="nav-item" data-nav="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+    </nav>
+    <div class="side-user" id="sideUser"></div>
+  </aside>
 
-<footer class="site-footer">
-  <nav aria-label="Legal">
-    <a href="privacy.html">Privacy Policy</a>
-    <a href="terms.html">Terms of Service</a>
-    <a href="about.html">About</a>
-    <a href="contact.html">Contact</a>
-  </nav>
-  <div>© 2026 NestMotion Studio. Script ও voice আপনার browser-এই process হয়।
-    <a href="#" id="cookieSettings">Cookie settings</a></div>
-</footer>
+  <div id="mainWrap">
+    <header id="topbar">
+      <button type="button" class="icon-btn" id="hamburger" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button type="button" class="icon-btn" id="collapseBtn" aria-label="Toggle sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></button>
+      <h1 id="topbarTitle">Overview</h1>
+      <div class="spacer"></div>
+      <button type="button" class="btn primary" id="topbarCreateBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create Video</button>
+    </header>
 
-<div class="consent" id="consentBanner" role="dialog" aria-live="polite" aria-label="Cookie consent">
-  <h3>🍪 Cookies / কুকি</h3>
-  <p>আমরা শুধু দরকারি localStorage ব্যবহার করি (draft ও এই পছন্দ মনে রাখতে)।
-    আপনি Accept করলে ভবিষ্যতে Google AdSense-এর মতো বিজ্ঞাপন cookie ব্যবহার হতে পারে,
-    যা বিজ্ঞাপন ব্যক্তিগত করতে পারে। Accept না করা পর্যন্ত কোনো tracking/ad cookie চলবে না।
-    বিস্তারিত: <a href="privacy.html">Privacy Policy</a></p>
-  <div class="row">
-    <button class="btn-accept" id="consentAccept" type="button">Accept</button>
-    <button class="btn-decline" id="consentDecline" type="button">Decline</button>
+    <main>
+      <!-- OVERVIEW -->
+      <section class="view" id="view-overview" aria-label="Overview">
+        <div class="page-head"><h2 id="welcomeTitle">Welcome to NestMotion Studio</h2>
+        <p>Turn a script and your voice into a scene-by-scene video with subtitles. <span class="bn">নতুন ভিডিও বানাতে Create Video-তে যান।</span></p></div>
+        <div class="empty" id="overviewEmpty">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+          <strong>No projects yet</strong>
+          Your saved drafts will appear under My Projects. Start your first video now.
+          <div class="quick" style="justify-content:center">
+            <button type="button" class="btn primary" data-goto="create">Create your first video</button>
+            <button type="button" class="btn" data-goto="projects">My Projects</button>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:18px">
+          <div class="card"><h3>How it works</h3><p class="hint">1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Scene বানাও</b> to split it into scenes.<br>4. Preview, adjust subtitles, then render and download a WebM.</p></div>
+          <div class="card"><h3>Honest note</h3><p class="hint">Everything runs in your browser on this device. Drafts and settings are saved only in this browser, and rendering happens in real time — a 60-second video takes about 60 seconds to render. <span class="bn">সব কাজ এই browser-এই হয়।</span></p></div>
+        </div>
+      </section>
+
+      <!-- CREATE -->
+      <section class="view" id="view-create" aria-label="Create video">
+        <div class="page-head"><h2>Create Video</h2><p>Script, voice, scenes, subtitles — then render. <span class="bn">ধাপে ধাপে ভিডিও বানান।</span></p></div>
+        <div class="workspace">
+          <div class="stack">
+            <div class="card">
+              <label class="fl" for="projectTitle">Project title</label>
+              <input type="text" id="projectTitle" placeholder="e.g. My first NestMotion video" autocomplete="off">
+              <label class="fl" id="aspectLabel">Aspect ratio <span class="bn">(ভিডিওর আকার)</span></label>
+              <div class="seg" role="group" aria-labelledby="aspectLabel" id="aspectSeg">
+                <button type="button" data-aspect="16:9" aria-pressed="true">16:9 Wide</button>
+                <button type="button" data-aspect="9:16" aria-pressed="false">9:16 Vertical</button>
+                <button type="button" data-aspect="1:1" aria-pressed="false">1:1 Square</button>
+              </div>
+              <label class="fl" id="resLabel">Resolution</label>
+              <div class="seg" role="group" aria-labelledby="resLabel" id="resSeg">
+                <button type="button" data-res="720" aria-pressed="true">720p</button>
+                <button type="button" data-res="1080" aria-pressed="false">1080p</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <label class="fl" for="scriptInput">Script <span class="bn">(আপনার লেখা)</span></label>
+              <textarea id="scriptInput" placeholder="Write your script here. Each sentence becomes one scene. Example: Welcome to my channel. Today we will learn something new. Let us begin!"></textarea>
+              <div class="script-meta">
+                <span id="scriptCount">0 characters · 0 words</span>
+                <button type="button" class="btn ghost" id="clearScriptBtn">Clear</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Voice <span class="bn">(আপনার voice, optional)</span></h3>
+              <p class="hint" style="margin-bottom:13px">Upload an MP3 or WAV. Scene timing will follow the voice length, and the voice is mixed into the rendered video.</p>
+              <button type="button" class="drop" id="voiceDrop" aria-label="Upload voice file, MP3 or WAV">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                <strong style="color:var(--text)">Drop your voice file here, or click to choose</strong><br>
+                <span class="small">MP3 or WAV · stays on this device</span>
+              </button>
+              <input type="file" id="voiceInput" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" class="hidden" aria-label="Voice file">
+              <div id="voiceFileWrap" class="hidden" style="margin-top:13px">
+                <div class="file-row">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5CC8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                  <div class="fi"><b id="voiceName"></b><span id="voiceMeta"></span></div>
+                  <button type="button" class="btn danger" id="voiceRemoveBtn">Remove</button>
+                </div>
+              </div>
+              <div class="msg err" id="voiceError" role="alert"></div>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+                <h3 style="margin:0">Scenes <span class="bn">(scene গুলো)</span></h3>
+                <button type="button" class="btn primary" id="makeScenesBtn">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+                  Scene বানাও
+                </button>
+              </div>
+              <p class="hint" style="margin:8px 0 14px">Splits your script by sentences. Click a scene to preview it. <span class="bn">বাক্য অনুযায়ী scene ভাগ হবে।</span></p>
+              <div class="empty" id="scenesEmpty">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M7 4v5M17 4v5"/></svg>
+                <strong>No scenes yet</strong>Write a script above, then press Scene বানাও.
+              </div>
+              <div class="scene-grid hidden" id="sceneGrid"></div>
+              <div class="msg" id="sceneMsg" role="status"></div>
+            </div>
+
+            <div class="card">
+              <h3>Subtitle settings <span class="bn">(subtitle-এর style)</span></h3>
+              <p class="hint">These apply live to the preview subtitle.</p>
+              <div class="ctl-row">
+                <label for="subOn">Subtitles on/off</label>
+                <span class="switch"><input type="checkbox" id="subOn" checked><span class="track"></span></span>
+              </div>
+              <div class="ctl-row">
+                <label for="subSize">Subtitle size</label>
+                <input type="range" id="subSize" min="14" max="40" step="1" value="22">
+                <span class="small muted" id="subSizeVal">22px</span>
+              </div>
+              <div class="ctl-row">
+                <label for="subColor">Subtitle colour</label>
+                <input type="color" id="subColor" value="#ffffff">
+                <span class="small muted" id="subColorVal">#FFFFFF</span>
+              </div>
+              <div class="ctl-row">
+                <label for="subBg">Background opacity</label>
+                <input type="range" id="subBg" min="0" max="100" step="5" value="55">
+                <span class="small muted" id="subBgVal">55%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <h3>Preview <span class="bn">(দেখে নিন)</span></h3>
+              <p class="hint" style="margin-bottom:14px" id="previewMeta">16:9 · 720p</p>
+              <div class="preview-box" id="previewBox">
+                <canvas id="previewCanvas" width="960" height="540" aria-label="Video preview canvas"></canvas>
+                <div class="preview-empty" id="previewEmpty"><div><strong>Your preview will appear here</strong>Make scenes from your script to see them play.</div></div>
+                <div id="subtitleOverlay" class="hidden"></div>
+              </div>
+              <div class="preview-bar">
+                <button type="button" class="btn" id="playBtn" disabled aria-label="Play or pause preview">
+                  <svg id="playIcon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+                  <span id="playLabel">Play</span>
+                </button>
+                <div class="progress" role="progressbar" aria-label="Preview progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="previewProgress"><div id="previewProgressFill"></div></div>
+                <span class="small muted" id="previewTime">0:00 / 0:00</span>
+              </div>
+              <div class="render-row">
+                <button type="button" class="btn primary" id="renderBtn" disabled>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+                  Render video
+                </button>
+                <button type="button" class="btn" id="saveDraftBtn">Save draft</button>
+                <a class="btn" id="downloadLink" href="#" download="nestmotion-video.webm">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                  Download WebM
+                </a>
+              </div>
+              <div id="renderProgressWrap" class="hidden">
+                <div class="progress" role="progressbar" aria-label="Render progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="renderProgress"><div id="renderProgressFill"></div></div>
+                <p class="small muted" id="renderStatus" style="margin-top:8px">Rendering…</p>
+              </div>
+              <div class="msg" id="renderMsg" role="status"></div>
+              <p class="hint" style="margin-top:13px">Rendering is real-time in your browser and produces a WebM file, with your voice mixed in if uploaded. Keep this tab open while it renders.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section class="view" id="view-projects" aria-label="My projects">
+        <div class="page-head"><h2>My Projects</h2><p>Drafts saved in this browser. <span class="bn">এই browser-এ save করা draft।</span></p></div>
+        <label class="fl" for="projectSearch">Search drafts</label>
+        <input type="search" id="projectSearch" placeholder="Search by title…" autocomplete="off">
+        <div class="empty" id="projectsEmpty" style="margin-top:18px">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h4l2 3h10a2 2 0 0 1 2 2z"/><path d="M2 7v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7"/></svg>
+          <strong id="projectsEmptyTitle">No saved drafts yet</strong>
+          <span id="projectsEmptyText">Create a video and press Save draft — it will be listed here.</span>
+          <div class="quick" style="justify-content:center"><button type="button" class="btn primary" data-goto="create">Create Video</button></div>
+        </div>
+        <div class="proj-list" id="projectList"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings" aria-label="Settings">
+        <div class="page-head"><h2>Settings</h2><p>Your account and optional AI scene images. <span class="bn">account আর AI ছবির setting।</span></p></div>
+        <div class="grid2">
+          <div class="card" id="accountCard"></div>
+          <div class="card">
+            <h3>Cloudflare AI scene images <span class="bn">(optional)</span></h3>
+            <p class="hint">Add your own Cloudflare Account ID and API token and Scene বানাও will try to generate an AI image for each scene (flux-1-schnell). If that fails, the exact error is shown and colourful scene art is used instead. Keys are saved only in this browser — never sent anywhere except Cloudflare when you make scenes.</p>
+            <label class="fl" for="cfAccount">Cloudflare Account ID</label>
+            <input type="text" id="cfAccount" placeholder="Your Cloudflare Account ID" autocomplete="off">
+            <label class="fl" for="cfToken">Cloudflare API token</label>
+            <input type="password" id="cfToken" placeholder="Your API token" autocomplete="off">
+            <p class="small muted" id="cfSavedNote" style="margin-top:10px"></p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+              <button type="button" class="btn primary" id="cfSaveBtn">Save in this browser</button>
+              <button type="button" class="btn danger" id="cfRemoveBtn">Remove</button>
+            </div>
+            <div class="msg" id="cfMsg" role="status"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>© <span id="yearNow"></span> NestMotion Studio</span>
+      <nav aria-label="Footer">
+        <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+        <button type="button" class="linklike" id="cookieReopenBtn">Cookie settings</button>
+      </nav>
+    </footer>
   </div>
 </div>
 
+<footer class="site-footer" id="authFooter">
+  <span>© <span class="yearNow"></span> NestMotion Studio</span>
+  <nav aria-label="Footer">
+    <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+    <button type="button" class="linklike cookieReopen">Cookie settings</button>
+  </nav>
+</footer>
+
+<div id="cookieBanner" role="dialog" aria-label="Cookie consent">
+  <p>We use a small amount of browser storage to remember your drafts, settings and this choice. Nothing is sold or shared. See our <a href="privacy.html">Privacy</a> page.</p>
+  <div class="row">
+    <button type="button" class="btn" id="cookieDeclineBtn">Decline</button>
+    <button type="button" class="btn primary" id="cookieAcceptBtn">Accept</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 "use strict";
-/* ================= NestMotion Studio — sample engine =================
-   Flow: script -> scenes (one per sentence) -> canvas scene art ->
-   preview timed to voice -> render WebM (canvas.captureStream +
-   MediaRecorder, voice mixed via WebAudio).
-   Optional: user's own Cloudflare Workers AI key (localStorage only,
-   sent only to api.cloudflare.com) generates Flux scene images.
-   Direct browser calls may hit CORS -> exact error shown, canvas fallback. */
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmtTime(sec){sec=Math.max(0,Math.round(sec||0));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
+function fmtSize(b){if(b<1024)return b+" B";if(b<1048576)return (b/1024).toFixed(1)+" KB";return (b/1048576).toFixed(2)+" MB"}
+var toastTimer=null;
+function toast(t){var el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},3200)}
+function showMsg(id,text,kind){var el=$(id);if(!text){el.className="msg";el.textContent="";return}el.className="msg show "+(kind||"");el.textContent=text}
 
-const $ = id => document.getElementById(id);
-const preview = $("preview"), pctx = preview.getContext("2d");
-const audio = $("voiceAudio");
+var state={user:null,guest:false,view:"overview",aspect:"16:9",res:720,scenes:[],selected:0,
+  voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false};
 
-const STYLES = {
-  cinematic:{label:"Cinematic", sky:["#0a2a4a","#06182e","#020a14"], glow:"#39d5f0", accent:"#f2c14e", motif:"rays"},
-  mystery:  {label:"Mystery",   sky:["#12241c","#0a1712","#030806"], glow:"#2ee6a8", accent:"#cfe8d8", motif:"fog"},
-  news:     {label:"News",      sky:["#3a0d14","#20060c","#0d0205"], glow:"#ff4d5e", accent:"#ffffff", motif:"bars"},
-  kids:     {label:"Kids",      sky:["#1b5fa8","#2a9fd8","#7fd4f2"], glow:"#ffd93d", accent:"#ff8fab", motif:"bubbles"}
-};
-const RATIOS = {"16:9":[1280,720],"9:16":[720,1280],"1:1":[960,960]};
-
-let styleKey = "cinematic", ratioKey = "16:9";
-let scenes = [];            // {text, start, end}
-let playing = false, playStart = 0, playOffset = 0, rafId = null;
-let voiceURL = null, rendering = false;
-
-const DEFAULT_SCRIPT =
-"আপনি কি জানেন, পৃথিবীর সবচেয়ে গভীর জায়গার নাম মারিয়ানা ট্রেঞ্চ। " +
-"প্রশান্ত মহাসাগরের নিচে লুকিয়ে আছে এই বিশাল খাদ, যার গভীরতা প্রায় এগারো কিলোমিটার। " +
-"এভারেস্ট পাহাড়কে এখানে ডুবিয়ে দিলেও তার চূড়া পানির নিচেই থেকে যাবে। " +
-"সেখানে সূর্যের আলো পৌঁছায় না, চারদিকে শুধু অন্ধকার আর প্রচণ্ড চাপ। " +
-"তবু সেখানে অদ্ভুত সব প্রাণী বেঁচে আছে, যাদের শরীর নিজেই আলো তৈরি করে। " +
-"আজও মারিয়ানা ট্রেঞ্চের বেশিরভাগ রহস্য অজানাই রয়ে গেছে।";
-$("script").value = DEFAULT_SCRIPT;
-
-/* ---------- helpers ---------- */
-const fmt = s => { s = Math.max(0, Math.round(s||0));
-  return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); };
-function seededRand(seed){ let x = seed*2654435761 % 4294967296;
-  return () => { x = (x*1664525 + 1013904223) % 4294967296; return x/4294967296; }; }
-function totalDuration(){
-  if (audio.duration && isFinite(audio.duration)) return audio.duration;
-  return Math.max(6, scenes.length * 4);           // 4s per scene without voice
+/* ---------- Routing ---------- */
+var VIEWS=["overview","create","projects","settings"];
+var TITLES={overview:"Overview",create:"Create Video",projects:"My Projects",settings:"Settings"};
+function go(view){location.hash="#/"+view}
+function applyRoute(){
+  var h=(location.hash||"").replace(/^#\/?/,"");
+  if(h==="auth"||h===""){showAuth();return}
+  if(VIEWS.indexOf(h)<0)h="overview";
+  showApp(h);
 }
-function splitScript(text){
-  return text.replace(/\s+/g," ").trim()
-    .split(/(?<=[।.!?])\s+/)
-    .map(s => s.trim()).filter(s => s.length > 1);
+function showAuth(){$("authView").classList.remove("hidden");$("authFooter").classList.remove("hidden");$("appView").classList.add("hidden");stopPlayback()}
+function showApp(view){
+  state.view=view;
+  $("authView").classList.add("hidden");$("authFooter").classList.add("hidden");$("appView").classList.remove("hidden");
+  VIEWS.forEach(function(v){$("view-"+v).classList.toggle("active",v===view)});
+  document.querySelectorAll("[data-nav]").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-nav")===view)});
+  $("topbarTitle").textContent=TITLES[view];
+  document.body.classList.remove("drawer-open");
+  if(view==="projects")renderProjects();
+  if(view==="settings")renderSettings();
+  if(view==="create")drawPreview();
+  window.scrollTo(0,0);
 }
+window.addEventListener("hashchange",applyRoute);
+document.querySelectorAll("[data-nav]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-nav"))})});
+document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-goto"))})});
+$("topbarCreateBtn").addEventListener("click",function(){go("create")});
+$("collapseBtn").addEventListener("click",function(){document.body.classList.toggle("sidebar-collapsed")});
+$("hamburger").addEventListener("click",function(){document.body.classList.add("drawer-open")});
+$("overlay").addEventListener("click",function(){document.body.classList.remove("drawer-open")});
 
-/* ---------- scene art (canvas, no external images) ---------- */
-function drawSceneArt(ctx, w, h, index, style, zoom){
-  const st = STYLES[style], rnd = seededRand(index*97 + style.length*13 + 7);
-  const g = ctx.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,st.sky[0]); g.addColorStop(.55,st.sky[1]); g.addColorStop(1,st.sky[2]);
-  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
-
-  ctx.save();
-  ctx.translate(w/2,h/2); ctx.scale(zoom,zoom); ctx.translate(-w/2,-h/2);
-
-  // distant glow orb
-  const ox = w*(.25+rnd()*.5), oy = h*(.2+rnd()*.3), orad = Math.max(w,h)*(.28+rnd()*.2);
-  const og = ctx.createRadialGradient(ox,oy,0,ox,oy,orad);
-  og.addColorStop(0, st.glow+"55"); og.addColorStop(1, st.glow+"00");
-  ctx.fillStyle = og; ctx.fillRect(0,0,w,h);
-
-  if (st.motif === "rays"){                        // light rays from surface
-    ctx.globalAlpha = .16; ctx.fillStyle = "#bfefff";
-    for (let i=0;i<6;i++){ const x = w*(.12+i*.15+rnd()*.05);
-      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+w*.05,0);
-      ctx.lineTo(x-w*.10,h); ctx.lineTo(x-w*.20,h); ctx.closePath(); ctx.fill(); }
-    ctx.globalAlpha = 1;
-  }
-  if (st.motif === "fog"){
-    for (let i=0;i<7;i++){ const y = h*(.35+rnd()*.6);
-      const fg = ctx.createLinearGradient(0,y-40,0,y+40);
-      fg.addColorStop(0,"rgba(200,240,220,0)"); fg.addColorStop(.5,"rgba(200,240,220,.14)");
-      fg.addColorStop(1,"rgba(200,240,220,0)"); ctx.fillStyle = fg; ctx.fillRect(0,y-40,w,80); }
-  }
-  if (st.motif === "bars"){                        // news lower-third bars
-    ctx.fillStyle = "rgba(255,77,94,.85)"; ctx.fillRect(0,h*.78,w*.62,h*.055);
-    ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.fillRect(0,h*.845,w*.45,h*.035);
-    ctx.fillStyle = "rgba(255,255,255,.10)";
-    for (let i=0;i<5;i++) ctx.fillRect(w*(.55+i*.09),0,w*.035,h);
-  }
-  if (st.motif === "bubbles"){
-    for (let i=0;i<26;i++){ const r = 4+rnd()*26;
-      ctx.beginPath(); ctx.arc(rnd()*w, rnd()*h, r, 0, 7);
-      ctx.fillStyle = `hsla(${rnd()*360},90%,75%,.35)`; ctx.fill(); }
-  }
-  // silhouetted terrain / trench walls
-  ctx.fillStyle = "rgba(0,0,0,.55)";
-  for (const side of [0,1]){
-    ctx.beginPath(); const baseX = side ? w : 0, dir = side ? -1 : 1;
-    ctx.moveTo(baseX,0);
-    for (let y=0;y<=h;y+=h/8) ctx.lineTo(baseX + dir*w*(.05+rnd()*.20), y);
-    ctx.lineTo(baseX,h); ctx.closePath(); ctx.fill();
-  }
-  ctx.beginPath(); ctx.moveTo(0,h);
-  for (let x=0;x<=w;x+=w/10) ctx.lineTo(x, h*(.88+rnd()*.10));
-  ctx.lineTo(w,h); ctx.closePath();
-  ctx.fillStyle = "rgba(0,0,0,.65)"; ctx.fill();
-
-  // glowing particles
-  for (let i=0;i<70;i++){
-    const r = .8+rnd()*2.6;
-    ctx.beginPath(); ctx.arc(rnd()*w, rnd()*h, r, 0, 7);
-    ctx.fillStyle = (rnd()>.75 ? st.accent : st.glow) + "cc";
-    ctx.shadowColor = st.glow; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
-  }
-  ctx.restore();
-
-  // vignette
-  const vg = ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);
-  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.55)");
-  ctx.fillStyle = vg; ctx.fillRect(0,0,w,h);
-}
-
-function drawCoverImage(ctx, w, h, img, zoom){
-  const scale = Math.max(w/img.naturalWidth, h/img.naturalHeight) * (zoom||1);
-  const dw = img.naturalWidth*scale, dh = img.naturalHeight*scale;
-  ctx.fillStyle = "#000"; ctx.fillRect(0,0,w,h);
-  ctx.drawImage(img, (w-dw)/2, (h-dh)/2, dw, dh);
-  const vg = ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.4,w/2,h/2,Math.max(w,h)*.78);
-  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.45)");
-  ctx.fillStyle = vg; ctx.fillRect(0,0,w,h);
-}
-
-function wrapText(ctx, text, maxW){
-  const words = text.split(/\s+/), lines = []; let line = "";
-  for (const word of words){
-    const test = line ? line+" "+word : word;
-    if (ctx.measureText(test).width > maxW && line){ lines.push(line); line = word; }
-    else line = test;
-  }
-  if (line) lines.push(line);
-  return lines.slice(0,3);
-}
-
-function drawFrame(ctx, w, h, t){
-  const dur = totalDuration();
-  let idx = scenes.findIndex(s => t >= s.start && t < s.end);
-  if (idx < 0) idx = Math.max(0, scenes.length-1);
-  const sc = scenes[idx];
-  const local = sc ? Math.min(1, Math.max(0,(t-sc.start)/Math.max(.01,sc.end-sc.start))) : 0;
-  const zoom = 1.02 + local*0.10;                  // Ken Burns
-  if (sc && sc.img && sc.img.complete && sc.img.naturalWidth){
-    drawCoverImage(ctx, w, h, sc.img, zoom);
-  } else {
-    drawSceneArt(ctx, w, h, idx, styleKey, zoom);
-  }
-
-  // brand mark (bottom-right, clear of the PREVIEW badge top-left)
-  ctx.font = `700 ${Math.round(h*.024)}px sans-serif`;
-  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.textAlign = "right";
-  ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 5;
-  ctx.fillText("◆ NestMotion Studio", w*.985, h-12);
-  ctx.shadowBlur = 0; ctx.textAlign = "left";
-
-  // subtitle
-  if (sc){
-    const fs = Math.round(h*.045);
-    ctx.font = `700 ${fs}px "Noto Sans Bengali",sans-serif`;
-    const lines = wrapText(ctx, sc.text, w*.86);
-    const lh = fs*1.35, boxH = lines.length*lh + fs*.7;
-    ctx.fillStyle = "rgba(0,0,0,.55)";
-    const bw = w*.92, bx = (w-bw)/2, by = h-boxH-h*.045;
-    ctx.beginPath(); ctx.roundRect(bx,by,bw,boxH,14); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center";
-    ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 6;
-    lines.forEach((ln,i)=> ctx.fillText(ln, w/2, by+fs*1.05+i*lh));
-    ctx.shadowBlur = 0;
-  }
-  // progress line
-  ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(0,h-5,w,5);
-  const pg = ctx.createLinearGradient(0,0,w,0);
-  pg.addColorStop(0,"#2ee6a8"); pg.addColorStop(1,"#f2c14e");
-  ctx.fillStyle = pg; ctx.fillRect(0,h-5,w*Math.min(1,t/Math.max(.01,dur)),5);
-  return idx;
-}
-
-/* ---------- scenes ---------- */
-function buildScenes(){
-  const parts = splitScript($("script").value);
-  if (!parts.length){ alert("আগে script লিখুন।"); return false; }
-  const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : parts.length*4;
-  const weights = parts.map(p => Math.max(8, p.length));
-  const sum = weights.reduce((a,b)=>a+b,0);
-  let t = 0;
-  const old = scenes;
-  scenes = parts.map((text,i)=>{
-    const len = dur * weights[i]/sum;
-    const keep = old.find(o => o.text === text && o.img);
-    const sc = {text, start:t, end:t+len, img: keep ? keep.img : null};
-    t += len; return sc;
+/* ---------- Firebase Auth (real, redirect) ---------- */
+var firebaseConfig={apiKey:"AIzaSyAWtKQ0cODAZ6vLWkkTguxLOos-JeAgh2o",authDomain:"nestmotion-studio.web.app",projectId:"nestmotion-studio",storageBucket:"nestmotion-studio.firebasestorage.app",messagingSenderId:"283766593560",appId:"1:283766593560:web:93e1e0c54a7c7dc7c50b6d"};
+var auth=null;
+try{
+  if(window.firebase){firebase.initializeApp(firebaseConfig);auth=firebase.auth()}
+}catch(e){showMsg("authError","Sign-in could not start: "+e.message,"err")}
+if(auth){
+  auth.getRedirectResult().then(function(result){
+    if(result&&result.user){state.user=result.user;renderUser();go("overview")}
+  }).catch(function(e){showMsg("authError","Google sign-in failed: "+(e&&e.message?e.message:e),"err")});
+  auth.onAuthStateChanged(function(user){
+    var wasSignedIn=!!state.user;
+    state.user=user||null;
+    renderUser();
+    if(user&&!wasSignedIn){
+      var h=(location.hash||"").replace(/^#\/?/,"");
+      if(h===""||h==="auth")go("overview");
+    }
   });
-  renderSceneCards(); updateMeta(); drawFrame(pctx, preview.width, preview.height, 0);
-  markActiveScene(0);
-  $("timeLabel").textContent = "00:00 / " + fmt(dur);
-  $("seekFill").style.width = "0%"; $("seekKnob").style.left = "0%";
-  $("sceneCount").textContent = scenes.length + "টা scene তৈরি • মোট " + fmt(dur);
-  $("projCount").textContent = "1";
-  return true;
 }
+$("googleSignInBtn").addEventListener("click",function(){
+  showMsg("authError","");
+  if(!auth){showMsg("authError","Sign-in is unavailable right now (Firebase did not load). You can still continue without an account.","err");return}
+  var provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithRedirect(provider).catch(function(e){showMsg("authError","Google sign-in failed: "+(e&&e.message?e.message:e),"err")});
+});
+$("continueWithoutBtn").addEventListener("click",function(){state.guest=true;renderUser();go("overview")});
+function signOut(){
+  function done(){state.user=null;state.guest=false;renderUser();go("auth")}
+  if(auth&&state.user){auth.signOut().then(done).catch(done)}else done();
+}
+function renderUser(){
+  var u=state.user,side=$("sideUser");
+  if(u){
+    var name=u.displayName||"NestMotion user",email=u.email||"";
+    var photo=u.photoURL?'<img src="'+esc(u.photoURL)+'" alt="" referrerpolicy="no-referrer">':'<img alt="" src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 40 40\'%3E%3Crect width=\'40\' height=\'40\' fill=\'%23171E2B\'/%3E%3Ccircle cx=\'20\' cy=\'15\' r=\'7\' fill=\'%238B7CFF\'/%3E%3Cpath d=\'M6 38a14 14 0 0 1 28 0z\' fill=\'%235CC8FF\'/%3E%3C/svg%3E">';
+    side.innerHTML='<div class="user-row">'+photo+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div><button type="button" class="btn" id="sideSignOutBtn">Sign out</button>';
+    $("welcomeTitle").textContent="Welcome back, "+name.split(" ")[0];
+  }else{
+    side.innerHTML='<p class="small muted">You are using the studio without an account. Drafts stay in this browser.</p><button type="button" class="btn primary" id="sideSignInBtn">Sign in with Google</button>';
+    $("welcomeTitle").textContent="Welcome to NestMotion Studio";
+  }
+  var so=$("sideSignOutBtn");if(so)so.addEventListener("click",signOut);
+  var si=$("sideSignInBtn");if(si)si.addEventListener("click",function(){go("auth")});
+  renderSettings();
+}
+
+/* ---------- Create: title / aspect / resolution ---------- */
+function dimsFor(aspect,res){
+  if(aspect==="9:16")return res===1080?{w:1080,h:1920}:{w:720,h:1280};
+  if(aspect==="1:1")return res===1080?{w:1080,h:1080}:{w:720,h:720};
+  return res===1080?{w:1920,h:1080}:{w:1280,h:720};
+}
+$("aspectSeg").addEventListener("click",function(e){
+  var b=e.target.closest("[data-aspect]");if(!b)return;
+  state.aspect=b.getAttribute("data-aspect");
+  this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  sizePreview();drawPreview();
+});
+$("resSeg").addEventListener("click",function(e){
+  var b=e.target.closest("[data-res]");if(!b)return;
+  state.res=parseInt(b.getAttribute("data-res"),10);
+  this.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  sizePreview();drawPreview();
+});
+function sizePreview(){
+  var d=dimsFor(state.aspect,720),cv=$("previewCanvas");
+  cv.width=d.w;cv.height=d.h;
+  $("previewBox").style.maxWidth=state.aspect==="9:16"?"340px":(state.aspect==="1:1"?"460px":"100%");
+  $("previewMeta").textContent=state.aspect+" · "+state.res+"p · renders at "+dimsFor(state.aspect,state.res).w+"×"+dimsFor(state.aspect,state.res).h;
+}
+
+/* ---------- Script ---------- */
+function updateScriptCount(){
+  var t=$("scriptInput").value;
+  var words=t.trim()?t.trim().split(/\s+/).length:0;
+  $("scriptCount").textContent=t.length+" characters · "+words+" words";
+}
+$("scriptInput").addEventListener("input",updateScriptCount);
+$("clearScriptBtn").addEventListener("click",function(){$("scriptInput").value="";updateScriptCount();$("scriptInput").focus()});
+
+/* ---------- Voice upload ---------- */
+var drop=$("voiceDrop"),voiceInput=$("voiceInput");
+drop.addEventListener("click",function(){voiceInput.click()});
+["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")})});
+drop.addEventListener("drop",function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)setVoice(f)});
+voiceInput.addEventListener("change",function(){if(this.files&&this.files[0])setVoice(this.files[0]);this.value=""});
+function setVoice(file){
+  showMsg("voiceError","");
+  var okType=/\.(mp3|wav)$/i.test(file.name)||/^audio\/(mpeg|wav|x-wav|wave)$/.test(file.type||"");
+  if(!okType){showMsg("voiceError","That file is not an MP3 or WAV. Please choose an MP3 or WAV voice file.","err");return}
+  clearVoice();
+  state.voiceFile=file;state.voiceUrl=URL.createObjectURL(file);state.voiceDuration=0;
+  $("voiceName").textContent=file.name;
+  $("voiceMeta").textContent=fmtSize(file.size)+" · reading duration…";
+  $("voiceFileWrap").classList.remove("hidden");
+  var a=new Audio();a.preload="metadata";
+  a.onloadedmetadata=function(){
+    state.voiceDuration=isFinite(a.duration)?a.duration:0;
+    $("voiceMeta").textContent=fmtSize(file.size)+" · "+fmtTime(state.voiceDuration)+" long";
+    if(state.scenes.length)retimeScenes();
+  };
+  a.onerror=function(){$("voiceMeta").textContent=fmtSize(file.size)+" · duration could not be read"};
+  a.src=state.voiceUrl;
+}
+function clearVoice(){
+  if(state.voiceUrl)URL.revokeObjectURL(state.voiceUrl);
+  state.voiceFile=null;state.voiceUrl=null;state.voiceDuration=0;
+  $("voiceFileWrap").classList.add("hidden");
+}
+$("voiceRemoveBtn").addEventListener("click",function(){clearVoice();if(state.scenes.length)retimeScenes();toast("Voice removed")});
+
+/* ---------- Scenes ---------- */
+function splitSentences(text){
+  var parts=text.replace(/\s+/g," ").match(/[^.!?।…]+[.!?।…]*/g)||[];
+  return parts.map(function(s){return s.trim()}).filter(function(s){return s.length>0});
+}
+function retimeScenes(){
+  var totalChars=state.scenes.reduce(function(n,s){return n+s.text.length},0)||1;
+  state.scenes.forEach(function(s){
+    s.duration=state.voiceDuration>0?Math.max(1.2,state.voiceDuration*s.text.length/totalChars):4;
+  });
+  renderSceneCards();updatePreviewBar(0);drawPreview();
+}
+$("makeScenesBtn").addEventListener("click",function(){
+  var text=$("scriptInput").value.trim();
+  showMsg("sceneMsg","");
+  if(!text){showMsg("sceneMsg","Write your script first, then press Scene বানাও. (আগে script লিখুন।)","warn");$("scriptInput").focus();return}
+  var sentences=splitSentences(text);
+  if(!sentences.length){showMsg("sceneMsg","No sentences found in the script. Add a full stop between sentences.","warn");return}
+  stopPlayback();
+  state.scenes=sentences.map(function(t){return{text:t,duration:4,image:null,imgEl:null}});
+  state.selected=0;state.playOffset=0;
+  retimeScenes();
+  toast(sentences.length+" scene"+(sentences.length===1?"":"s")+" ready");
+  maybeGenerateAiImages();
+});
+function totalDuration(){return state.scenes.reduce(function(n,s){return n+s.duration},0)}
 function renderSceneCards(){
-  const box = $("scenes"); box.innerHTML = "";
-  scenes.forEach((sc,i)=>{
-    const card = document.createElement("div");
-    card.className = "scene-card" + (i===0 ? " active" : "");
-    const c = document.createElement("canvas"); c.width = 320; c.height = 180;
-    if (sc.img && sc.img.complete && sc.img.naturalWidth)
-      drawCoverImage(c.getContext("2d"), 320, 180, sc.img, 1.02);
-    else
-      drawSceneArt(c.getContext("2d"), 320, 180, i, styleKey, 1.05);
-    const meta = document.createElement("div"); meta.className = "meta"; meta.title = sc.text;
-    meta.innerHTML = "<b>" + fmt(sc.start) + "</b> · Scene " + (i+1) + " — ";
-    meta.appendChild(document.createTextNode(sc.text));
-    card.append(c, meta);
-    card.onclick = () => { seekTo(sc.start + .01); };
-    box.appendChild(card);
+  var grid=$("sceneGrid"),empty=$("scenesEmpty");
+  var has=state.scenes.length>0;
+  grid.classList.toggle("hidden",!has);empty.classList.toggle("hidden",has);
+  $("previewEmpty").classList.toggle("hidden",has);
+  $("playBtn").disabled=!has;$("renderBtn").disabled=!has||state.rendering;
+  grid.innerHTML=state.scenes.map(function(s,i){
+    return '<button type="button" class="scene-card'+(i===state.selected?" selected":"")+'" data-scene="'+i+'" aria-label="Preview scene '+(i+1)+'">'
+      +(s.image?'<img class="sc-img" src="'+s.image+'" alt="">':"")
+      +'<span class="sc-top"><span class="scene-num">Scene '+(i+1)+'</span><span class="scene-dur">'+s.duration.toFixed(1)+'s</span></span>'
+      +'<p>'+esc(s.text)+'</p></button>';
+  }).join("");
+  grid.querySelectorAll("[data-scene]").forEach(function(b){
+    b.addEventListener("click",function(){
+      stopPlayback();state.selected=parseInt(b.getAttribute("data-scene"),10);
+      state.playOffset=state.scenes.slice(0,state.selected).reduce(function(n,s){return n+s.duration},0);
+      renderSceneCards();drawPreview();updatePreviewBar(state.playOffset);
+    });
   });
 }
-function markActiveScene(idx){
-  [...$("scenes").children].forEach((el,i)=> el.classList.toggle("active", i===idx));
-  $("sceneLabel").textContent = "Scene " + (scenes.length?idx+1:0) + " / " + scenes.length;
-}
 
-/* ---------- playback ---------- */
-function currentTime(){
-  if (audio.src && audio.duration) return audio.currentTime;
-  return playing ? playOffset + (performance.now()-playStart)/1000 : playOffset;
-}
-function tick(){
-  const t = currentTime(), dur = totalDuration();
-  const idx = drawFrame(pctx, preview.width, preview.height, Math.min(t,dur));
-  markActiveScene(idx);
-  $("timeLabel").textContent = fmt(t) + " / " + fmt(dur);
-  const pct = Math.min(100, t/Math.max(.01,dur)*100);
-  $("seekFill").style.width = pct+"%"; $("seekKnob").style.left = pct+"%";
-  if (playing && t < dur) rafId = requestAnimationFrame(tick);
-  else if (t >= dur) stopPlayback(true);
-}
-function startPlayback(){
-  if (!scenes.length && !buildScenes()) return;
-  if (currentTime() >= totalDuration()-.05) seekTo(0);
-  playing = true; playStart = performance.now(); playOffset = currentTime();
-  if (audio.src) audio.play().catch(()=>{});
-  $("playBtn").textContent = "⏸"; $("bigPlay").classList.add("hidden");
-  cancelAnimationFrame(rafId); tick();
-}
-function stopPlayback(ended){
-  playing = false; playOffset = ended ? totalDuration() : currentTime();
-  if (audio.src) audio.pause();
-  $("playBtn").textContent = "▶"; $("bigPlay").classList.remove("hidden");
-  cancelAnimationFrame(rafId);
-}
-function seekTo(t){
-  playOffset = Math.max(0, Math.min(t, totalDuration()));
-  playStart = performance.now();
-  if (audio.src && audio.duration) audio.currentTime = playOffset;
-  tick();
-}
-$("playBtn").onclick = () => playing ? stopPlayback() : startPlayback();
-$("bigPlay").onclick = startPlayback;
-$("prevBtn").onclick = () => { const t=currentTime();
-  const prev=[...scenes].reverse().find(s=>s.start<t-1.2); seekTo(prev?prev.start:0); };
-$("nextBtn").onclick = () => { const t=currentTime();
-  const next=scenes.find(s=>s.start>t+.2); if(next) seekTo(next.start+.01); };
-$("seek").onclick = e => { const r=e.currentTarget.getBoundingClientRect();
-  seekTo((e.clientX-r.left)/r.width * totalDuration()); };
-
-/* ---------- inputs ---------- */
-function updateWordCount(){
-  const n = $("script").value.trim().split(/\s+/).filter(Boolean).length;
-  $("wordCount").textContent = n + " words";
-}
-$("script").addEventListener("input", updateWordCount);
-
-$("uploadBox").onclick = $("voiceChange").onclick = e => { e.preventDefault(); $("voiceFile").click(); };
-$("voiceFile").onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
-  if (voiceURL) URL.revokeObjectURL(voiceURL);
-  voiceURL = URL.createObjectURL(f); audio.src = voiceURL;
-  $("voiceName").textContent = f.name;
-  $("voiceMeta").textContent = "লোড হচ্ছে…";
-  audio.onloadedmetadata = () => {
-    $("voiceMeta").textContent = "Voice • " + fmt(audio.duration) + " • scene সময় voice অনুযায়ী হবে";
-    if (scenes.length) buildScenes(); updateMeta();
-  };
-};
-
-/* style cards */
-const styleGrid = $("styleGrid");
-Object.entries(STYLES).forEach(([key,st])=>{
-  const card = document.createElement("div");
-  card.className = "style-card" + (key===styleKey ? " active" : "");
-  card.dataset.style = key;
-  const c = document.createElement("canvas"); c.width = 320; c.height = 200;
-  drawSceneArt(c.getContext("2d"), 320, 200, 3, key, 1.05);
-  const label = document.createElement("label"); label.textContent = st.label;
-  const tickEl = document.createElement("span"); tickEl.className = "tick"; tickEl.textContent = "✓";
-  card.append(c, label, tickEl);
-  card.onclick = () => {
-    styleKey = key;
-    [...styleGrid.children].forEach(el=>el.classList.toggle("active", el.dataset.style===key));
-    if (scenes.length){ renderSceneCards(); tick(); }
-    else drawFrame(pctx, preview.width, preview.height, 0);
-  };
-  styleGrid.appendChild(card);
-});
-
-/* ratio */
-$("ratioRow").addEventListener("click", e => {
-  const btn = e.target.closest(".ratio-btn"); if (!btn) return;
-  ratioKey = btn.dataset.ratio;
-  [...$("ratioRow").children].forEach(el=>el.classList.toggle("active", el===btn));
-  const [w,h] = RATIOS[ratioKey];
-  preview.width = w; preview.height = h;
-  $("playerWrap").className = "player-wrap" + (ratioKey==="9:16" ? " ratio-916" : ratioKey==="1:1" ? " ratio-11" : "");
-  updateMeta(); tick();
-});
-
-function updateMeta(){
-  const [w,h] = RATIOS[ratioKey];
-  $("metaRes").textContent = w+"×"+h;
-  $("resPill").textContent = w+" × "+h;
-  $("metaDur").textContent = fmt(totalDuration());
-  $("durLabel").textContent = fmt(totalDuration());
-  $("timeLabel").textContent = fmt(currentTime()) + " / " + fmt(totalDuration());
-}
-
-$("scenesBtn").onclick = async () => {
-  if (!buildScenes()) return;
-  if (cfCreds()) await generateAIScenes();
-};
-$("saveBtn").onclick = () => {
-  localStorage.setItem("nestmotion-draft", JSON.stringify(
-    {script:$("script").value, style:styleKey, ratio:ratioKey}));
-  $("costNote").textContent = "Draft সেভ হয়েছে ✓";
-};
-$("clearBtn").onclick = () => { stopPlayback(); seekTo(0);
-  $("downloadBox").style.display = "none"; };
-$("exportBtn").onclick = () => $("createBtn").click();
-
-
-/* ---------- নিজের AI: Cloudflare Workers AI key ----------
-   Token stored ONLY in localStorage; sent ONLY to api.cloudflare.com.
-   Direct browser fetch may be blocked by CORS: error is shown exactly
-   and scenes fall back to canvas art. */
-const CF_ACCOUNT_KEY = "nestmotion-cf-account";
-const CF_TOKEN_KEY   = "nestmotion-cf-token";
-const CF_MODEL = "@cf/black-forest-labs/flux-1-schnell";
-const STYLE_PROMPT = {
-  cinematic:"cinematic film still, dramatic lighting, photorealistic, deep colors",
-  mystery:"mysterious foggy atmosphere, cinematic, moody green light, photorealistic",
-  news:"television news graphic background, dramatic red and dark studio lighting",
-  kids:"bright cheerful 3D cartoon for children, colorful, cute, friendly"
-};
-function cfCreds(){
-  try{
-    const id = (localStorage.getItem(CF_ACCOUNT_KEY)||"").trim();
-    const tok = (localStorage.getItem(CF_TOKEN_KEY)||"").trim();
-    return (id && tok) ? {id, tok} : null;
-  }catch(e){ return null; }
-}
-function apiStatus(msg, kind){
-  const el = $("apiStatus");
-  el.textContent = msg;
-  el.className = "api-status" + (kind ? " " + kind : "");
-  el.style.display = msg ? "block" : "none";
-}
-function refreshApiUI(){
-  const c = cfCreds();
-  const state = $("apiState");
-  if (c){
-    state.textContent = "AI চালু ✓ ••••" + c.tok.slice(-4);
-    state.classList.add("on");
-    $("cfAccount").value = c.id;
-    $("cfToken").value = "";
-    $("cfToken").placeholder = "সেভ করা আছে (••••" + c.tok.slice(-4) + ") — বদলাতে নতুন token বসান";
-    $("creditsLabel").textContent = "◆ নিজের AI চালু ✓";
-    $("costNote").textContent = "নিজের Cloudflare credit দিয়ে AI scene বানানো হবে";
-  } else {
-    state.textContent = "AI বন্ধ";
-    state.classList.remove("on");
-    $("cfToken").placeholder = "Token এখানে বসান";
-    $("creditsLabel").textContent = "◆ 10,000 credits";
-    $("costNote").textContent = "আগে scene বানানো হবে, তারপর video render হবে";
-  }
-}
-$("apiSave").onclick = () => {
-  const id = $("cfAccount").value.trim();
-  const tok = $("cfToken").value.trim();
-  const existing = cfCreds();
-  if (!id){ apiStatus("Account ID বসান। Cloudflare dashboard-এর ঠিকানায় (dash.cloudflare.com/…) যে লম্বা ID থাকে, সেটাই।", "err"); return; }
-  if (!tok && !existing){ apiStatus("API Token বসান।", "err"); return; }
-  try{
-    localStorage.setItem(CF_ACCOUNT_KEY, id);
-    if (tok) localStorage.setItem(CF_TOKEN_KEY, tok);
-  }catch(e){ apiStatus("Browser-এ সেভ করা যায়নি: " + e.message, "err"); return; }
-  refreshApiUI();
-  apiStatus("সেভ হয়েছে ✓ Token শুধু এই browser-এ আছে (শেষ ৪ অক্ষর: ••••" +
-    (cfCreds() ? cfCreds().tok.slice(-4) : "") + ")। এখন “Scene বানাও” চাপলেই AI ছবি বানানোর চেষ্টা হবে।", "ok");
-};
-$("apiRemove").onclick = () => {
-  try{ localStorage.removeItem(CF_ACCOUNT_KEY); localStorage.removeItem(CF_TOKEN_KEY); }catch(e){}
-  $("cfAccount").value = ""; $("cfToken").value = "";
-  scenes.forEach(sc => sc.img = null);
-  refreshApiUI(); renderSceneCards(); tick();
-  apiStatus("Token মুছে ফেলা হয়েছে। এখন canvas art দিয়ে scene হবে।", "info");
-};
-$("creditsPlus").onclick = () => {
-  $("api-box").scrollIntoView({behavior:"smooth", block:"center"});
-  $("cfAccount").focus();
-};
-
-async function generateAIScenes(){
-  const c = cfCreds();
-  if (!c || !scenes.length) return {ok:0, failed:0};
-  const url = "https://api.cloudflare.com/client/v4/accounts/" +
-    encodeURIComponent(c.id) + "/ai/run/" + CF_MODEL;
-  let ok = 0, failed = 0;
-  $("progress").style.display = "block";
-  for (let i = 0; i < scenes.length; i++){
-    const sc = scenes[i];
-    if (sc.img){ ok++; continue; }
-    const pct = Math.round(i / scenes.length * 100);
-    $("progressFill").style.width = pct + "%";
-    $("progressText").textContent = "AI scene বানাচ্ছি… " + (i+1) + " / " + scenes.length;
-    apiStatus("AI scene বানাচ্ছি… " + (i+1) + " / " + scenes.length +
-      " (Cloudflare Flux, আপনার credit থেকে খরচ হবে)", "info");
-    const prompt = STYLE_PROMPT[styleKey] + ". Scene: " + sc.text +
-      " No text, no watermark, no logo.";
+/* Cloudflare AI images (optional, user's own key) */
+var CF_ACC="nestmotion-cf-account",CF_TOK="nestmotion-cf-token";
+function cfCreds(){try{return{acc:localStorage.getItem(CF_ACC)||"",tok:localStorage.getItem(CF_TOK)||""}}catch(e){return{acc:"",tok:""}}}
+async function maybeGenerateAiImages(){
+  var c=cfCreds();
+  if(!c.acc||!c.tok||!state.scenes.length)return;
+  showMsg("sceneMsg","Generating AI scene images with your Cloudflare key…","warn");
+  for(var i=0;i<state.scenes.length;i++){
     try{
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {"Authorization": "Bearer " + c.tok, "Content-Type": "application/json"},
-        body: JSON.stringify({prompt: prompt, steps: 4})
+      var res=await fetch("https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(c.acc)+"/ai/run/@cf/black-forest-labs/flux-1-schnell",{
+        method:"POST",
+        headers:{"Authorization":"Bearer "+c.tok,"Content-Type":"application/json"},
+        body:JSON.stringify({prompt:"Cinematic illustration, no text: "+state.scenes[i].text.slice(0,300),steps:4})
       });
-      const ct = (res.headers.get("content-type") || "").toLowerCase();
-      let imgURL = null;
-      if (res.ok && ct.startsWith("image/")){
-        imgURL = URL.createObjectURL(await res.blob());
-      } else {
-        const bodyText = await res.text();
-        let data = null;
-        try{ data = JSON.parse(bodyText); }catch(e){}
-        if (res.ok && data && data.result && data.result.image){
-          imgURL = "data:image/jpeg;base64," + data.result.image;
-        } else {
-          const detail = (data && data.errors && data.errors.length)
-            ? data.errors.map(e => (e.code ? e.code + ": " : "") + e.message).join("; ")
-            : bodyText.slice(0, 300);
-          throw new Error("Cloudflare HTTP " + res.status + " — " + detail);
-        }
+      if(!res.ok){
+        var body="";try{body=await res.text()}catch(e){}
+        throw new Error("Cloudflare returned HTTP "+res.status+(body?": "+body.slice(0,300):""));
       }
-      const img = new Image();
-      await new Promise((resolve, reject) => {
-        img.onload = resolve; img.onerror = () => reject(new Error("AI ছবি লোড হয়নি"));
-        img.src = imgURL;
-      });
-      sc.img = img; ok++;
-      renderSceneCards(); tick();
+      var ct=res.headers.get("content-type")||"";
+      var dataUrl=null;
+      if(ct.indexOf("application/json")>-1){
+        var j=await res.json();
+        var b64=j&&j.result&&j.result.image;
+        if(!b64)throw new Error("Cloudflare reply had no image: "+JSON.stringify(j).slice(0,300));
+        dataUrl="data:image/jpeg;base64,"+b64;
+      }else{
+        var blob=await res.blob();
+        dataUrl=await new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=reject;r.readAsDataURL(blob)});
+      }
+      state.scenes[i].image=dataUrl;
+      var img=new Image();img.onload=function(){drawPreview()};img.src=dataUrl;state.scenes[i].imgEl=img;
+      renderSceneCards();drawPreview();
     }catch(err){
-      failed++;
-      const isNetwork = err instanceof TypeError;
-      const msg = isNetwork
-        ? "Browser থেকে সরাসরি Cloudflare-এ call আটকে গেছে (CORS/network): " + err.message +
-          "। Token ভুল নাও হতে পারে — Cloudflare browser call আটকালে মাঝখানে Worker লাগবে। আপাতত canvas art দিয়ে চলছে।"
-        : "AI scene ব্যর্থ: " + err.message + "। Canvas art দিয়ে চলছে।";
-      apiStatus(msg, "err");
-      console.warn("Cloudflare AI scene failed:", err);
-      break; /* auth/CORS/quota হলে বাকিগুলোতেও একই হবে, credit বাঁচাতে থামো */
+      showMsg("sceneMsg","AI image failed on scene "+(i+1)+": "+(err&&err.message?err.message:err)+" — colourful scene art is used instead, and no more AI calls were made.","err");
+      return;
     }
   }
-  $("progressFill").style.width = "100%";
-  if (ok && !failed){
-    $("progressText").textContent = "AI scene তৈরি ✓ (" + ok + "টা)";
-    apiStatus("হয়ে গেছে ✓ " + ok + "টা AI scene তৈরি। এখন Create Video চাপুন।", "ok");
-  } else if (ok && failed){
-    $("progressText").textContent = ok + "টা AI scene হয়েছে, বাকি canvas art";
-  } else {
-    $("progressText").textContent = "AI scene হয়নি — canvas art ব্যবহার হবে";
-  }
-  renderSceneCards(); tick();
-  return {ok, failed};
+  showMsg("sceneMsg","AI scene images are ready.","ok");
 }
 
-/* ---------- render WebM ---------- */
-$("createBtn").onclick = async () => {
-  if (rendering) return;
-  if (!scenes.length && !buildScenes()) return;
-  if (cfCreds() && scenes.some(sc => !sc.img)) await generateAIScenes();
-  if (!window.MediaRecorder || !preview.captureStream){
-    alert("এই browser-এ video render সাপোর্ট নেই। Chrome ব্যবহার করুন।"); return;
+/* ---------- Subtitle settings ---------- */
+function subSettings(){return{on:$("subOn").checked,size:parseInt($("subSize").value,10),color:$("subColor").value,bg:parseInt($("subBg").value,10)/100}}
+function applySubtitle(){
+  var s=subSettings(),ov=$("subtitleOverlay"),scene=state.scenes[state.selected];
+  $("subSizeVal").textContent=s.size+"px";
+  $("subColorVal").textContent=s.color.toUpperCase();
+  $("subBgVal").textContent=Math.round(s.bg*100)+"%";
+  if(!s.on||!scene){ov.classList.add("hidden");return}
+  ov.classList.remove("hidden");
+  ov.textContent=scene.text;
+  ov.style.fontSize=s.size+"px";ov.style.color=s.color;
+  ov.style.background="rgba(0,0,0,"+s.bg+")";
+}
+["subOn","subSize","subColor","subBg"].forEach(function(id){$(id).addEventListener("input",applySubtitle)});
+
+/* ---------- Preview drawing ---------- */
+var PALETTES=[[262,210],[205,160],[330,262],[160,205],[28,330],[210,262],[120,205],[285,28]];
+function drawScene(ctx,w,h,index,progress){
+  var scene=state.scenes[index];
+  if(scene&&scene.imgEl&&scene.imgEl.complete&&scene.imgEl.naturalWidth){
+    var img=scene.imgEl,scale=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+    var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+    ctx.fillStyle="#090B10";ctx.fillRect(0,0,w,h);
+    ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+    var shade=ctx.createLinearGradient(0,h*0.45,0,h);
+    shade.addColorStop(0,"rgba(9,11,16,0)");shade.addColorStop(1,"rgba(9,11,16,0.55)");
+    ctx.fillStyle=shade;ctx.fillRect(0,0,w,h);
+  }else{
+    var p=PALETTES[index%PALETTES.length];
+    var g=ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,"hsl("+p[0]+",62%,20%)");g.addColorStop(1,"hsl("+p[1]+",70%,12%)");
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+    var t=progress||0;
+    for(var k=0;k<3;k++){
+      var cx=w*(0.22+0.28*k)+Math.sin(t*1.4+k*2.1)*w*0.02;
+      var cy=h*(0.3+0.18*k)+Math.cos(t*1.1+k*1.7)*h*0.03;
+      var r=Math.min(w,h)*(0.16+0.05*k);
+      var rg=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+      rg.addColorStop(0,"hsla("+p[k%2]+",85%,68%,0.5)");rg.addColorStop(1,"hsla("+p[k%2]+",85%,68%,0)");
+      ctx.fillStyle=rg;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+    }
+    ctx.strokeStyle="rgba(245,246,250,0.35)";ctx.lineWidth=Math.max(2,w*0.003);
+    for(var a=0;a<3;a++){
+      ctx.beginPath();
+      ctx.arc(w/2,h*0.46,Math.min(w,h)*(0.13+0.07*a),Math.PI*1.08,Math.PI*1.92);
+      ctx.stroke();
+    }
+    ctx.fillStyle="rgba(245,246,250,0.92)";
+    var ts=Math.min(w,h)*0.085;
+    ctx.beginPath();ctx.moveTo(w/2-ts*0.42,h*0.40-ts*0.55);ctx.lineTo(w/2+ts*0.62,h*0.40);ctx.lineTo(w/2-ts*0.42,h*0.40+ts*0.55);ctx.closePath();ctx.fill();
   }
-  rendering = true; stopPlayback(); seekTo(0);
-  const btn = $("createBtn"); btn.disabled = true; btn.textContent = "⏳ Render হচ্ছে…";
-  $("downloadBox").style.display = "none";
-  $("progress").style.display = "block";
-
-  const dur = totalDuration();
-  const stream = preview.captureStream(30);
-  let actx = null;
-  if (audio.src){
-    try{
-      actx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = actx.createMediaElementSource(audio);
-      const dest = actx.createMediaStreamDestination();
-      src.connect(dest); src.connect(actx.destination);
-      dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
-    }catch(err){ console.warn("Audio mix failed, rendering silent:", err); }
+  if(scene){
+    ctx.fillStyle="rgba(245,246,250,0.75)";
+    ctx.font="600 "+Math.max(13,Math.min(w,h)*0.026)+"px Inter, sans-serif";
+    ctx.textAlign="left";
+    ctx.fillText("SCENE "+(index+1)+" / "+state.scenes.length,w*0.045,h*0.075);
   }
-  const mime = ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]
-    .find(m => MediaRecorder.isTypeSupported(m)) || "";
-  const rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:6_000_000} : undefined);
-  const chunks = [];
-  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-  const done = new Promise(res => rec.onstop = res);
-
-  rec.start(250);
-  playing = true; playStart = performance.now(); playOffset = 0;
-  if (audio.src){ audio.currentTime = 0; await audio.play().catch(()=>{}); }
-  $("bigPlay").classList.add("hidden");
-
-  await new Promise(resolve => {
-    const step = () => {
-      const t = currentTime();
-      drawFrame(pctx, preview.width, preview.height, Math.min(t,dur));
-      const pct = Math.min(100, t/dur*100);
-      $("progressFill").style.width = pct+"%";
-      $("progressText").textContent = "Render হচ্ছে… " + Math.round(pct) + "% (" + fmt(t) + " / " + fmt(dur) + ")";
-      $("seekFill").style.width = pct+"%"; $("seekKnob").style.left = pct+"%";
-      if (t < dur && rendering) requestAnimationFrame(step); else resolve();
-    };
-    step();
+}
+function drawSubtitleOnCanvas(ctx,w,h,text){
+  var s=subSettings();if(!s.on||!text)return;
+  var fontPx=Math.round(s.size*(w/960)*1.6);
+  ctx.font="700 "+fontPx+"px Inter, sans-serif";
+  var maxW=w*0.84,words=text.split(/\s+/),lines=[],line="";
+  words.forEach(function(word){
+    var test=line?line+" "+word:word;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=word}else line=test;
   });
+  if(line)lines.push(line);
+  var lh=fontPx*1.35,boxH=lines.length*lh+fontPx*0.7,boxY=h-h*0.07-boxH;
+  ctx.fillStyle="rgba(0,0,0,"+s.bg+")";
+  var boxW=Math.min(w*0.88,Math.max.apply(null,lines.map(function(l){return ctx.measureText(l).width}))+fontPx*1.2);
+  var boxX=(w-boxW)/2,r=10;
+  ctx.beginPath();
+  ctx.moveTo(boxX+r,boxY);ctx.arcTo(boxX+boxW,boxY,boxX+boxW,boxY+boxH,r);ctx.arcTo(boxX+boxW,boxY+boxH,boxX,boxY+boxH,r);
+  ctx.arcTo(boxX,boxY+boxH,boxX,boxY,r);ctx.arcTo(boxX,boxY,boxX+boxW,boxY,r);ctx.closePath();ctx.fill();
+  ctx.fillStyle=s.color;ctx.textAlign="center";ctx.textBaseline="middle";
+  lines.forEach(function(l,i){ctx.fillText(l,w/2,boxY+fontPx*0.35+lh*(i+0.5))});
+  ctx.textBaseline="alphabetic";
+}
+function drawPreview(){
+  var cv=$("previewCanvas"),ctx=cv.getContext("2d");
+  if(state.scenes.length)drawScene(ctx,cv.width,cv.height,state.selected,0);
+  else{ctx.fillStyle="#0E1118";ctx.fillRect(0,0,cv.width,cv.height)}
+  applySubtitle();
+}
+function sceneAtTime(t){
+  var acc=0;
+  for(var i=0;i<state.scenes.length;i++){if(t<acc+state.scenes[i].duration)return{index:i,local:t-acc};acc+=state.scenes[i].duration}
+  return{index:state.scenes.length-1,local:state.scenes[state.scenes.length-1].duration};
+}
+function updatePreviewBar(t){
+  var total=totalDuration();
+  var pct=total>0?Math.min(100,t/total*100):0;
+  $("previewProgressFill").style.width=pct+"%";
+  $("previewProgress").setAttribute("aria-valuenow",Math.round(pct));
+  $("previewTime").textContent=fmtTime(t)+" / "+fmtTime(total);
+}
 
-  rec.stop(); await done;
-  stopPlayback(true);
-  const blob = new Blob(chunks, {type:"video/webm"});
-  const url = URL.createObjectURL(blob);
-  $("resultVideo").src = url;
-  const dl = $("downloadLink"); dl.href = url;
-  dl.download = "nestmotion-" + ratioKey.replace(":","x") + "-" + Date.now() + ".webm";
-  $("downloadBox").style.display = "block";
-  $("progressText").textContent = "হয়ে গেছে ✓ (" + (blob.size/1048576).toFixed(1) + " MB)";
-  btn.disabled = false; btn.textContent = "✦ Create Video →";
-  rendering = false;
-  $("downloadBox").scrollIntoView({behavior:"smooth", block:"nearest"});
-};
-
-/* ---------- init ---------- */
-try{
-  const draft = JSON.parse(localStorage.getItem("nestmotion-draft") || "null");
-  if (draft && draft.script) $("script").value = draft.script;
-}catch(e){}
-/* placeholder sidebar links -> toast instead of dead navigation */
-let toastTimer = null;
-document.querySelectorAll("[data-soon]").forEach(el => {
-  el.addEventListener("click", e => {
-    e.preventDefault();
-    const toast = $("toast");
-    toast.textContent = el.dataset.soon + " — শীঘ্রই আসছে";
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
-  });
+/* ---------- Playback ---------- */
+var previewAudio=null;
+$("playBtn").addEventListener("click",function(){
+  if(!state.scenes.length)return;
+  if(state.playing){pausePlayback();return}
+  startPlayback();
 });
+function startPlayback(){
+  var total=totalDuration();
+  if(state.playOffset>=total-0.05)state.playOffset=0;
+  state.playing=true;state.playStart=performance.now()-state.playOffset*1000;
+  $("playLabel").textContent="Pause";
+  $("playIcon").innerHTML='<rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/>';
+  if(state.voiceUrl){
+    if(!previewAudio)previewAudio=new Audio();
+    previewAudio.src=state.voiceUrl;
+    previewAudio.currentTime=Math.min(state.playOffset,Math.max(0,state.voiceDuration-0.1));
+    previewAudio.play().catch(function(){});
+  }
+  cancelAnimationFrame(state.raf);
+  var tick=function(){
+    if(!state.playing)return;
+    var t=(performance.now()-state.playStart)/1000;
+    if(t>=total){state.playOffset=total;updatePreviewBar(total);stopPlayback();return}
+    var at=sceneAtTime(t);
+    if(at.index!==state.selected){state.selected=at.index;renderSceneCards()}
+    var cv=$("previewCanvas");
+    drawScene(cv.getContext("2d"),cv.width,cv.height,at.index,t);
+    applySubtitle();updatePreviewBar(t);
+    state.raf=requestAnimationFrame(tick);
+  };
+  state.raf=requestAnimationFrame(tick);
+}
+function pausePlayback(){
+  state.playOffset=(performance.now()-state.playStart)/1000;
+  stopPlayback(true);
+}
+function stopPlayback(keepOffset){
+  state.playing=false;cancelAnimationFrame(state.raf);
+  if(!keepOffset&&state.playOffset>=totalDuration())state.playOffset=0;
+  if(previewAudio){previewAudio.pause()}
+  $("playLabel").textContent="Play";
+  $("playIcon").innerHTML='<path d="M7 4.5v15l13-7.5z"/>';
+  drawPreview();
+}
 
-updateWordCount(); buildScenes(); updateMeta(); refreshApiUI();
+/* ---------- Render WebM ---------- */
+$("renderBtn").addEventListener("click",renderVideo);
+async function renderVideo(){
+  if(!state.scenes.length||state.rendering)return;
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
+    showMsg("renderMsg","This browser cannot record video (MediaRecorder is unavailable). Please try a recent Chrome or Edge.","err");return;
+  }
+  stopPlayback();showMsg("renderMsg","");
+  state.rendering=true;$("renderBtn").disabled=true;$("playBtn").disabled=true;
+  $("downloadLink").classList.remove("show");
+  $("renderProgressWrap").classList.remove("hidden");
+  var d=dimsFor(state.aspect,state.res);
+  var cv=document.createElement("canvas");cv.width=d.w;cv.height=d.h;
+  var ctx=cv.getContext("2d");
+  var stream=cv.captureStream(30);
+  var audioCtx=null;
+  try{
+    if(state.voiceFile){
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      var buf=await state.voiceFile.arrayBuffer();
+      var audioBuf=await audioCtx.decodeAudioData(buf);
+      var src=audioCtx.createBufferSource();src.buffer=audioBuf;
+      var dest=audioCtx.createMediaStreamDestination();
+      src.connect(dest);
+      dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});
+      src.start();
+    }
+  }catch(e){
+    showMsg("renderMsg","Voice could not be mixed in ("+(e&&e.message?e.message:e)+"). Rendering without voice.","warn");
+  }
+  var mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(function(m){return MediaRecorder.isTypeSupported(m)})||"";
+  var rec;
+  try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined)}
+  catch(e){
+    state.rendering=false;$("renderBtn").disabled=false;$("playBtn").disabled=false;
+    showMsg("renderMsg","Recording could not start: "+e.message,"err");return;
+  }
+  var chunks=[];
+  rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+  var total=totalDuration(),t0=performance.now();
+  var done=new Promise(function(resolve){rec.onstop=resolve});
+  rec.start(250);
+  await new Promise(function(resolve){
+    var frame=function(){
+      var t=(performance.now()-t0)/1000;
+      var pct=Math.min(100,t/total*100);
+      $("renderProgressFill").style.width=pct+"%";
+      $("renderProgress").setAttribute("aria-valuenow",Math.round(pct));
+      $("renderStatus").textContent="Rendering… "+Math.round(pct)+"% ("+fmtTime(t)+" / "+fmtTime(total)+") — keep this tab open.";
+      if(t>=total){resolve();return}
+      var at=sceneAtTime(t);
+      drawScene(ctx,d.w,d.h,at.index,t);
+      drawSubtitleOnCanvas(ctx,d.w,d.h,state.scenes[at.index].text);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  rec.stop();await done;
+  if(audioCtx)audioCtx.close().catch(function(){});
+  var blob=new Blob(chunks,{type:"video/webm"});
+  var url=URL.createObjectURL(blob);
+  var title=($("projectTitle").value.trim()||"nestmotion-video").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").toLowerCase()||"nestmotion-video";
+  var link=$("downloadLink");link.href=url;link.download=title+".webm";link.classList.add("show");
+  $("renderStatus").textContent="Done — "+fmtSize(blob.size)+" WebM ready to download.";
+  showMsg("renderMsg","Your video is ready. Press Download WebM to save it.","ok");
+  state.rendering=false;$("renderBtn").disabled=false;$("playBtn").disabled=false;
+  drawPreview();
+}
 </script>
-
 <script>
 "use strict";
-/* Cookie consent: no tracking/ad cookies before Accept. Choice in localStorage. */
-(function(){
-  var KEY="nestmotion-consent", banner=document.getElementById("consentBanner");
-  function choice(){ try{return localStorage.getItem(KEY);}catch(e){return null;} }
-  function save(v){ try{localStorage.setItem(KEY,v);}catch(e){}
-    banner.classList.remove("show");
-    if(v==="accepted"){ /* AdSense may load only after this point. */ } }
-  if(!choice()) banner.classList.add("show");
-  document.getElementById("consentAccept").onclick=function(){save("accepted");};
-  document.getElementById("consentDecline").onclick=function(){save("declined");};
-  var cs=document.getElementById("cookieSettings");
-  if(cs) cs.onclick=function(e){e.preventDefault();banner.classList.add("show");};
-})();
+/* ---------- Drafts (localStorage only) ---------- */
+var DRAFTS_KEY="nestmotion-drafts";
+function loadDrafts(){try{var v=JSON.parse(localStorage.getItem(DRAFTS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function saveDrafts(list){try{localStorage.setItem(DRAFTS_KEY,JSON.stringify(list));return true}catch(e){return false}}
+document.getElementById("saveDraftBtn").addEventListener("click",function(){
+  var title=document.getElementById("projectTitle").value.trim();
+  var script=document.getElementById("scriptInput").value;
+  if(!title&&!script.trim()){toast("Add a title or script first, then save the draft");return}
+  var list=loadDrafts();
+  list.unshift({id:Date.now().toString(36),title:title||"Untitled project",script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString()});
+  if(saveDrafts(list))toast("Draft saved in this browser");
+  else toast("Draft could not be saved (browser storage is full or blocked)");
+});
+function renderProjects(){
+  var q=(document.getElementById("projectSearch").value||"").trim().toLowerCase();
+  var all=loadDrafts();
+  var list=q?all.filter(function(d){return (d.title||"").toLowerCase().indexOf(q)>-1}):all;
+  var empty=document.getElementById("projectsEmpty"),wrap=document.getElementById("projectList");
+  empty.classList.toggle("hidden",list.length>0);
+  if(!list.length){
+    document.getElementById("projectsEmptyTitle").textContent=all.length?"No drafts match your search":"No saved drafts yet";
+    document.getElementById("projectsEmptyText").textContent=all.length?"Try a different search word.":"Create a video and press Save draft — it will be listed here.";
+  }
+  wrap.innerHTML=list.map(function(d){
+    var when="";try{when=new Date(d.date).toLocaleString()}catch(e){}
+    var words=d.script&&d.script.trim()?d.script.trim().split(/\s+/).length:0;
+    return '<div class="proj-row"><div class="pi"><b>'+esc(d.title)+'</b><span>Saved '+esc(when)+' · '+words+' words</span></div>'
+      +'<span class="badge">'+esc(d.aspect||"16:9")+'</span>'
+      +'<button type="button" class="btn" data-load="'+esc(d.id)+'">Load</button>'
+      +'<button type="button" class="btn danger" data-del="'+esc(d.id)+'">Delete</button></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-load]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var d=loadDrafts().filter(function(x){return x.id===b.getAttribute("data-load")})[0];
+      if(!d)return;
+      document.getElementById("projectTitle").value=d.title||"";
+      document.getElementById("scriptInput").value=d.script||"";
+      updateScriptCount();
+      if(d.aspect){state.aspect=d.aspect;
+        document.querySelectorAll("#aspectSeg button").forEach(function(x){x.setAttribute("aria-pressed",x.getAttribute("data-aspect")===d.aspect?"true":"false")});}
+      if(d.res){state.res=d.res;
+        document.querySelectorAll("#resSeg button").forEach(function(x){x.setAttribute("aria-pressed",parseInt(x.getAttribute("data-res"),10)===d.res?"true":"false")});}
+      state.scenes=[];state.selected=0;state.playOffset=0;
+      renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
+      go("create");toast("Draft loaded — press Scene বানাও to rebuild scenes");
+    });
+  });
+  wrap.querySelectorAll("[data-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      saveDrafts(loadDrafts().filter(function(x){return x.id!==b.getAttribute("data-del")}));
+      renderProjects();toast("Draft deleted");
+    });
+  });
+}
+document.getElementById("projectSearch").addEventListener("input",renderProjects);
+
+/* ---------- Settings ---------- */
+function maskLast4(v){return v.length<=4?"••••":"••••"+v.slice(-4)}
+function renderSettings(){
+  var card=document.getElementById("accountCard");if(!card)return;
+  var u=state.user;
+  if(u){
+    var name=u.displayName||"NestMotion user",email=u.email||"";
+    var photo=u.photoURL?'<img src="'+esc(u.photoURL)+'" alt="" referrerpolicy="no-referrer" style="width:52px;height:52px;border-radius:50%;object-fit:cover">':"";
+    card.innerHTML='<h3>Account</h3><div class="user-row" style="margin:12px 0">'+photo+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(email)+'</span></div></div>'
+      +'<p class="hint">Signed in with Google. Your drafts and settings still live only in this browser.</p>'
+      +'<button type="button" class="btn" id="settingsSignOutBtn" style="margin-top:15px">Sign out</button>';
+    document.getElementById("settingsSignOutBtn").addEventListener("click",signOut);
+  }else{
+    card.innerHTML='<h3>Account</h3><p class="hint" style="margin:8px 0 15px">You are not signed in. The studio works without an account; sign in with Google if you want your name and photo shown here.</p>'
+      +'<button type="button" class="btn primary" id="settingsSignInBtn">Sign in with Google</button>';
+    document.getElementById("settingsSignInBtn").addEventListener("click",function(){go("auth")});
+  }
+  var c=cfCreds(),note=document.getElementById("cfSavedNote");
+  if(c.acc||c.tok){
+    note.textContent="Saved in this browser — Account ID "+maskLast4(c.acc)+", token "+maskLast4(c.tok)+". Leave the fields blank to keep them, or type new values and save.";
+  }else{
+    note.textContent="Nothing saved yet. AI scene images stay off until you save your own key.";
+  }
+}
+document.getElementById("cfSaveBtn").addEventListener("click",function(){
+  var acc=document.getElementById("cfAccount").value.trim();
+  var tok=document.getElementById("cfToken").value.trim();
+  var cur=cfCreds();
+  if(!acc)acc=cur.acc;if(!tok)tok=cur.tok;
+  if(!acc||!tok){showMsg("cfMsg","Enter both the Account ID and the API token, then save.","warn");return}
+  try{
+    localStorage.setItem(CF_ACC,acc);localStorage.setItem(CF_TOK,tok);
+  }catch(e){showMsg("cfMsg","Could not save in this browser: "+e.message,"err");return}
+  document.getElementById("cfAccount").value="";document.getElementById("cfToken").value="";
+  showMsg("cfMsg","Saved in this browser. Scene বানাও will now try AI scene images.","ok");
+  renderSettings();
+});
+document.getElementById("cfRemoveBtn").addEventListener("click",function(){
+  try{localStorage.removeItem(CF_ACC);localStorage.removeItem(CF_TOK)}catch(e){}
+  document.getElementById("cfAccount").value="";document.getElementById("cfToken").value="";
+  showMsg("cfMsg","Removed from this browser. Scene art will be used for scenes.","ok");
+  renderSettings();
+});
+
+/* ---------- Cookie consent ---------- */
+var COOKIE_KEY="nestmotion-cookie-consent";
+function cookieChoice(){try{return localStorage.getItem(COOKIE_KEY)}catch(e){return null}}
+function showCookieBanner(){document.getElementById("cookieBanner").classList.add("show")}
+function hideCookieBanner(){document.getElementById("cookieBanner").classList.remove("show")}
+document.getElementById("cookieAcceptBtn").addEventListener("click",function(){try{localStorage.setItem(COOKIE_KEY,"accepted")}catch(e){}hideCookieBanner()});
+document.getElementById("cookieDeclineBtn").addEventListener("click",function(){try{localStorage.setItem(COOKIE_KEY,"declined")}catch(e){}hideCookieBanner()});
+document.getElementById("cookieReopenBtn").addEventListener("click",showCookieBanner);
+document.querySelectorAll(".cookieReopen").forEach(function(b){b.addEventListener("click",showCookieBanner)});
+
+/* ---------- Init ---------- */
+var year=new Date().getFullYear();
+document.getElementById("yearNow").textContent=year;
+document.querySelectorAll(".yearNow").forEach(function(el){el.textContent=year});
+renderUser();
+sizePreview();updateScriptCount();renderSceneCards();drawPreview();updatePreviewBar(0);applySubtitle();
+if(!cookieChoice())showCookieBanner();
+applyRoute();
 </script>
 </body>
 </html>
