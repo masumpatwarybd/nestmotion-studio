@@ -110,14 +110,28 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 .file-row .fi{flex:1;min-width:0}
 .file-row b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92rem}
 .file-row span{color:var(--muted);font-size:.82rem}
-.scene-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.scene-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.scene-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;color:var(--text);text-align:left;padding:0}
+.scene-head .sc-title{flex:1;min-width:0;font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-head .chev{color:var(--muted);flex:none;transition:transform .15s}
+.scene-card.open .chev{transform:rotate(180deg)}
+.scene-body{margin-top:12px;border-top:1px solid var(--border);padding-top:4px}
+.scene-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.scene-fields .full{grid-column:1/-1}
+.scene-fields textarea{min-height:64px;resize:vertical;line-height:1.5}
+.scene-fields input[type=number]{background:var(--secondary);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 13px;font-size:.95rem;font-family:inherit;width:100%}
+.scene-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.scene-actions .btn{padding:8px 13px;font-size:.86rem}
+.scenes-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.scenes-bar .total{color:var(--muted);font-size:.88rem;font-weight:600}
+@media (max-width:640px){.scene-fields{grid-template-columns:1fr}}
 .scene-card{text-align:left;background:var(--secondary);border:1px solid var(--border);border-radius:12px;padding:14px;color:var(--text);width:100%}
 .scene-card:hover{border-color:rgba(255,255,255,.2)}
 .scene-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .scene-card .sc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .scene-num{font-weight:700;font-size:.82rem;color:var(--accent2);letter-spacing:.6px;text-transform:uppercase}
 .scene-dur{font-size:.78rem;color:var(--muted);background:var(--elevated);border-radius:99px;padding:2px 9px}
-.scene-card p{font-size:.9rem;color:#D8DCE8;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.scene-card p{font-size:.9rem;color:#D8DCE8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px}
 .scene-card .sc-img{width:100%;height:92px;object-fit:cover;border-radius:8px;margin-bottom:10px;display:block;background:var(--elevated)}
 .ctl-row{display:flex;align-items:center;gap:12px;margin-top:13px;flex-wrap:wrap}
 .ctl-row label{font-size:.88rem;font-weight:600;min-width:128px}
@@ -175,7 +189,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
       <h1 data-i18n-html="heroTitle">Your script becomes a <span class="grad">scene-by-scene video.</span></h1>
       <p class="lead" data-i18n="heroLead">Write a script, add your voice, and NestMotion Studio builds scenes with subtitles you can preview and download — right in your browser.</p>
       <ul class="auth-feats">
-        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span><span><b data-i18n="feat1t">Script to scenes</b><span data-i18n="feat1d">Each sentence becomes its own scene card.</span></span></li>
+        <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span><span><b data-i18n="feat1t">Script to scenes</b><span data-i18n="feat1d">AI plans scenes by meaning, not just sentences.</span></span></li>
         <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></span><span><b data-i18n="feat2t">Your own voice</b><span data-i18n="feat2d">Upload an MP3 or WAV and scenes follow its timing.</span></span></li>
         <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 15h4M13 15h4"/></svg></span><span><b data-i18n="feat3t">Subtitles you control</b><span data-i18n="feat3d">Size, colour and background — applied live in the preview.</span></span></li>
         <li><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><span><b data-i18n="feat4t">Download as WebM</b><span data-i18n="feat4d">Rendered on your device. Nothing is uploaded to make it.</span></span></li>
@@ -241,7 +255,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
           </div>
         </div>
         <div class="grid2" style="margin-top:18px">
-          <div class="card"><h3 data-i18n="howItWorks">How it works</h3><p class="hint" data-i18n-html="howSteps">1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Make scenes</b> to split it into scenes.<br>4. Preview, adjust subtitles, then render and download a WebM.</p></div>
+          <div class="card"><h3 data-i18n="howItWorks">How it works</h3><p class="hint" data-i18n-html="howSteps">1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Generate scenes</b> and AI plans scenes by meaning.<br>4. Edit scenes, preview, adjust subtitles, then render and download a WebM.</p></div>
           <div class="card"><h3 data-i18n="honestNote">Honest note</h3><p class="hint" data-i18n="honestText">Video making and rendering run in your browser on this device, in real time — a 60-second video takes about 60 seconds to render. Drafts stay in this browser. Only Cloudflare credentials you save in Settings go to the NestMotion backend, encrypted.</p></div>
         </div>
       </section>
@@ -269,7 +283,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
 
             <div class="card">
               <label class="fl" for="scriptInput" data-i18n="script">Script</label>
-              <textarea id="scriptInput" placeholder="Write your script here. Each sentence becomes one scene. Example: Welcome to my channel. Today we will learn something new. Let us begin!" data-i18n-ph="scriptPh"></textarea>
+              <textarea id="scriptInput" placeholder="Write your full script here. AI will plan the scenes by meaning. Example: Welcome to my channel. Today we will learn something new. Let us begin!" data-i18n-ph="scriptPh"></textarea>
               <div class="script-meta">
                 <span id="scriptCount">0 characters · 0 words</span>
                 <button type="button" class="btn ghost" id="clearScriptBtn" data-i18n="clear">Clear</button>
@@ -300,13 +314,18 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
                 <h3 style="margin:0" data-i18n="scenes">Scenes</h3>
                 <button type="button" class="btn primary" id="makeScenesBtn">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
-                  <span data-i18n="makeScenes">Make scenes</span>
+                  <span id="makeScenesLabel" data-i18n="generateScenes">Generate scenes</span>
                 </button>
               </div>
-              <p class="hint" style="margin:8px 0 14px" data-i18n="scenesHint">Splits your script by sentences. Click a scene to preview it.</p>
+              <p class="hint" style="margin:8px 0 14px" data-i18n="scenesHint">AI reads your script and plans scenes by meaning, using your own Cloudflare credit. Click a scene to preview it; expand it to edit every field.</p>
+              <div class="scenes-bar">
+                <button type="button" class="btn" id="addSceneBtn" data-i18n="addScene">Add scene</button>
+                <span class="total" id="scenesTotal"></span>
+              </div>
+              <div class="msg warn" id="scriptChangedWarn" role="status"></div>
               <div class="empty" id="scenesEmpty">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M7 4v5M17 4v5"/></svg>
-                <strong data-i18n="noScenes">No scenes yet</strong><span data-i18n="noScenesText">Write a script above, then press Make scenes.</span>
+                <strong data-i18n="noScenes">No scenes yet</strong><span data-i18n="noScenesText">Write a script above, then press Generate scenes.</span>
               </div>
               <div class="scene-grid hidden" id="sceneGrid"></div>
               <div class="msg" id="sceneMsg" role="status"></div>
@@ -343,7 +362,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
               <p class="hint" style="margin-bottom:14px" id="previewMeta">16:9 · 720p</p>
               <div class="preview-box" id="previewBox">
                 <canvas id="previewCanvas" width="960" height="540" aria-label="Video preview canvas"></canvas>
-                <div class="preview-empty" id="previewEmpty"><div><strong data-i18n="previewEmptyStrong">Your preview will appear here</strong><span data-i18n="previewEmptyText">Make scenes from your script to see them play.</span></div></div>
+                <div class="preview-empty" id="previewEmpty"><div><strong data-i18n="previewEmptyStrong">Your preview will appear here</strong><span data-i18n="previewEmptyText">Generate scenes from your script to see them play.</span></div></div>
                 <div id="subtitleOverlay" class="hidden"></div>
               </div>
               <div class="preview-bar">
@@ -395,7 +414,7 @@ textarea#scriptInput{min-height:170px;resize:vertical;line-height:1.65}
           <div class="card" id="accountCard"></div>
           <div class="card">
             <h3 data-i18n="cfTitle">Cloudflare AI scene images (optional)</h3>
-            <p class="hint" data-i18n="cfHint">Add your own Cloudflare Account ID and API token and Make scenes will generate an AI image for each scene (flux-1-schnell) using your own Cloudflare credit. Your credentials are sent over HTTPS to the NestMotion backend and stored encrypted — never in this browser, and the token is never shown again. If generation fails, the exact error is shown and colourful scene art is used instead.</p>
+            <p class="hint" data-i18n="cfHint">Add your own Cloudflare Account ID and API token and Generate scenes will plan scenes with AI and generate an AI image for each scene (flux-1-schnell) using your own Cloudflare credit. Your credentials are sent over HTTPS to the NestMotion backend and stored encrypted — never in this browser, and the token is never shown again. If generation fails, the exact error is shown and colourful scene art is used instead.</p>
             <label class="fl" for="cfAccount" data-i18n="cfAccount">Cloudflare Account ID</label>
             <input type="text" id="cfAccount" placeholder="Your Cloudflare Account ID" data-i18n-ph="cfAccountPh" autocomplete="off">
             <label class="fl" for="cfToken" data-i18n="cfToken">Cloudflare API token</label>
@@ -453,7 +472,9 @@ function showMsg(id,text,kind){var el=$(id);if(!text){el.className="msg";el.text
 
 var state={user:null,authReady:false,authBusy:false,pendingRoute:null,view:"overview",aspect:"16:9",res:720,scenes:[],selected:0,
   voiceFile:null,voiceUrl:null,voiceDuration:0,playing:false,playStart:0,playOffset:0,raf:0,rendering:false,
-  cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false};
+  cf:{configured:false,accountMasked:null,tested:null,testedAt:null,checked:false},cfBusy:false,
+  project:{title:"",language:"en",totalScenes:0,estimatedDuration:0},
+  scriptSnapshot:null,scenesBusy:false,regenId:null,expandedId:null};
 
 /* ---------- Routing ---------- */
 var VIEWS=["overview","create","projects","settings"];
@@ -466,7 +487,7 @@ docTitle:"NestMotion Studio — Script to scene-by-scene video",language:"Langua
 checkingSignIn:"Checking your sign-in…",
 heroTitle:'Your script becomes a <span class="grad">scene-by-scene video.</span>',
 heroLead:"Write a script, add your voice, and NestMotion Studio builds scenes with subtitles you can preview and download — right in your browser.",
-feat1t:"Script to scenes",feat1d:"Each sentence becomes its own scene card.",
+feat1t:"Script to scenes",feat1d:"AI plans scenes by meaning, not just sentences.",
 feat2t:"Your own voice",feat2d:"Upload an MP3 or WAV and scenes follow its timing.",
 feat3t:"Subtitles you control",feat3d:"Size, colour and background — applied live in the preview.",
 feat4t:"Download as WebM",feat4d:"Rendered on your device. Nothing is uploaded to make it.",
@@ -477,31 +498,31 @@ navOverview:"Overview",navCreate:"Create Video",navProjects:"My Projects",navSet
 overviewLead:"Turn a script and your voice into a scene-by-scene video with subtitles.",
 noProjects:"No projects yet",noProjectsText:"Your saved drafts will appear under My Projects. Start your first video now.",
 createFirst:"Create your first video",howItWorks:"How it works",
-howSteps:"1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Make scenes</b> to split it into scenes.<br>4. Preview, adjust subtitles, then render and download a WebM.",
+howSteps:"1. Write or paste your script.<br>2. Upload your voice (MP3/WAV) — optional.<br>3. Press <b>Generate scenes</b> and AI plans scenes by meaning.<br>4. Edit scenes, preview, adjust subtitles, then render and download a WebM.",
 honestNote:"Honest note",
 honestText:"Video making and rendering run in your browser on this device, in real time — a 60-second video takes about 60 seconds to render. Drafts stay in this browser. Only Cloudflare credentials you save in Settings go to the NestMotion backend, encrypted.",
 createLead:"Script, voice, scenes, subtitles — then render.",
 projectTitle:"Project title",projectTitlePh:"e.g. My first NestMotion video",
 aspectRatio:"Aspect ratio",aspectWide:"16:9 Wide",aspectVertical:"9:16 Vertical",aspectSquare:"1:1 Square",
 resolution:"Resolution",script:"Script",
-scriptPh:"Write your script here. Each sentence becomes one scene. Example: Welcome to my channel. Today we will learn something new. Let us begin!",
+scriptPh:"Write your full script here. AI will plan the scenes by meaning. Example: Welcome to my channel. Today we will learn something new. Let us begin!",
 clear:"Clear",voice:"Voice (optional)",
 voiceHint:"Upload an MP3 or WAV. Scene timing will follow the voice length, and the voice is mixed into the rendered video.",
 voiceDropStrong:"Drop your voice file here, or click to choose",voiceDropSmall:"MP3 or WAV · stays on this device",
-remove:"Remove",scenes:"Scenes",makeScenes:"Make scenes",
-scenesHint:"Splits your script by sentences. Click a scene to preview it.",
-noScenes:"No scenes yet",noScenesText:"Write a script above, then press Make scenes.",
+remove:"Remove",scenes:"Scenes",makeScenes:"Generate scenes",generateScenes:"Generate scenes",
+scenesHint:"AI reads your script and plans scenes by meaning, using your own Cloudflare credit. Click a scene to preview it; expand it to edit every field.",
+noScenes:"No scenes yet",noScenesText:"Write a script above, then press Generate scenes.",
 subtitleSettings:"Subtitle settings",subtitleHint:"These apply live to the preview subtitle.",
 subOnOff:"Subtitles on/off",subSize:"Subtitle size",subColour:"Subtitle colour",subBg:"Background opacity",
 preview:"Preview",previewEmptyStrong:"Your preview will appear here",
-previewEmptyText:"Make scenes from your script to see them play.",
+previewEmptyText:"Generate scenes from your script to see them play.",
 play:"Play",pause:"Pause",renderVideo:"Render video",saveDraft:"Save draft",
 downloadWebm:"Download WebM",rendering:"Rendering…",
 renderHint:"Rendering is real-time in your browser and produces a WebM file, with your voice mixed in if uploaded. Keep this tab open while it renders.",
 projectsLead:"Drafts saved in this browser.",searchDrafts:"Search drafts",searchPh:"Search by title…",
 settingsLead:"Your account and optional AI scene images.",
 cfTitle:"Cloudflare AI scene images (optional)",
-cfHint:"Add your own Cloudflare Account ID and API token and Make scenes will generate an AI image for each scene (flux-1-schnell) using your own Cloudflare credit. Your credentials are sent over HTTPS to the NestMotion backend and stored encrypted — never in this browser, and the token is never shown again. If generation fails, the exact error is shown and colourful scene art is used instead.",
+cfHint:"Add your own Cloudflare Account ID and API token and Generate scenes will plan scenes with AI and generate an AI image for each scene (flux-1-schnell) using your own Cloudflare credit. Your credentials are sent over HTTPS to the NestMotion backend and stored encrypted — never in this browser, and the token is never shown again. If generation fails, the exact error is shown and colourful scene art is used instead.",
 cfAccount:"Cloudflare Account ID",cfAccountPh:"Your Cloudflare Account ID",
 cfToken:"Cloudflare API token",cfTokenPh:"Your API token",
 cfSave:"Save securely",cfTest:"Test connection",cfRemove:"Remove",
@@ -516,8 +537,7 @@ charsWords:"{c} characters · {w} words",rendersAt:"renders at",
 voiceNotAudio:"That file is not an MP3 or WAV. Please choose an MP3 or WAV voice file.",
 readingDuration:"reading duration…",longWord:"long",durationUnreadable:"duration could not be read",
 voiceRemoved:"Voice removed",
-scriptFirst:"Write your script first, then press Make scenes.",
-noSentences:"No sentences found in the script. Add a full stop between sentences.",
+scriptFirst:"Write your script first, then press Generate scenes.",
 scenesReady:"{n} scene(s) ready",sceneWord:"Scene",previewScene:"Preview scene {n}",
 aiGenerating:"Generating AI scene images with your Cloudflare credit…",
 aiFailed:"AI image failed on scene {n}: {msg} — colourful scene art is used instead, and no more AI calls were made.",
@@ -537,7 +557,7 @@ noDraftMatch:"No drafts match your search",noDrafts:"No saved drafts yet",
 trySearch:"Try a different search word.",
 noDraftsText:"Create a video and press Save draft — it will be listed here.",
 savedMeta:"Saved {when} · {w} words",load:"Load",delete:"Delete",
-draftLoaded:"Draft loaded — press Make scenes to rebuild scenes",draftDeleted:"Draft deleted",
+draftLoaded:"Draft loaded with its scenes",draftDeleted:"Draft deleted",
 authErr_popupClosed:"Sign-in window was closed before finishing. Please try again.",
 authErr_cancelled:"Another sign-in window was already open. Please try again.",
 authErr_popupBlocked:"Your browser blocked the sign-in popup, so we are trying the redirect method instead.",
@@ -576,14 +596,36 @@ err_cloudflare_no_image:"Cloudflare replied without a usable image.",
 err_decrypt_failed:"Saved credentials could not be read. Remove them and save again.",
 err_server_error:"Something went wrong on the NestMotion API. Try again shortly.",
 err_server_not_configured:"The NestMotion API is not fully configured yet.",
-err_auth_unavailable:"Sign-in verification is temporarily unavailable. Try again shortly."
+err_auth_unavailable:"Sign-in verification is temporarily unavailable. Try again shortly.",
+addScene:"Add scene",generatingScenes:"AI is planning your scenes…",
+scriptTooLong:"Script is too long ({n} characters). Keep it under 20,000 characters.",
+scriptTooShort:"Script is very short. Write a little more, then generate scenes.",
+scenesFailed:"Scene generation failed: {msg} No scenes were made — check Settings, then try again.",
+scriptChanged:"The script changed after these scenes were generated. Generate scenes again to match the new script, or keep editing the scenes below.",
+totalEstimated:"{n} scene(s) · total estimated duration {t}",
+expandScene:"Expand scene {n}",collapseScene:"Collapse scene {n}",
+fTitle:"Title",fNarration:"Narration",fVisual:"Visual description",fImagePrompt:"Image prompt (English)",
+fDuration:"Duration (seconds)",fCamera:"Camera direction",fMood:"Visual mood",fTransition:"Transition",
+moveUp:"Move up",moveDown:"Move down",duplicate:"Duplicate",regenerate:"Regenerate with AI",
+regenerating:"Regenerating…",deleteScene:"Delete",
+confirmDeleteScene:"Delete scene {n}? This cannot be undone.",
+sceneDeleted:"Scene deleted",sceneDuplicated:"Scene duplicated",sceneAdded:"Scene added — fill in its fields",
+sceneRegenerated:"Scene {n} regenerated",regenFailed:"Regenerate failed: {msg}",
+newSceneTitle:"New scene",
+err_invalid_script:"Write a script first, then generate scenes.",
+err_script_too_long:"Script is too long. Keep it under 20,000 characters.",
+err_invalid_language:"Language must be English or Bangla.",
+err_invalid_scene:"This scene needs narration before it can be regenerated.",
+err_cloudflare_text_failed:"{msg}",
+err_ai_invalid_response:"The AI model did not return usable scenes. Try again, or shorten the script.",
+err_ai_empty_response:"The AI model returned an empty response. Try again.",
 },
 bn:{
 docTitle:"NestMotion Studio — Script থেকে scene-সহ ভিডিও",language:"ভাষা",
 checkingSignIn:"sign-in check হচ্ছে…",
 heroTitle:'আপনার script হবে <span class="grad">scene-সহ ভিডিও।</span>',
 heroLead:"script লিখুন, voice যোগ করুন — NestMotion Studio subtitle-সহ scene বানিয়ে দেবে, preview দেখে download করতে পারবেন, সরাসরি browser-এ।",
-feat1t:"Script থেকে scene",feat1d:"প্রতি বাক্যে আলাদা scene card হবে।",
+feat1t:"Script থেকে scene",feat1d:"AI অর্থ বুঝে scene পরিকল্পনা করে, শুধু বাক্য দিয়ে নয়।",
 feat2t:"আপনার নিজের voice",feat2d:"MP3 বা WAV upload করুন, scene-এর সময় voice অনুযায়ী হবে।",
 feat3t:"Subtitle আপনার নিয়ন্ত্রণে",feat3d:"আকার, রং আর background — preview-তে সরাসরি বদলাবে।",
 feat4t:"WebM download",feat4d:"আপনার device-এই তৈরি হয়। বানাতে কিছু upload হয় না।",
@@ -594,31 +636,31 @@ navOverview:"সারসংক্ষেপ",navCreate:"ভিডিও তৈ�
 overviewLead:"script আর voice থেকে subtitle-সহ scene-ভিত্তিক ভিডিও বানান।",
 noProjects:"এখনো কোনো প্রজেক্ট নেই",noProjectsText:"Save করা draft My Projects-এ দেখা যাবে। এখনই প্রথম ভিডিও শুরু করুন।",
 createFirst:"প্রথম ভিডিও বানান",howItWorks:"কীভাবে কাজ করে",
-howSteps:"১. script লিখুন বা paste করুন।<br>২. voice upload করুন (MP3/WAV) — ঐচ্ছিক।<br>৩. <b>Scene বানাও</b> চাপলে scene ভাগ হবে।<br>৪. preview দেখে subtitle ঠিক করে render করে WebM download করুন।",
+howSteps:"১. script লিখুন বা paste করুন।<br>২. voice upload করুন (MP3/WAV) — ঐচ্ছিক।<br>৩. <b>Scene তৈরি করুন</b> চাপলে AI অর্থ বুঝে scene পরিকল্পনা করবে।<br>৪. scene সম্পাদনা করে preview দেখে subtitle ঠিক করে render করে WebM download করুন।",
 honestNote:"সৎ কথা",
 honestText:"ভিডিও তৈরি আর render এই device-এর browser-এ real time-এ হয় — ৬০ সেকেন্ডের ভিডিও render হতে প্রায় ৬০ সেকেন্ড লাগে। Draft এই browser-এ থাকে। শুধু Settings-এ save করা Cloudflare তথ্য encrypted অবস্থায় NestMotion backend-এ যায়।",
 createLead:"script, voice, scene, subtitle — তারপর render।",
 projectTitle:"প্রজেক্টের নাম",projectTitlePh:"যেমন: আমার প্রথম NestMotion ভিডিও",
 aspectRatio:"ভিডিওর আকার",aspectWide:"16:9 চওড়া",aspectVertical:"9:16 লম্বা",aspectSquare:"1:1 বর্গ",
 resolution:"Resolution",script:"Script",
-scriptPh:"এখানে script লিখুন। প্রতি বাক্যে একটা scene হবে। উদাহরণ: আমার channel-এ স্বাগতম। আজ নতুন কিছু শিখব। চলুন শুরু করি!",
+scriptPh:"এখানে পুরো script লিখুন। AI অর্থ বুঝে scene পরিকল্পনা করবে। উদাহরণ: আমার channel-এ স্বাগতম। আজ নতুন কিছু শিখব। চলুন শুরু করি!",
 clear:"মুছুন",voice:"Voice (ঐচ্ছিক)",
 voiceHint:"MP3 বা WAV upload করুন। Scene-এর সময় voice-এর দৈর্ঘ্য অনুযায়ী হবে, আর voice render করা ভিডিওতে মিশে যাবে।",
 voiceDropStrong:"voice file এখানে ছাড়ুন, অথবা click করে বাছুন",voiceDropSmall:"MP3 বা WAV · এই device-এই থাকে",
-remove:"সরান",scenes:"Scene গুলো",makeScenes:"Scene বানাও",
-scenesHint:"বাক্য অনুযায়ী script ভাগ হবে। Scene-এ click করলে preview দেখা যাবে।",
-noScenes:"এখনো scene নেই",noScenesText:"উপরে script লিখে Scene বানাও চাপুন।",
+remove:"সরান",scenes:"Scene গুলো",makeScenes:"Scene তৈরি করুন",generateScenes:"Scene তৈরি করুন",
+scenesHint:"AI আপনার script পড়ে নিজের Cloudflare credit দিয়ে অর্থ অনুযায়ী scene পরিকল্পনা করে। Scene-এ click করলে preview, খুললে সব field সম্পাদনা করা যাবে।",
+noScenes:"এখনো scene নেই",noScenesText:"উপরে script লিখে Scene তৈরি করুন চাপুন।",
 subtitleSettings:"Subtitle-এর style",subtitleHint:"এগুলো preview subtitle-এ সরাসরি কাজ করবে।",
 subOnOff:"Subtitle চালু/বন্ধ",subSize:"Subtitle-এর আকার",subColour:"Subtitle-এর রং",subBg:"Background-এর ঘনত্ব",
 preview:"Preview",previewEmptyStrong:"preview এখানে দেখা যাবে",
-previewEmptyText:"script থেকে scene বানালে এখানে চলতে দেখা যাবে।",
+previewEmptyText:"script থেকে scene তৈরি করলে এখানে চলতে দেখা যাবে।",
 play:"চালান",pause:"থামান",renderVideo:"ভিডিও render করুন",saveDraft:"Draft save করুন",
 downloadWebm:"WebM download",rendering:"Render হচ্ছে…",
 renderHint:"Render browser-এ real time-এ হয় আর WebM file তৈরি হয়, voice upload থাকলে মিশে যায়। Render চলার সময় এই tab খোলা রাখুন।",
 projectsLead:"এই browser-এ save করা draft।",searchDrafts:"Draft খুঁজুন",searchPh:"নাম দিয়ে খুঁজুন…",
 settingsLead:"আপনার account আর ঐচ্ছিক AI scene ছবি।",
 cfTitle:"Cloudflare AI scene ছবি (ঐচ্ছিক)",
-cfHint:"নিজের Cloudflare Account ID আর API token দিলে Scene বানাও আপনার নিজের Cloudflare credit দিয়ে প্রতি scene-এর AI ছবি বানাবে (flux-1-schnell)। আপনার তথ্য HTTPS দিয়ে NestMotion backend-এ গিয়ে encrypted অবস্থায় থাকে — এই browser-এ কখনো নয়, আর token আর দেখানো হয় না। ছবি বানাতে ব্যর্থ হলে আসল error দেখানো হবে আর রঙিন scene art ব্যবহার হবে।",
+cfHint:"নিজের Cloudflare Account ID আর API token দিলে Scene তৈরি করুন আপনার নিজের Cloudflare credit দিয়ে প্রতি scene-এর AI ছবি বানাবে (flux-1-schnell)। আপনার তথ্য HTTPS দিয়ে NestMotion backend-এ গিয়ে encrypted অবস্থায় থাকে — এই browser-এ কখনো নয়, আর token আর দেখানো হয় না। ছবি বানাতে ব্যর্থ হলে আসল error দেখানো হবে আর রঙিন scene art ব্যবহার হবে।",
 cfAccount:"Cloudflare Account ID",cfAccountPh:"আপনার Cloudflare Account ID",
 cfToken:"Cloudflare API token",cfTokenPh:"আপনার API token",
 cfSave:"নিরাপদে save করুন",cfTest:"Connection test করুন",cfRemove:"সরান",
@@ -633,8 +675,7 @@ charsWords:"{c} অক্ষর · {w} শব্দ",rendersAt:"render হবে
 voiceNotAudio:"এই file MP3 বা WAV নয়। MP3 বা WAV voice file বাছুন।",
 readingDuration:"দৈর্ঘ্য পড়া হচ্ছে…",longWord:"লম্বা",durationUnreadable:"দৈর্ঘ্য পড়া যায়নি",
 voiceRemoved:"voice সরানো হয়েছে",
-scriptFirst:"আগে script লিখুন, তারপর Scene বানাও চাপুন।",
-noSentences:"script-এ বাক্য পাওয়া যায়নি। বাক্যের মাঝে দাঁড়ি/ফুলস্টপ দিন।",
+scriptFirst:"আগে script লিখুন, তারপর Scene তৈরি করুন চাপুন।",
 scenesReady:"{n}টি scene তৈরি",sceneWord:"Scene",previewScene:"Scene {n} preview",
 aiGenerating:"আপনার Cloudflare credit দিয়ে AI scene ছবি বানানো হচ্ছে…",
 aiFailed:"Scene {n}-এ AI ছবি হয়নি: {msg} — রঙিন scene art ব্যবহার হচ্ছে, আর AI call করা হয়নি।",
@@ -654,7 +695,7 @@ noDraftMatch:"খোঁজার সঙ্গে মেলে এমন draft �
 trySearch:"অন্য শব্দ দিয়ে খুঁজুন।",
 noDraftsText:"ভিডিও বানিয়ে Draft save করুন চাপুন — এখানে দেখা যাবে।",
 savedMeta:"Save: {when} · {w} শব্দ",load:"খুলুন",delete:"মুছুন",
-draftLoaded:"Draft খোলা হয়েছে — scene আবার বানাতে Scene বানাও চাপুন",draftDeleted:"Draft মোছা হয়েছে",
+draftLoaded:"Draft scene-সহ খোলা হয়েছে",draftDeleted:"Draft মোছা হয়েছে",
 authErr_popupClosed:"sign-in window শেষ হওয়ার আগেই বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।",
 authErr_cancelled:"আরেকটা sign-in window খোলা ছিল। আবার চেষ্টা করুন।",
 authErr_popupBlocked:"browser sign-in popup আটকে দিয়েছে, তাই redirect দিয়ে চেষ্টা হচ্ছে।",
@@ -693,7 +734,29 @@ err_cloudflare_no_image:"Cloudflare ব্যবহারযোগ্য ছব�
 err_decrypt_failed:"save করা তথ্য পড়া যায়নি। সরিয়ে আবার save করুন।",
 err_server_error:"NestMotion API-তে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।",
 err_server_not_configured:"NestMotion API এখনো পুরোপুরি সেট করা হয়নি।",
-err_auth_unavailable:"sign-in যাচাই এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।"
+err_auth_unavailable:"sign-in যাচাই এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+addScene:"Scene যোগ করুন",generatingScenes:"AI আপনার scene পরিকল্পনা করছে…",
+scriptTooLong:"script অনেক লম্বা ({n} অক্ষর)। ২০,০০০ অক্ষরের নিচে রাখুন।",
+scriptTooShort:"script খুব ছোট। আরেকটু লিখে scene তৈরি করুন।",
+scenesFailed:"Scene তৈরি হয়নি: {msg} কোনো scene বানানো হয়নি — Settings check করে আবার চেষ্টা করুন।",
+scriptChanged:"scene তৈরি হওয়ার পর script বদলেছে। নতুন script অনুযায়ী আবার scene তৈরি করুন, অথবা নিচের scene গুলো সম্পাদনা করে রাখুন।",
+totalEstimated:"{n}টি scene · মোট আনুমানিক সময় {t}",
+expandScene:"Scene {n} খুলুন",collapseScene:"Scene {n} বন্ধ করুন",
+fTitle:"শিরোনাম",fNarration:"বর্ণনা (narration)",fVisual:"দৃশ্যের বর্ণনা",fImagePrompt:"ছবির prompt (English)",
+fDuration:"সময় (সেকেন্ড)",fCamera:"ক্যামেরার দিক",fMood:"দৃশ্যের আবহ",fTransition:"পরের scene-এ যাওয়া",
+moveUp:"উপরে নিন",moveDown:"নিচে নিন",duplicate:"কপি করুন",regenerate:"AI দিয়ে আবার বানান",
+regenerating:"আবার বানানো হচ্ছে…",deleteScene:"মুছুন",
+confirmDeleteScene:"Scene {n} মুছবেন? এটা ফেরানো যাবে না।",
+sceneDeleted:"Scene মোছা হয়েছে",sceneDuplicated:"Scene কপি হয়েছে",sceneAdded:"Scene যোগ হয়েছে — field গুলো পূরণ করুন",
+sceneRegenerated:"Scene {n} আবার বানানো হয়েছে",regenFailed:"আবার বানানো হয়নি: {msg}",
+newSceneTitle:"নতুন scene",
+err_invalid_script:"আগে script লিখুন, তারপর scene তৈরি করুন।",
+err_script_too_long:"script অনেক লম্বা। ২০,০০০ অক্ষরের নিচে রাখুন।",
+err_invalid_language:"ভাষা English অথবা বাংলা হতে হবে।",
+err_invalid_scene:"আবার বানাতে এই scene-এ বর্ণনা থাকতে হবে।",
+err_cloudflare_text_failed:"{msg}",
+err_ai_invalid_response:"AI ব্যবহারযোগ্য scene ফেরত দেয়নি। আবার চেষ্টা করুন, অথবা script ছোট করুন।",
+err_ai_empty_response:"AI খালি উত্তর দিয়েছে। আবার চেষ্টা করুন।",
 }};
 var LANG="en";
 try{var savedLang=localStorage.getItem(LANG_KEY);if(savedLang==="bn"||savedLang==="en")LANG=savedLang}catch(e){}
@@ -931,8 +994,8 @@ function updateScriptCount(){
   var words=txt.trim()?txt.trim().split(/\s+/).length:0;
   $("scriptCount").textContent=t("charsWords",{c:txt.length,w:words});
 }
-$("scriptInput").addEventListener("input",updateScriptCount);
-$("clearScriptBtn").addEventListener("click",function(){$("scriptInput").value="";updateScriptCount();$("scriptInput").focus()});
+$("scriptInput").addEventListener("input",function(){updateScriptCount();updateScriptChangedWarn()});
+$("clearScriptBtn").addEventListener("click",function(){$("scriptInput").value="";updateScriptCount();updateScriptChangedWarn();$("scriptInput").focus()});
 
 /* ---------- Voice upload ---------- */
 var drop=$("voiceDrop"),voiceInput=$("voiceInput");
@@ -966,51 +1029,243 @@ function clearVoice(){
 }
 $("voiceRemoveBtn").addEventListener("click",function(){clearVoice();if(state.scenes.length)retimeScenes();toast(t("voiceRemoved"))});
 
-/* ---------- Scenes ---------- */
-function splitSentences(text){
-  var parts=text.replace(/\s+/g," ").match(/[^.!?।…]+[.!?।…]*/g)||[];
-  return parts.map(function(s){return s.trim()}).filter(function(s){return s.length>0});
+/* ---------- Scenes (Phase 04: AI semantic breakdown) ---------- */
+var sceneIdSeq=0;
+function newSceneId(){sceneIdSeq++;return "scene-"+Date.now().toString(36)+"-"+sceneIdSeq}
+function normalizeClientScene(raw,i){
+  raw=raw||{};
+  var narration=String(raw.narration||raw.text||"");
+  var dur=parseFloat(raw.durationSeconds!=null?raw.durationSeconds:raw.duration);
+  if(!isFinite(dur)||dur<=0)dur=4;
+  dur=Math.min(60,Math.max(1,Math.round(dur*10)/10));
+  return{
+    sceneId:String(raw.sceneId||newSceneId()),
+    sceneNumber:i+1,
+    title:String(raw.title||("Scene "+(i+1))),
+    narration:narration,text:narration,
+    visualDescription:String(raw.visualDescription||""),
+    imagePrompt:String(raw.imagePrompt||""),
+    durationSeconds:dur,duration:dur,
+    cameraDirection:String(raw.cameraDirection||""),
+    visualMood:String(raw.visualMood||""),
+    transition:String(raw.transition||""),
+    image:raw.image||null,imgEl:null
+  };
+}
+function serializeScene(s){
+  return{sceneId:s.sceneId,sceneNumber:s.sceneNumber,title:s.title,
+    narration:s.narration,visualDescription:s.visualDescription,
+    imagePrompt:s.imagePrompt,durationSeconds:s.durationSeconds,
+    cameraDirection:s.cameraDirection,visualMood:s.visualMood,
+    transition:s.transition};
+}
+function renumberScenes(){
+  state.scenes.forEach(function(s,i){s.sceneNumber=i+1});
+  state.project.totalScenes=state.scenes.length;
+  state.project.estimatedDuration=Math.round(totalDuration()*10)/10;
 }
 function retimeScenes(){
   var totalChars=state.scenes.reduce(function(n,s){return n+s.text.length},0)||1;
   state.scenes.forEach(function(s){
-    s.duration=state.voiceDuration>0?Math.max(1.2,state.voiceDuration*s.text.length/totalChars):4;
+    s.duration=state.voiceDuration>0?Math.max(1.2,state.voiceDuration*s.text.length/totalChars):s.durationSeconds;
+    s.durationSeconds=Math.round(s.duration*10)/10;
   });
+  renumberScenes();
   renderSceneCards();updatePreviewBar(0);drawPreview();
 }
-$("makeScenesBtn").addEventListener("click",function(){
-  var text=$("scriptInput").value.trim();
+function updateScriptChangedWarn(){
+  var el=$("scriptChangedWarn");if(!el)return;
+  var changed=state.scenes.length>0&&state.scriptSnapshot!=null&&
+    $("scriptInput").value.trim()!==state.scriptSnapshot.trim();
+  el.textContent=changed?t("scriptChanged"):"";
+  el.classList.toggle("show",changed);
+}
+function setScenesBusy(busy){
+  state.scenesBusy=busy;
+  var btn=$("makeScenesBtn");btn.disabled=busy;
+  $("makeScenesLabel").textContent=busy?t("generatingScenes"):t("generateScenes");
+}
+$("makeScenesBtn").addEventListener("click",async function(){
+  if(state.scenesBusy)return;
+  var script=$("scriptInput").value.trim();
   showMsg("sceneMsg","");
-  if(!text){showMsg("sceneMsg",t("scriptFirst"),"warn");$("scriptInput").focus();return}
-  var sentences=splitSentences(text);
-  if(!sentences.length){showMsg("sceneMsg",t("noSentences"),"warn");return}
+  if(!script){showMsg("sceneMsg",t("scriptFirst"),"warn");$("scriptInput").focus();return}
+  if(script.length>20000){showMsg("sceneMsg",t("scriptTooLong",{n:script.length}),"warn");return}
+  if(script.split(/\s+/).length<5){showMsg("sceneMsg",t("scriptTooShort"),"warn");$("scriptInput").focus();return}
   stopPlayback();
-  state.scenes=sentences.map(function(t){return{text:t,duration:4,image:null,imgEl:null}});
-  state.selected=0;state.playOffset=0;
-  retimeScenes();
-  toast(t("scenesReady",{n:sentences.length}));
-  maybeGenerateAiImages();
+  setScenesBusy(true);
+  showMsg("sceneMsg",t("generatingScenes"),"warn");
+  try{
+    var data=await apiFetch("/scenes",{method:"POST",body:{script:script,language:LANG}});
+    var list=(data&&Array.isArray(data.scenes))?data.scenes:[];
+    if(!list.length)throw new Error(t("err_ai_invalid_response"));
+    state.scenes=list.map(function(raw,i){return normalizeClientScene(raw,i)});
+    state.project={title:String(data.projectTitle||""),
+      language:data.language||LANG,totalScenes:state.scenes.length,
+      estimatedDuration:parseFloat(data.estimatedDuration)||totalDuration()};
+    if(state.project.title&&!$("projectTitle").value.trim())
+      $("projectTitle").value=state.project.title;
+    state.scriptSnapshot=script;
+    state.selected=0;state.playOffset=0;
+    state.expandedId=state.scenes[0].sceneId;
+    renumberScenes();updateScriptChangedWarn();
+    if(state.voiceDuration>0)retimeScenes();
+    else{renderSceneCards();updatePreviewBar(0);drawPreview()}
+    showMsg("sceneMsg","");
+    toast(t("scenesReady",{n:state.scenes.length}));
+    maybeGenerateAiImages();
+  }catch(e){
+    /* No fake fallback scenes: existing scenes stay untouched. */
+    showMsg("sceneMsg",t("scenesFailed",{msg:(e&&e.message?e.message:e)}),"err");
+  }finally{
+    setScenesBusy(false);
+  }
+});
+$("addSceneBtn").addEventListener("click",function(){
+  var s=normalizeClientScene({sceneId:newSceneId(),title:t("newSceneTitle"),
+    narration:"",durationSeconds:4},state.scenes.length);
+  state.scenes.push(s);
+  state.selected=state.scenes.length-1;state.expandedId=s.sceneId;
+  renumberScenes();renderSceneCards();drawPreview();updatePreviewBar(state.playOffset);
+  toast(t("sceneAdded"));
 });
 function totalDuration(){return state.scenes.reduce(function(n,s){return n+s.duration},0)}
+function selectScene(i){
+  stopPlayback();state.selected=i;
+  state.playOffset=state.scenes.slice(0,state.selected).reduce(function(n,s){return n+s.duration},0);
+  renderSceneCards();drawPreview();updatePreviewBar(state.playOffset);
+}
+function sceneField(i,key,labelKey,kind){
+  var s=state.scenes[i],val=esc(s[key]||"");
+  var input=kind==="area"
+    ?'<textarea data-field="'+key+'" data-idx="'+i+'" aria-label="'+esc(t(labelKey))+'">'+val+'</textarea>'
+    :'<input type="'+(kind==="number"?"number":"text")+'" data-field="'+key+'" data-idx="'+i+'" value="'+val+'"'
+      +(kind==="number"?' min="1" max="60" step="0.5"':"")+' aria-label="'+esc(t(labelKey))+'">';
+  return '<div'+(kind==="area"?' class="full"':"")+'>'
+    +'<label class="fl">'+esc(t(labelKey))+'</label>'+input+'</div>';
+}
 function renderSceneCards(){
   var grid=$("sceneGrid"),empty=$("scenesEmpty");
   var has=state.scenes.length>0;
   grid.classList.toggle("hidden",!has);empty.classList.toggle("hidden",has);
   $("previewEmpty").classList.toggle("hidden",has);
   $("playBtn").disabled=!has;$("renderBtn").disabled=!has||state.rendering;
+  var tot=$("scenesTotal");
+  if(tot)tot.textContent=has?t("totalEstimated",{n:state.scenes.length,t:fmtTime(totalDuration())}):"";
+  updateScriptChangedWarn();
   grid.innerHTML=state.scenes.map(function(s,i){
-    return '<button type="button" class="scene-card'+(i===state.selected?" selected":"")+'" data-scene="'+i+'" aria-label="'+esc(t("previewScene",{n:i+1}))+'">'
+    var open=state.expandedId===s.sceneId;
+    var html='<article class="scene-card'+(i===state.selected?" selected":"")+(open?" open":"")+'" data-card="'+i+'">'
       +(s.image?'<img class="sc-img" src="'+s.image+'" alt="">':"")
-      +'<span class="sc-top"><span class="scene-num">'+t("sceneWord")+' '+(i+1)+'</span><span class="scene-dur">'+s.duration.toFixed(1)+'s</span></span>'
-      +'<p>'+esc(s.text)+'</p></button>';
+      +'<button type="button" class="scene-head" data-head="'+i+'" aria-label="'+esc(t("previewScene",{n:i+1}))+'">'
+      +'<span class="scene-num">'+t("sceneWord")+' '+(i+1)+'</span>'
+      +'<span class="sc-title">'+esc(s.title)+'</span>'
+      +'<span class="scene-dur" data-dur>'+s.duration.toFixed(1)+'s</span></button>'
+      +'<p>'+esc(s.narration)+'</p>'
+      +'<div class="scene-actions">'
+      +'<button type="button" class="btn" data-act="toggle" data-idx="'+i+'" aria-expanded="'+open+'">'
+      +esc(t(open?"collapseScene":"expandScene",{n:i+1}))+'</button></div>';
+    if(open){
+      html+='<div class="scene-body"><div class="scene-fields">'
+        +sceneField(i,"title","fTitle","text")
+        +sceneField(i,"durationSeconds","fDuration","number")
+        +sceneField(i,"narration","fNarration","area")
+        +sceneField(i,"visualDescription","fVisual","area")
+        +sceneField(i,"imagePrompt","fImagePrompt","area")
+        +sceneField(i,"cameraDirection","fCamera","text")
+        +sceneField(i,"visualMood","fMood","text")
+        +sceneField(i,"transition","fTransition","text")
+        +'</div><div class="scene-actions">'
+        +'<button type="button" class="btn" data-act="up" data-idx="'+i+'"'+(i===0?" disabled":"")+'>'+esc(t("moveUp"))+'</button>'
+        +'<button type="button" class="btn" data-act="down" data-idx="'+i+'"'+(i===state.scenes.length-1?" disabled":"")+'>'+esc(t("moveDown"))+'</button>'
+        +'<button type="button" class="btn" data-act="duplicate" data-idx="'+i+'">'+esc(t("duplicate"))+'</button>'
+        +'<button type="button" class="btn" data-act="regenerate" data-idx="'+i+'"'
+        +(state.regenId===s.sceneId?" disabled":"")+'>'
+        +esc(t(state.regenId===s.sceneId?"regenerating":"regenerate"))+'</button>'
+        +'<button type="button" class="btn danger" data-act="delete" data-idx="'+i+'">'+esc(t("deleteScene"))+'</button>'
+        +'</div></div>';
+    }
+    return html+"</article>";
   }).join("");
-  grid.querySelectorAll("[data-scene]").forEach(function(b){
-    b.addEventListener("click",function(){
-      stopPlayback();state.selected=parseInt(b.getAttribute("data-scene"),10);
-      state.playOffset=state.scenes.slice(0,state.selected).reduce(function(n,s){return n+s.duration},0);
-      renderSceneCards();drawPreview();updatePreviewBar(state.playOffset);
+  grid.querySelectorAll("[data-head]").forEach(function(b){
+    b.addEventListener("click",function(){selectScene(parseInt(b.getAttribute("data-head"),10))});
+  });
+  grid.querySelectorAll("[data-field]").forEach(function(inp){
+    inp.addEventListener("input",function(){
+      var i=parseInt(inp.getAttribute("data-idx"),10),key=inp.getAttribute("data-field");
+      var s=state.scenes[i];if(!s)return;
+      if(key==="durationSeconds"){
+        var v=parseFloat(inp.value);
+        if(isFinite(v)&&v>0){s.durationSeconds=Math.min(60,Math.max(1,v));s.duration=s.durationSeconds}
+      }else{
+        s[key]=inp.value;
+        if(key==="narration")s.text=inp.value;
+      }
+      renumberScenes();
+      var card=inp.closest("[data-card]");
+      if(card){
+        var titleEl=card.querySelector(".sc-title");if(titleEl)titleEl.textContent=s.title;
+        var durEl=card.querySelector("[data-dur]");if(durEl)durEl.textContent=s.duration.toFixed(1)+"s";
+        var p=card.querySelector("p");if(p)p.textContent=s.narration;
+      }
+      if(tot)tot.textContent=t("totalEstimated",{n:state.scenes.length,t:fmtTime(totalDuration())});
+      if(i===state.selected)drawPreview();
+      updatePreviewBar(state.playOffset);
     });
   });
+  grid.querySelectorAll("[data-act]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=parseInt(b.getAttribute("data-idx"),10),act=b.getAttribute("data-act");
+      var s=state.scenes[i];if(!s)return;
+      if(act==="toggle"){
+        state.expandedId=state.expandedId===s.sceneId?null:s.sceneId;
+        state.selected=i;renderSceneCards();drawPreview();
+      }else if(act==="up"||act==="down"){
+        var j=act==="up"?i-1:i+1;
+        if(j<0||j>=state.scenes.length)return;
+        var tmp=state.scenes[i];state.scenes[i]=state.scenes[j];state.scenes[j]=tmp;
+        state.selected=j;renumberScenes();renderSceneCards();drawPreview();
+      }else if(act==="duplicate"){
+        var copy=normalizeClientScene(serializeScene(s),i+1);
+        copy.sceneId=newSceneId();copy.image=s.image;copy.imgEl=s.imgEl;
+        state.scenes.splice(i+1,0,copy);
+        state.selected=i+1;state.expandedId=copy.sceneId;
+        renumberScenes();renderSceneCards();drawPreview();
+        toast(t("sceneDuplicated"));
+      }else if(act==="delete"){
+        if(!window.confirm(t("confirmDeleteScene",{n:i+1})))return;
+        state.scenes.splice(i,1);
+        if(state.expandedId===s.sceneId)state.expandedId=null;
+        state.selected=Math.max(0,Math.min(state.selected,state.scenes.length-1));
+        state.playOffset=0;renumberScenes();renderSceneCards();drawPreview();updatePreviewBar(0);
+        toast(t("sceneDeleted"));
+      }else if(act==="regenerate"){
+        regenerateScene(i);
+      }
+    });
+  });
+}
+async function regenerateScene(i){
+  var s=state.scenes[i];
+  if(!s||state.regenId)return;
+  if(!s.narration.trim()){showMsg("sceneMsg",t("err_invalid_scene"),"warn");return}
+  state.regenId=s.sceneId;renderSceneCards();
+  try{
+    var data=await apiFetch("/regenerate",{method:"POST",body:{
+      scene:serializeScene(s),language:LANG,
+      scriptContext:$("scriptInput").value.slice(0,20000)}});
+    if(!data||!data.scene)throw new Error(t("err_ai_invalid_response"));
+    var fresh=normalizeClientScene(data.scene,i);
+    fresh.sceneId=s.sceneId; /* image is stale for new visuals */
+    state.scenes[i]=fresh;state.expandedId=fresh.sceneId;state.selected=i;
+    renumberScenes();
+    showMsg("sceneMsg","");
+    toast(t("sceneRegenerated",{n:i+1}));
+  }catch(e){
+    showMsg("sceneMsg",t("regenFailed",{msg:(e&&e.message?e.message:e)}),"err");
+  }finally{
+    state.regenId=null;renderSceneCards();drawPreview();
+  }
 }
 
 /* Cloudflare AI images via NestMotion backend (Phase 03).
@@ -1080,7 +1335,7 @@ async function maybeGenerateAiImages(){
   for(var i=0;i<state.scenes.length;i++){
     try{
       var data=await apiFetch("/generate",{method:"POST",body:{
-        prompt:"Cinematic illustration, no text: "+state.scenes[i].text.slice(0,300)}});
+        prompt:((state.scenes[i].imagePrompt||("Cinematic illustration, no text: "+state.scenes[i].text)).slice(0,1200))}});
       var b64=data&&data.image;
       if(!b64||!/^[A-Za-z0-9+/]+={0,2}$/.test(b64))
         throw new Error(t("err_cloudflare_no_image"));
@@ -1320,7 +1575,11 @@ document.getElementById("saveDraftBtn").addEventListener("click",function(){
   var script=document.getElementById("scriptInput").value;
   if(!title&&!script.trim()){toast(t("draftNeedTitle"));return}
   var list=loadDrafts();
-  list.unshift({id:Date.now().toString(36),title:title||t("untitled"),script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString()});
+  list.unshift({id:Date.now().toString(36),title:title||t("untitled"),script:script,aspect:state.aspect,res:state.res,date:new Date().toISOString(),
+    scenes:state.scenes.map(serializeScene),
+    project:{title:state.project.title,language:state.project.language,
+      totalScenes:state.scenes.length,estimatedDuration:Math.round(totalDuration()*10)/10},
+    scriptSnapshot:state.scriptSnapshot});
   if(saveDrafts(list))toast(t("draftSaved"));
   else toast(t("draftSaveFail"));
 });
@@ -1353,7 +1612,17 @@ function renderProjects(){
         document.querySelectorAll("#aspectSeg button").forEach(function(x){x.setAttribute("aria-pressed",x.getAttribute("data-aspect")===d.aspect?"true":"false")});}
       if(d.res){state.res=d.res;
         document.querySelectorAll("#resSeg button").forEach(function(x){x.setAttribute("aria-pressed",parseInt(x.getAttribute("data-res"),10)===d.res?"true":"false")});}
-      state.scenes=[];state.selected=0;state.playOffset=0;
+      state.scenes=Array.isArray(d.scenes)
+        ?d.scenes.map(function(raw,i){return normalizeClientScene(raw,i)}):[];
+      state.project=d.project&&typeof d.project==="object"
+        ?{title:String(d.project.title||""),language:d.project.language||"en",
+          totalScenes:state.scenes.length,
+          estimatedDuration:parseFloat(d.project.estimatedDuration)||totalDuration()}
+        :{title:"",language:"en",totalScenes:state.scenes.length,estimatedDuration:totalDuration()};
+      state.scriptSnapshot=typeof d.scriptSnapshot==="string"?d.scriptSnapshot:null;
+      state.selected=0;state.playOffset=0;
+      state.expandedId=state.scenes.length?state.scenes[0].sceneId:null;
+      renumberScenes();
       renderSceneCards();sizePreview();drawPreview();updatePreviewBar(0);
       go("create");toast(t("draftLoaded"));
     });
